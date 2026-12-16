@@ -1,9 +1,14 @@
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useMemo,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SortableList } from "@/components/ui/sortable-list";
 import { PERF_COUNTERS, PERF_SPANS } from "@/performance/telemetry";
 import { useWindowEvent } from "@/platform/use-window-event";
-import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { LayerContourListRow } from "./layer-contour-list-row";
@@ -12,8 +17,10 @@ import { readDensity, virtualRange } from "./layer-layout";
 import { LayerTreeDragGhost } from "./layer-tree-drag-ghost";
 import { LayerTreeRow } from "./layer-tree-row";
 import { LayersHeading } from "./layers-heading";
-import { getLayerDrop } from "./layers-list-helpers";
+import { useLayerDrop } from "./use-layer-drop";
+import { useLayerNavigation } from "./use-layer-navigation";
 import { useLayerTree } from "./use-layer-tree";
+import { useLayerVisibility } from "./use-layer-visibility";
 
 const LAYERS_PANEL_CHROME_HEIGHT = 84;
 const LAYERS_PANEL_LIST_MAX_HEIGHT = `var(--layers-list-max-height, calc(100cqh - var(--pane-top) - var(--pane-bottom) - ${LAYERS_PANEL_CHROME_HEIGHT}px))`;
@@ -25,11 +32,8 @@ interface LayersListProps {
 
 export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelLayers);
-  const editor = useEditor();
   const scrollViewportRef = useRef<HTMLDivElement | null>(null);
   const [isLayerPointerInside, setIsLayerPointerInside] = useState(false);
-  const [isLayerReorderActive, setIsLayerReorderActive] = useState(false);
-  const [drop, setDrop] = useState<ReturnType<typeof getLayerDrop>>(null);
   const [inspectorId, setInspectorId] = useState<string | null>(null);
   useWindowEvent(
     "pointerdown",
@@ -47,13 +51,20 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
   const [layerScrollTop, setLayerScrollTop] = useState(0);
   const [layerViewportHeight, setLayerViewportHeight] = useState(0);
   const [density, setDensity] = useState(readDensity);
-  const [search, setSearch] = useState<string | null>(null);
-  const query = search?.trim().toLowerCase() ?? "";
+  const [search, changeSearch] = useState<string | null>(null);
+  const [filters, setFilters] = useState<string[]>([]);
+  const setSearch = (value: string | null) => {
+    if (value === null) setFilters([]);
+    changeSearch(value);
+  };
+  const query = useMemo(() => {
+    const text = search?.trim().toLowerCase() ?? "";
+    return text || filters.length ? { text, filters } : null;
+  }, [search, filters]);
   const {
-    collapsedGroupIds,
-    expandedDenseGroupIds,
+    expanded,
     collapse,
-    toggleCollapsedGroup,
+    onDisclosure,
     visibleLayerRows,
     offsets,
     height,
@@ -66,6 +77,12 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
     density,
     layerViewportHeight
   );
+  const visibility = useLayerVisibility(visibleLayerRows);
+  const {
+    active: isLayerReorderActive,
+    drop,
+    handlers,
+  } = useLayerDrop(expanded, onDisclosure, reveal);
   const isCanvasSelectionDragging = useEditorValue((_, state) => {
     return state.isSelectionDragging;
   }, PERF_SPANS.layersSelectorDragging);
@@ -79,6 +96,13 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
     layerViewportHeight
   );
   const renderedLayerRows = visibleLayerRows.slice(startIndex, endIndex);
+  const navigation = useLayerNavigation(
+    visibleLayerRows,
+    renderedLayerRows,
+    offsets,
+    scrollViewportRef,
+    onDisclosure
+  );
   const isRenderedLayerSortingEnabled =
     isLayerSortingEnabled &&
     renderedLayerRows.every((row) => row.kind === "node");
@@ -111,19 +135,20 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
     return (
       <LayerTreeRow
         dropPosition={drop?.overId === row.nodeId ? drop.position : undefined}
+        navigation={navigation}
         filtering={Boolean(query)}
         hasVisibleChildren={
           (visibleLayerRows[startIndex + index + 1]?.branches.length ?? 0) >
           row.branches.length
         }
-        collapsedGroupIds={collapsedGroupIds}
+        expanded={expanded}
         branches={row.branches}
-        expandedDenseGroupIds={expandedDenseGroupIds}
+
         key={row.nodeId}
         nodeId={row.nodeId}
         inspectorOpen={inspectorId === row.nodeId}
         onInspect={setInspectorId}
-        onToggleCollapse={toggleCollapsedGroup}
+        onDisclosure={onDisclosure}
         sortable={isRenderedLayerSortingEnabled}
       />
     );
@@ -159,28 +184,7 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
     layerListContent = isRenderedLayerSortingEnabled ? (
       <SortableList
         items={renderedLayerNodeIds}
-        onDropPreview={(move) =>
-          setDrop(move ? getLayerDrop(editor, move) : null)
-        }
-        onMove={(move) => {
-          const target = getLayerDrop(editor, move);
-          if (!target) return;
-          editor.nodes.moveToParent(
-            target.activeId,
-            target.parentId,
-            target.beforeId
-          );
-          if (
-            target.position === "inside" &&
-            editor.nodes.get(target.activeId)?.parentId === target.parentId
-          )
-            reveal(target.activeId);
-        }}
-        onReorderEnd={() => {
-          setDrop(null);
-          setIsLayerReorderActive(false);
-        }}
-        onReorderStart={() => setIsLayerReorderActive(true)}
+        {...handlers}
         renderDragOverlay={(nodeId) => <LayerTreeDragGhost nodeId={nodeId} />}
       >
         {layerRows}
@@ -195,6 +199,12 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
       <LayersHeading
         open={open}
         onOpenChange={onOpenChange}
+        filters={filters}
+        setFilters={setFilters}
+        expand={() => {
+          setSearch(null);
+          onDisclosure("all", true);
+        }}
         search={search}
         setSearch={setSearch}
         density={density}
@@ -214,7 +224,11 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
           className="min-h-0 [&_[data-slot=scroll-area-scrollbar]]:me-0.5 [&_[data-slot=scroll-area-scrollbar]]:w-1"
           onPointerEnter={() => setIsLayerPointerInside(true)}
           onPointerLeave={() => {
-            if (!scrollViewportRef.current?.querySelector("input:focus"))
+            if (
+              !scrollViewportRef.current?.querySelector(
+                "input:focus,[data-layer-node-id]:focus"
+              )
+            )
               setIsLayerPointerInside(false);
           }}
           onViewportScroll={(event) => {
@@ -233,6 +247,9 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
           <div
             className="flex flex-col px-1 pb-1"
             data-testid="layers-list"
+            role="group"
+            aria-label="Layer rows"
+            {...visibility}
             style={style}
             data-density={density}
           >

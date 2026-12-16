@@ -53,11 +53,21 @@ until export and expose a `sourceKind` through `NodeCapabilities`:
 - Vector parent rows expand to show editable child paths; compound vectors show
   their compound menu on the thumbnail slot (clicking the name targets content).
 - Drag the right edge to resize the panel. Double-click the edge to reset it.
-  View options switch between Compact, Standard and Gallery, collapse the
+  View options switch between Compact, Standard and Gallery, expand or collapse the
   tree or reveal the active layer. The panel remembers width and density.
 - Search matches names, types, color labels, hidden and locked layers across
-  collapsed groups. Results are flat and reordering resumes when cleared.
+  collapsed groups. Combine any matching types with visibility, lock, mask and effect filters. Results are flat and reordering resumes when cleared.
   Selecting on the canvas reveals the active row in the unfiltered tree.
+- Shift-click a name to select a range of visible rows. Command/Ctrl-click a
+  name to toggle individual rows. Combine both modifiers to add a range.
+  Drag selected rows together to preserve stacking order and nested children.
+  Pause over a collapsed folder during a drag to open it.
+- With a name focused, Up/Down select adjacent rows, Home/End jump to the
+  first/last selectable row and Shift extends a range. Left collapses or
+  moves to the parent. Right expands or enters a folder. Enter starts rename.
+- Right-click selected rows to zoom to the selection, change their color
+  label, lock them or change visibility. Drag down or up the eye column
+  to apply the first toggle across rows in one undo step.
 - Double-click the name to rename any layer without editing its artwork.
   Double-click the thumbnail to edit content or enter a group. Hover over
   artwork for a larger preview. Color labels are available in the row context menu and search.
@@ -76,8 +86,28 @@ until export and expose a `sourceKind` through `NodeCapabilities`:
   for opacity, or a mask for density, inversion and visibility. Image layers
   also offer Alpha lock on Pixels. The Alpha locked label below the layer name shows
   which layers have locked transparency and lets you unlock them directly.
-- **Mask & clipping gestures** (thumbnails redraw when idle so painting never
-  stalls):
+
+### Folder and visibility shortcuts
+
+Click an open folder arrow to collapse it or a closed one to expand it.
+The modifiers below change which folders follow that action. On Windows,
+use Ctrl for Command and Alt for Option.
+
+| Gesture                       | Result                                                              |
+| ----------------------------- | ------------------------------------------------------------------- |
+| Command-click an outer arrow  | Toggle all top-level containers, preserving nested expansion        |
+| Command-click a nested arrow  | Collapse the top level without changing nested expansion            |
+| Option-click an arrow         | Expand or collapse that branch, including nested containers         |
+| Command-Option-click an arrow | Expand or collapse every container at every level                   |
+| Option-click an eye           | Show just that layer or group and its ancestors across the document |
+| Repeat on the same eye        | Restore prior visibility unless visibility was changed manually     |
+
+A soloed group keeps its children's own visibility settings. Option-click a
+different eye to switch targets without losing the original visibility.
+
+### Mask & clipping gestures
+
+Thumbnails redraw when idle so painting never stalls.
 
 | Gesture                         | Action                                                  |
 | ------------------------------- | ------------------------------------------------------- |

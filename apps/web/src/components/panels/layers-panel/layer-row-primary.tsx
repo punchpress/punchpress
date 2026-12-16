@@ -13,6 +13,7 @@ import {
   type LayerMaskState,
 } from "./layer-row-thumbnails";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
+import type { SelectionModifiers } from "./use-layer-navigation";
 import type { useLayerRename } from "./use-layer-rename";
 
 const PRIMARY_CLASS_NAME =
@@ -31,7 +32,8 @@ interface LayerRowPrimaryProps {
   maskState: LayerMaskState;
   onDoubleClick: () => void;
   onInspect: () => void;
-  onSelect: (event?: { shiftKey: boolean }) => void;
+  onNavigate: (event: React.KeyboardEvent) => void;
+  onSelect: (event?: SelectionModifiers) => void;
   rename: ReturnType<typeof useLayerRename>;
 }
 
@@ -41,6 +43,7 @@ export const LayerRowPrimary = ({
   maskState,
   onDoubleClick,
   onInspect,
+  onNavigate,
   onSelect,
   rename,
 }: LayerRowPrimaryProps) => {
@@ -68,14 +71,22 @@ export const LayerRowPrimary = ({
     "aria-pressed": layer.isSelected,
     "data-layer-node-id": layer.node.id,
     onClick: hasCompoundMenu
-      ? (event: { shiftKey: boolean }) => {
+      ? (event: SelectionModifiers) => {
           onSelect(event);
 
-          if (!event.shiftKey) {
+          if (!event.shiftKey && !event.metaKey && !event.ctrlKey) {
             editor.appearance.masks.edit("content", nodeId);
           }
         }
       : onSelect,
+    onKeyDown: (event: React.KeyboardEvent) => {
+      onNavigate(event);
+      if (event.key === "Enter") {
+        event.preventDefault();
+        event.stopPropagation();
+        rename.start();
+      }
+    },
     onDoubleClick: rename.start,
   };
 

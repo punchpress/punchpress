@@ -8,28 +8,25 @@ import {
 import { useEditor } from "@/editor-react/use-editor";
 import { useEditorValue } from "@/editor-react/use-editor-value";
 import { PERF_SPANS } from "@/performance/telemetry";
+import type { LayerQuery } from "./layer-filter";
 import { layerLayout, type Density } from "./layer-layout";
 import {
-  DENSE_LAYER_CHILD_COUNT,
+  disclosureTargets,
+  type DisclosureScope,
+  isLayerExpanded,
   decodeLayerRow,
   getVisibleLayerRowKeys,
 } from "./layers-list-helpers";
 export const useLayerTree = (
   scrollViewportRef: RefObject<HTMLDivElement | null>,
   open: boolean,
-  query: string,
+  query: LayerQuery | null,
   density: Density,
   layerViewportHeight: number
 ) => {
   const editor = useEditor();
   const active = useEditorValue((e) => e.nodes.activeLayerId);
-  const [collapsedGroupIds, setCollapsedGroupIds] = useState(
-    () => new Set<string>()
-  );
-  const [expandedDenseGroupIds, setExpandedDenseGroupIds] = useState(
-    () => new Set<string>()
-  );
-
+  const [expanded, setExpanded] = useState(() => new Map<string, boolean>());
   const [pending, setPending] = useState<string | null>(null);
   const reveal = useCallback(
     (nodeId = active) => {
@@ -42,16 +39,16 @@ export const useLayerTree = (
         if (node) ancestors.add(node.id);
       }
       if (!ancestors.size) return;
-      setCollapsedGroupIds((ids) =>
-        [...ancestors].some((id) => ids.has(id))
-          ? new Set([...ids].filter((id) => !ancestors.has(id)))
-          : ids
-      );
-      const dense = [...ancestors].filter(
-        (id) => editor.nodes.getChildIds(id).length > DENSE_LAYER_CHILD_COUNT
-      );
-      if (dense.length)
-        setExpandedDenseGroupIds((ids) => new Set([...ids, ...dense]));
+      setExpanded((current) => {
+        const hidden = [...ancestors].filter(
+          (id) =>
+            !isLayerExpanded(current, id, editor.nodes.getChildIds(id).length)
+        );
+        if (!hidden.length) return current;
+        const next = new Map(current);
+        for (const id of hidden) next.set(id, true);
+        return next;
+      });
     },
     [active, editor]
   );
@@ -59,13 +56,7 @@ export const useLayerTree = (
     if (open) reveal();
   }, [open, reveal]);
   const visibleLayerRowKeys = useEditorValue(
-    (editor) =>
-      getVisibleLayerRowKeys(
-        editor,
-        collapsedGroupIds,
-        expandedDenseGroupIds,
-        query
-      ),
+    (editor) => getVisibleLayerRowKeys(editor, expanded, query),
     PERF_SPANS.layersSelectorVisibleNodeIds
   );
   const visibleLayerRows = useMemo(
@@ -99,42 +90,23 @@ export const useLayerTree = (
     if (query && scrollViewportRef.current)
       scrollViewportRef.current.scrollTop = 0;
   }, [query, scrollViewportRef]);
-  const toggleCollapsedGroup = useCallback(
-    (nodeId: string, options?: { defaultCollapsed?: boolean }) => {
-      const update = options?.defaultCollapsed
-        ? setExpandedDenseGroupIds
-        : setCollapsedGroupIds;
-      update((ids) => {
-        const next = new Set(ids);
-        if (next.has(nodeId)) next.delete(nodeId);
-        else next.add(nodeId);
+  const setDisclosure = useCallback(
+    (scope: DisclosureScope, openGroup: boolean, nodeId?: string) => {
+      setPending(null);
+      const targets = disclosureTargets(editor, scope, nodeId);
+      setExpanded((current) => {
+        const next =
+          scope === "all" ? new Map<string, boolean>() : new Map(current);
+        for (const id of targets) next.set(id, openGroup);
         return next;
       });
     },
-    []
+    [editor]
   );
   return {
-    collapsedGroupIds,
-    expandedDenseGroupIds,
-    collapse: () => {
-      setPending(null);
-      setExpandedDenseGroupIds(new Set());
-      setCollapsedGroupIds(
-        new Set(
-          editor.nodes.all
-            .filter((node) => {
-              const count = editor.nodes.getChildIds(node.id).length;
-              return count > DENSE_LAYER_CHILD_COUNT
-                ? false
-                : count > 0 ||
-                    (node.type === "vector" &&
-                      editor.nodes.getEditableContours(node.id).length > 1);
-            })
-            .map((node) => node.id)
-        )
-      );
-    },
-    toggleCollapsedGroup,
+    expanded,
+    collapse: () => setDisclosure("all", false),
+    onDisclosure: setDisclosure,
     visibleLayerRows,
     offsets,
     height,

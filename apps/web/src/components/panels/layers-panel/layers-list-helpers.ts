@@ -1,7 +1,37 @@
 import type { Editor } from "@punchpress/engine";
 import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import { matchesLayer, type LayerQuery } from "./layer-filter";
 
-export const DENSE_LAYER_CHILD_COUNT = 300;
+const DENSE_LAYER_CHILD_COUNT = 300;
+
+export type DisclosureScope = "single" | "branch" | "roots" | "all";
+export const isLayerExpanded = (
+  expanded: ReadonlyMap<string, boolean>,
+  nodeId: string,
+  childCount: number
+) => expanded.get(nodeId) ?? childCount <= DENSE_LAYER_CHILD_COUNT;
+
+export const disclosureTargets = (
+  editor: Editor,
+  scope: DisclosureScope,
+  nodeId?: string
+) => {
+  if (scope === "single" && nodeId) return [nodeId];
+  const targets: string[] = [];
+  const pending =
+    nodeId && scope === "branch" ? [nodeId] : [...editor.nodes.layerIds];
+  while (pending.length) {
+    const id = pending.pop();
+    if (!id) continue;
+    const node = editor.nodes.get(id);
+    if (!isContainerLayerNode(node)) continue;
+    const children = editor.nodes.getChildIds(id);
+    if (!children.length && getEditableContourCount(editor, id) <= 1) continue;
+    targets.push(id);
+    if (scope !== "roots") pending.push(...children);
+  }
+  return targets;
+};
 export interface LayerRowEntry {
   group: boolean;
   contourIndex: number;
@@ -86,9 +116,8 @@ const getLayerContourRows = (
 
 export const getVisibleLayerRowKeys = (
   editor: Editor,
-  collapsedGroupIds: ReadonlySet<string>,
-  expandedDenseGroupIds: ReadonlySet<string>,
-  query: string,
+  expanded: ReadonlyMap<string, boolean>,
+  query: LayerQuery | null,
   parentId: string = ROOT_PARENT_ID,
   parentBranches = ""
 ): string[] => {
@@ -101,36 +130,18 @@ export const getVisibleLayerRowKeys = (
       const node = editor.nodes.get(nodeId);
       const group = node?.type === "group";
       if (query) {
-        const row = editor.nodes.getLayerRow(nodeId);
-        const label = [
-          row?.label,
-          node?.type,
-          node?.layerColor,
-          node?.locked ? "locked" : "",
-          node?.visible ? "" : "hidden",
-        ]
-          .join(" ")
-          .toLowerCase();
         return [
-          ...(label.includes(query)
+          ...(node && matchesLayer(editor, node, query)
             ? [encodeLayerRow({ branches: "", kind: "node", nodeId, group })]
             : []),
-          ...getVisibleLayerRowKeys(
-            editor,
-            collapsedGroupIds,
-            expandedDenseGroupIds,
-            query,
-            nodeId
-          ),
+          ...getVisibleLayerRowKeys(editor, expanded, query, nodeId),
         ];
       }
       const childNodeIds = editor.nodes.getChildIds(nodeId);
-      const isDenseContainer = childNodeIds.length > DENSE_LAYER_CHILD_COUNT;
 
       if (!(
         isContainerLayerNode(node) &&
-        !collapsedGroupIds.has(nodeId) &&
-        (!isDenseContainer || expandedDenseGroupIds.has(nodeId))
+        isLayerExpanded(expanded, nodeId, childNodeIds.length)
       )) {
         return [encodeLayerRow({ branches, kind: "node", nodeId, group })];
       }
@@ -138,60 +149,8 @@ export const getVisibleLayerRowKeys = (
       return [
         encodeLayerRow({ branches, kind: "node", nodeId, group }),
         ...getLayerContourRows(editor, nodeId, branches),
-        ...getVisibleLayerRowKeys(
-          editor,
-          collapsedGroupIds,
-          expandedDenseGroupIds,
-          query,
-          nodeId,
-          branches
-        ),
+        ...getVisibleLayerRowKeys(editor, expanded, query, nodeId, branches),
       ];
     }
   );
-};
-
-export interface LayerMove {
-  activeId: string;
-  overId: string;
-  fraction: number;
-}
-export const getLayerDrop = (
-  editor: Editor,
-  { activeId, overId, fraction }: LayerMove
-) => {
-  const active = editor.nodes.get(activeId);
-  const over = editor.nodes.get(overId);
-  if (
-    !active ||
-    !over ||
-    activeId === overId ||
-    editor.nodes.isLocked(activeId) ||
-    editor.nodes.isDescendantOf(overId, activeId)
-  )
-    return null;
-  const inside =
-    active.type !== "artboard" &&
-    isContainerLayerNode(over) &&
-    fraction >= 0.25 &&
-    fraction <= 0.75;
-  const parentId = inside ? overId : over.parentId;
-  const parent = editor.nodes.get(parentId);
-  const source = editor.nodes.get(active.parentId);
-  if (
-    editor.nodes.isLocked(parentId) ||
-    (active.type === "artboard" && parentId !== ROOT_PARENT_ID) ||
-    (parent?.type === "vector" && active.type !== "path") ||
-    (source?.type === "vector" && parent?.type !== "vector")
-  )
-    return null;
-  const position = inside ? "inside" : fraction < 0.5 ? "above" : "below";
-  const siblings = editor.nodes
-    .getChildIds(parentId)
-    .filter((id) => id !== activeId);
-  const beforeId = inside
-    ? null
-    : (siblings[siblings.indexOf(overId) + (position === "above" ? 1 : 0)] ??
-      null);
-  return { activeId, overId, parentId, beforeId, position };
 };

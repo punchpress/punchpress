@@ -93,10 +93,5 @@ export const applyNodeContextVisibility = (
   nodeIds: string[],
   visible: boolean
 ) => {
-  editor.nodes.updateMany(nodeIds, (node: Record<string, unknown>) => {
-    return {
-      ...node,
-      visible,
-    };
-  });
+  editor.nodes.setLayersVisible(nodeIds, visible);
 };

@@ -1,6 +1,7 @@
 import { layerColorSchema, type NodeDocument } from "@punchpress/punch-schema";
 import { LockIcon, UnlockIcon } from "@/components/icons/layers";
 import {
+  ContextMenuItem,
   ContextMenuSub,
   ContextMenuSubTrigger,
   ContextMenuSubPopup,
@@ -8,6 +9,7 @@ import {
   ContextMenuRadioItem,
 } from "@/components/ui/context-menu";
 import { useEditor } from "@/editor-react/use-editor";
+import { useEditorValue } from "@/editor-react/use-editor-value";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
 
 export const LayerLock = ({
@@ -32,7 +34,11 @@ export const LayerLock = ({
       aria-label={label}
       disabled={inherited}
       onPointerDown={(event) => event.stopPropagation()}
-      onClick={() => editor.nodes.toggleLock(node.id)}
+      onClick={() => {
+        if (!locked && editor.selection.isSelected(node.id))
+          editor.nodes.lockLayers(editor.selection.ids);
+        else editor.nodes.toggleLock(node.id);
+      }}
     >
       <Icon />
     </LayerTreeRowParts.Action>
@@ -49,33 +55,54 @@ const labelColors = {
 };
 const colors = layerColorSchema.options;
 
-export const LayerColorMenu = ({ node }: { node: NodeDocument }) => {
+export const LayerMenuOptions = ({ node }: { node: NodeDocument }) => {
   const editor = useEditor();
+  const ids = useEditorValue((e) =>
+    e.selection.isSelected(node.id) ? e.selection.ids : [node.id]
+  );
+  const multiple = ids.length > 1;
+  const color = useEditorValue((e) =>
+    ids.every((id) => e.nodes.get(id)?.layerColor === node.layerColor)
+      ? (node.layerColor ?? "none")
+      : "mixed"
+  );
   return (
-    <ContextMenuSub>
-      <ContextMenuSubTrigger>Color label</ContextMenuSubTrigger>
-      <ContextMenuSubPopup>
-        <ContextMenuRadioGroup
-          value={node.layerColor ?? "none"}
-          onValueChange={(value) =>
-            editor.nodes.update(node.id, {
-              layerColor: colors.find((color) => color === value),
-            })
-          }
-        >
-          <ContextMenuRadioItem value="none">None</ContextMenuRadioItem>
-          {colors.map((color) => (
-            <ContextMenuRadioItem key={color} value={color}>
-              <span
-                className="size-2 rounded-full"
-                style={{ backgroundColor: labelColors[color] }}
-              />
-              {color[0].toUpperCase() + color.slice(1)}
-            </ContextMenuRadioItem>
-          ))}
-        </ContextMenuRadioGroup>
-      </ContextMenuSubPopup>
-    </ContextMenuSub>
+    <>
+      <ContextMenuItem
+        onClick={() =>
+          editor.viewport.scheduleFocus(ids, { padding: 64, maxZoom: 8 })
+        }
+      >
+        {multiple ? "Zoom to selection" : "Zoom to layer"}
+      </ContextMenuItem>
+      <ContextMenuItem onClick={() => editor.nodes.lockLayers(ids)}>
+        {multiple ? "Lock selected" : "Lock layer"}
+      </ContextMenuItem>
+      <ContextMenuSub>
+        <ContextMenuSubTrigger>Color label</ContextMenuSubTrigger>
+        <ContextMenuSubPopup>
+          <ContextMenuRadioGroup
+            value={color}
+            onValueChange={(value) =>
+              editor.nodes.updateMany(ids, {
+                layerColor: colors.find((color) => color === value),
+              })
+            }
+          >
+            <ContextMenuRadioItem value="none">None</ContextMenuRadioItem>
+            {colors.map((color) => (
+              <ContextMenuRadioItem key={color} value={color}>
+                <span
+                  className="size-2 rounded-full"
+                  style={{ backgroundColor: labelColors[color] }}
+                />
+                {color[0].toUpperCase() + color.slice(1)}
+              </ContextMenuRadioItem>
+            ))}
+          </ContextMenuRadioGroup>
+        </ContextMenuSubPopup>
+      </ContextMenuSub>
+    </>
   );
 };
 

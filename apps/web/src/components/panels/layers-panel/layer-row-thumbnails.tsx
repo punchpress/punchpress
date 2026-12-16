@@ -88,7 +88,7 @@ const Content = ({
   );
   if (children) return frame;
   return (
-    <Tooltip>
+    <Tooltip disableHoverablePopup>
       <TooltipTrigger delay={550} render={frame} />
       <TooltipPopup
         side="right"

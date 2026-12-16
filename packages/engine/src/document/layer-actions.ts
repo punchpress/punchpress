@@ -1,9 +1,6 @@
-import {
-  type BlendMode,
-  type NodeDocument,
-  ROOT_PARENT_ID,
-} from "@punchpress/punch-schema";
+import type { BlendMode, NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
+import { createLayerInteractions } from "./layer-interactions";
 import { createCompositeActions } from "./merge-layers";
 export const createLayerActions = (editor: Editor) => {
   let soloState:
@@ -20,6 +17,7 @@ export const createLayerActions = (editor: Editor) => {
         ? [editor.nodes.activeLayerId]
         : [];
   return {
+    ...createLayerInteractions(editor),
     ...createCompositeActions(editor, targets),
     setBlend(mode: BlendMode, ids: readonly string[] = targets()) {
       editor.nodes.updateMany(ids, (node) =>
@@ -46,20 +44,8 @@ export const createLayerActions = (editor: Editor) => {
       while (current) {
         const parent = current.parentId;
         for (const sibling of editor.nodes.getChildIds(parent)) {
-          const node = editor.nodes.get(sibling);
-          if (
-            parent === ROOT_PARENT_ID &&
-            current.type !== "artboard" &&
-            node?.type === "artboard"
-          )
-            continue;
           visibility.set(sibling, sibling === current.id);
         }
-        if (
-          parent === ROOT_PARENT_ID ||
-          editor.nodes.get(parent)?.type === "artboard"
-        )
-          break;
         current = editor.nodes.get(parent);
       }
       const valid =

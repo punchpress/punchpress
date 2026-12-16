@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/menu";
 import { useEditor } from "@/editor-react/use-editor";
 import { cn } from "@/lib/utils";
+import { LayerFilter } from "./layer-filter";
 import { densities, type Density } from "./layer-layout";
 
 export function LayersHeading({
@@ -26,6 +27,9 @@ export function LayersHeading({
   setSearch,
   density,
   setDensity,
+  filters,
+  setFilters,
+  expand,
   collapse,
   reveal,
 }: {
@@ -35,6 +39,9 @@ export function LayersHeading({
   setSearch: (s: string | null) => void;
   density: Density;
   setDensity: (d: Density) => void;
+  filters: string[];
+  setFilters: (filters: string[]) => void;
+  expand: () => void;
   collapse: () => void;
   reveal: () => void;
 }) {
@@ -85,6 +92,7 @@ export function LayersHeading({
               </MenuTrigger>
               <MenuPopup align="end">
                 <MenuItem onClick={collapse}>Collapse all</MenuItem>
+                <MenuItem onClick={expand}>Expand all</MenuItem>
                 <MenuItem onClick={reveal}>Reveal active layer</MenuItem>
                 <MenuSeparator />
                 <MenuGroup>
@@ -131,8 +139,9 @@ export function LayersHeading({
         </Button>
       </div>
       {open && search !== null && (
-        <div className="px-2.5 pb-2">
+        <div className="flex items-center gap-1 px-2.5 pb-2">
           <Input
+            className="min-w-0 flex-1"
             nativeInput
             size="field"
             autoFocus
@@ -145,6 +154,7 @@ export function LayersHeading({
               if (e.key === "Escape") setSearch(null);
             }}
           />
+          <LayerFilter filters={filters} onChange={setFilters} />
         </div>
       )}
     </>

@@ -44,3 +44,19 @@ test("blend and mask transfer preserve separate undo steps and editable output",
     mask: { outside: 0 },
   });
 });
+
+test("solo reveals a hidden artboard and restores the rest of the document", () => {
+  const editor = new Editor();
+  editor.nodes.addArtboard({ x: 0, y: 0 });
+  editor.nodes.addArtboard({ x: 500, y: 0 });
+  const [first, second] = editor.nodes.all;
+  const child = { ...createDefaultShapeNode(), parentId: first.id };
+  editor.nodes.insert([child]);
+  editor.nodes.toggleVisibility(first.id);
+  editor.nodes.solo(child.id);
+  expect(editor.nodes.isEffectivelyVisible(child.id)).toBe(true);
+  expect(editor.nodes.isEffectivelyVisible(second.id)).toBe(false);
+  editor.nodes.solo(child.id);
+  expect(editor.nodes.isEffectivelyVisible(first.id)).toBe(false);
+  expect(editor.nodes.isEffectivelyVisible(second.id)).toBe(true);
+});

@@ -12,41 +12,44 @@ import { toggleClippingAtRowBoundary } from "./clip-boundary-click";
 import { getFocusParentId, handleLayerDoubleClick } from "./layer-activation";
 import { LayerGlyph } from "./layer-glyph";
 import { LayerInspector } from "./layer-inspector";
-import { LayerLock, LayerColorMenu } from "./layer-options";
+import { LayerLock, LayerMenuOptions } from "./layer-options";
 import { LayerRowPrimary } from "./layer-row-primary";
 import { LayerTreeRowParts } from "./layer-tree-row-parts";
-import { DENSE_LAYER_CHILD_COUNT } from "./layers-list-helpers";
+import { type DisclosureScope, isLayerExpanded } from "./layers-list-helpers";
 import { maskDrop } from "./mask-drag";
+import type {
+  SelectionModifiers,
+  useLayerNavigation,
+} from "./use-layer-navigation";
 import { useLayerRename } from "./use-layer-rename";
 
 interface LayerTreeRowProps {
-  collapsedGroupIds: ReadonlySet<string>;
+  navigation: ReturnType<typeof useLayerNavigation>;
+  expanded: ReadonlyMap<string, boolean>;
   branches: string;
   dropPosition?: string;
   filtering: boolean;
   hasVisibleChildren: boolean;
-  expandedDenseGroupIds: ReadonlySet<string>;
+
   nodeId: string;
   inspectorOpen: boolean;
   onInspect: (nodeId: string | null) => void;
-  onToggleCollapse: (
-    nodeId: string,
-    options?: { defaultCollapsed?: boolean }
-  ) => void;
+  onDisclosure: (scope: DisclosureScope, open: boolean, nodeId: string) => void;
   sortable?: boolean;
 }
 
 export const LayerTreeRow = memo(function LayerTreeRow({
-  collapsedGroupIds,
+  expanded,
+  navigation,
   branches,
   dropPosition,
   filtering,
   hasVisibleChildren,
-  expandedDenseGroupIds,
+
   nodeId,
   inspectorOpen,
   onInspect,
-  onToggleCollapse,
+  onDisclosure,
   sortable = true,
 }: LayerTreeRowProps) {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelLayerRow);
@@ -71,10 +74,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
     return null;
   }
 
-  const isDenseContainer = childCount > DENSE_LAYER_CHILD_COUNT;
-  const isExpanded =
-    !collapsedGroupIds.has(nodeId) &&
-    (!isDenseContainer || expandedDenseGroupIds.has(nodeId));
+  const isExpanded = isLayerExpanded(expanded, nodeId, childCount);
   const VisibilityIcon = layer.isVisible ? VisibleIcon : HiddenIcon;
   const focusParentId = getFocusParentId(layer.node.parentId);
   const isHighlighted = layer.isSelected || layer.isActive;
@@ -86,14 +86,11 @@ export const LayerTreeRow = memo(function LayerTreeRow({
     rowState = "hovered";
   }
 
-  const handleSelect = (event = { shiftKey: false }) => {
+  const handleSelect = (event: SelectionModifiers = { shiftKey: false }) => {
     if (locked) return;
     editor.selection.setFocusedGroup(focusParentId);
 
-    if (event.shiftKey) {
-      editor.selection.toggle(nodeId);
-      return;
-    }
+    if (navigation.select(nodeId, event)) return;
 
     if (layer.node.type === "path" && editor.tools.active === "node") {
       if (editor.tools.pathEditing.start(nodeId)) {
@@ -182,12 +179,27 @@ export const LayerTreeRow = memo(function LayerTreeRow({
               layer.isContainer &&
               (hasVisibleChildren || !isExpanded) ? (
                 <LayerTreeRowParts.Disclosure
+                  data-layer-alt-action=""
+                  title="⌘/Ctrl-click for top-level folders · Option/Alt-click for this branch · Combine both for all levels"
+                  onPointerDown={(event) => event.stopPropagation()}
                   expanded={isExpanded}
                   onClick={(event) => {
                     event.stopPropagation();
-                    onToggleCollapse(nodeId, {
-                      defaultCollapsed: isDenseContainer,
-                    });
+                    const acrossDocument = event.metaKey || event.ctrlKey;
+                    const scope = acrossDocument
+                      ? event.altKey
+                        ? "all"
+                        : "roots"
+                      : event.altKey
+                        ? "branch"
+                        : "single";
+                    onDisclosure(
+                      scope,
+                      scope === "roots" && branches.length > 0
+                        ? false
+                        : !isExpanded,
+                      nodeId
+                    );
                   }}
                 />
               ) : (
@@ -200,6 +212,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
                 maskState={maskState}
                 onDoubleClick={handleDoubleClick}
                 onInspect={() => onInspect(nodeId)}
+                onNavigate={navigation.onKeyDown}
                 onSelect={handleSelect}
                 rename={rename}
               />
@@ -223,12 +236,15 @@ export const LayerTreeRow = memo(function LayerTreeRow({
                 />
               )}
               <LayerTreeRowParts.Action
-                title="Option-click to isolate or restore visibility"
+                data-layer-alt-action=""
+                title="Option/Alt-click to isolate or restore visibility"
+                data-layer-eye={nodeId}
                 aria-label={layer.visibilityLabel}
                 onClick={(event) => {
                   event.stopPropagation();
                   if (event.altKey) editor.nodes.solo(nodeId);
-                  else editor.nodes.toggleVisibility(nodeId);
+                  else if (event.detail === 0)
+                    editor.nodes.toggleVisibility(nodeId);
                 }}
                 onPointerDown={(event) => event.stopPropagation()}
                 pinned
@@ -240,7 +256,7 @@ export const LayerTreeRow = memo(function LayerTreeRow({
 
           {!locked && (
             <NodeContextMenuItems
-              options={<LayerColorMenu node={layer.node} />}
+              options={<LayerMenuOptions node={layer.node} />}
               nodeId={nodeId}
               onStartRenaming={rename.start}
             />

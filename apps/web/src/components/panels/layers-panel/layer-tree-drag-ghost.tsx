@@ -7,6 +7,9 @@ import { LayerTreeRowParts } from "./layer-tree-row-parts";
 export const LayerTreeDragGhost = ({ nodeId }: { nodeId: string }) => {
   const layer = useEditorValue((editor) => editor.nodes.getLayerRow(nodeId));
 
+  const count = useEditorValue((e) =>
+    e.selection.isSelected(nodeId) ? e.selection.ids.length : 1
+  );
   if (!layer) {
     return null;
   }
@@ -23,7 +26,9 @@ export const LayerTreeDragGhost = ({ nodeId }: { nodeId: string }) => {
         <LayerTreeRowParts.Icon>
           <LayerNodeIcon isGroup={layer.isGroup} nodeType={layer.node.type} />
         </LayerTreeRowParts.Icon>
-        <LayerTreeRowParts.Label>{layer.label}</LayerTreeRowParts.Label>
+        <LayerTreeRowParts.Label>
+          {count > 1 ? `${count} layers` : layer.label}
+        </LayerTreeRowParts.Label>
       </span>
       <span className="text-foreground/42 inline-flex size-(--field-icon-button) shrink-0 items-center justify-center">
         <LayerGlyph

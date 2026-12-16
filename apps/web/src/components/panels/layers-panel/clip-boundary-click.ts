@@ -9,7 +9,9 @@ export const toggleClippingAtRowBoundary = (
 ) => {
   if (
     !event.altKey ||
-    (event.target as Element).closest("[data-layer-thumbnail]")
+    (event.target as Element).closest(
+      "[data-layer-thumbnail], [data-layer-alt-action]"
+    )
   ) {
     return false;
   }

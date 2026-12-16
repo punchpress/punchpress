@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
-import { gotoEditor, loadDocument } from "./helpers/editor";
+import { dragLayerBelow, gotoEditor, loadDocument } from "./helpers/editor";
 
 const transform = { rotation: 0, scaleX: 1, scaleY: 1, x: 0, y: 0 };
 const group = (id: string, parentId = "root") => ({
@@ -160,7 +160,178 @@ test(
       { steps: 14 }
     );
     await expect(parent).toHaveAttribute("data-drop-position", "inside");
+    await expect(panel.locator('[data-layer-row-id="Halo"]')).toBeVisible();
     await page.mouse.up();
     await expect(moon).toHaveAttribute("data-layer-depth", "2");
+  }
+);
+
+test(
+  "folder shortcuts distinguish outer folders, a branch and the whole tree",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(
+      page,
+      createPunchFileFromNodes([
+        group("First"),
+        group("Inner", "First"),
+        art("Moon", "Inner", "#ffcc00"),
+        group("Second"),
+        group("Other", "Second"),
+        art("Star", "Other", "#cc00ff"),
+      ] as never)
+    );
+    const row = (name: string) => page.locator(`[data-layer-row-id="${name}"]`);
+    const arrow = (name: string) =>
+      row(name).getByRole("button", { name: /^(Expand|Collapse) container$/ });
+    await arrow("Inner").click();
+    await arrow("First").click({ modifiers: ["ControlOrMeta"] });
+    await expect(row("Inner")).toHaveCount(0);
+    await expect(row("Other")).toHaveCount(0);
+    await arrow("Second").click({ modifiers: ["ControlOrMeta"] });
+    await expect(row("Star")).toBeVisible();
+    await expect(row("Moon")).toHaveCount(0);
+    await arrow("First").click({ modifiers: ["Alt"] });
+    await expect(row("Inner")).toHaveCount(0);
+    await expect(row("Star")).toBeVisible();
+    await arrow("First").click({ modifiers: ["Alt"] });
+    await expect(row("Moon")).toBeVisible();
+    await arrow("Second").click({ modifiers: ["ControlOrMeta", "Alt"] });
+    await arrow("First").click();
+    await expect(row("Moon")).toHaveCount(0);
+    await expect(row("Other")).toHaveCount(0);
+    await arrow("Second").click({ modifiers: ["ControlOrMeta", "Alt"] });
+    await expect(row("Moon")).toBeVisible();
+    await expect(row("Star")).toBeVisible();
+  }
+);
+test(
+  "Option-clicking an eye isolates groups and individual layers, then restores hidden rows",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, sample());
+    const row = (name: string) => page.locator(`[data-layer-row-id="${name}"]`);
+    const eye = (name: string) =>
+      row(name).getByRole("button", { name: /^(Show|Hide) layer$/ });
+    const solo = (name: string) => eye(name).click({ modifiers: ["Alt"] });
+    await eye("Moon").click();
+    await solo("Starlight");
+    await expect(row("Sky")).toHaveAttribute("data-muted", "");
+    await expect(row("Shadow")).toHaveAttribute("data-muted", "");
+    await expect(row("Halo")).not.toHaveAttribute("data-muted", "");
+    await solo("North star");
+    await expect(row("Halo")).toHaveAttribute("data-muted", "");
+    await expect(row("North star")).not.toHaveAttribute("data-muted", "");
+    await solo("North star");
+    await expect(row("Moon")).toHaveAttribute("data-muted", "");
+    for (const id of ["Sky", "Shadow", "Halo"])
+      await expect(row(id)).not.toHaveAttribute("data-muted", "");
+  }
+);
+
+test(
+  "range selection, toggles and keyboard traversal follow visible rows",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, sample());
+    const label = (name: string) =>
+      page.locator(`[data-layer-node-id="${name}"]`);
+    const selected = page.locator("[data-layer-row-id][data-selected]");
+    await label("Halo").click();
+    await label("Sparkle").click({ modifiers: ["Shift"] });
+    await expect(selected).toHaveCount(3);
+    await label("North star").click({ modifiers: ["ControlOrMeta"] });
+    await expect(selected).toHaveCount(2);
+    await label("North star").press("ArrowDown");
+    await expect(label("Sparkle")).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(label("Starlight")).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(label("Halo")).toHaveCount(0);
+    await page.keyboard.press("ArrowRight");
+    await expect(label("Halo")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("textbox", { name: "Rename layer" })
+    ).toBeFocused();
+  }
+);
+test(
+  "drag selected layers as a block and label both",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, sample());
+    const halo = page.locator('[data-layer-node-id="Halo"]');
+    await halo.click();
+    await page
+      .locator('[data-layer-node-id="North star"]')
+      .click({ modifiers: ["Shift"] });
+    await dragLayerBelow(page, "Halo", "Sparkle");
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          window.__PUNCHPRESS_EDITOR__?.nodes.getChildIds("Starlight")
+        )
+      )
+      .toEqual(["North star", "Halo", "Sparkle"]);
+    await page
+      .locator('[data-layer-row-id="Halo"] [data-layer-thumbnail="content"]')
+      .hover();
+    await expect(page.locator('[data-slot="tooltip-positioner"]')).toHaveCSS(
+      "pointer-events",
+      "none"
+    );
+    await halo.click({ button: "right" });
+    await expect(
+      page.getByText("Zoom to selection", { exact: true })
+    ).toBeVisible();
+    await page.getByText("Color label", { exact: true }).hover();
+    await page.getByRole("menuitemradio", { name: "Blue" }).click();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          ["Halo", "North star"].map(
+            (id) => window.__PUNCHPRESS_EDITOR__?.nodes.get(id)?.layerColor
+          )
+        )
+      )
+      .toEqual(["blue", "blue"]);
+  }
+);
+test(
+  "drag eyes in one undo step and filter by inherited properties",
+  { tag: ["@layers"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, sample());
+    const eye = (name: string) => page.locator(`[data-layer-eye="${name}"]`);
+    await eye("Halo").hover();
+    await page.mouse.down();
+    const box = await eye("Sparkle").boundingBox();
+    if (!box) throw new Error("Missing eye");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+      steps: 10,
+    });
+    await page.mouse.up();
+    const hidden = () =>
+      page.evaluate(
+        () =>
+          window.__PUNCHPRESS_EDITOR__?.nodes.all.filter((n) => !n.visible)
+            .length
+      );
+    await expect.poll(hidden).toBe(3);
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.undo());
+    await expect.poll(hidden).toBe(0);
+    await page.getByRole("button", { name: "Search layers" }).click();
+    await page.getByRole("button", { name: "Layer filters" }).click();
+    await page
+      .getByRole("menuitemcheckbox", { name: "Locked", exact: true })
+      .click();
+    await expect(page.locator("[data-layer-row-id]")).toHaveCount(1);
+    await expect(eye("Sky")).toBeVisible();
   }
 );
