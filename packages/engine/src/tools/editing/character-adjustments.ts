@@ -8,7 +8,7 @@ import {
   updateCharacterStyles,
 } from "../../nodes";
 
-type CharacterStyleKey = keyof CharacterStyle;
+type CharacterStyleKey = Exclude<keyof CharacterStyle, "alternate">;
 
 const KERNING_STEP = 20;
 const BASELINE_SHIFT_STEP = 20;

@@ -43,6 +43,11 @@ export interface OpenTypeNames {
 }
 
 export interface OpenTypeFont {
+  glyphs?: { length: number; get(index: number): OpenTypeGlyph };
+  tables?: {
+    cmap?: { glyphIndexMap: Record<number, number> };
+    gsub?: import("./open-type-alternates").Substitutions;
+  };
   ascender: number;
   charToGlyph(character: string): OpenTypeGlyph;
   descender: number;

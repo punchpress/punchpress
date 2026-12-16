@@ -1,7 +1,6 @@
 import type { NodeDocument } from "@punchpress/punch-schema";
 import { getMaskPlan, getPaintUnits } from "../../appearance";
 import type { Editor } from "../../editor";
-import { buildNodeCapabilityGeometry } from "../node-capabilities";
 import {
   buildCompositeNode,
   hasMaskView,
@@ -88,7 +87,10 @@ const getResizePlan = (
   return buildPlan(
     {
       editor,
-      preview: { geometry: buildNodeCapabilityGeometry(merged), node: merged },
+      preview: {
+        geometry: editor.nodes.buildPreviewGeometry(merged),
+        node: merged,
+      },
     },
     nodeId
   );

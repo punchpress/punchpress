@@ -96,6 +96,10 @@ export const localFontSchema = z
 
 const characterStyleSchema = z
   .object({
+    alternate: z
+      .string()
+      .regex(/^[a-z0-9]{4}-\d{1,5}$/)
+      .optional(),
     baselineShift: finiteNumber.optional(),
     kerning: finiteNumber.optional(),
   })

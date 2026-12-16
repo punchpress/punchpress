@@ -1,4 +1,5 @@
 import type { TextNodeDocument } from "@punchpress/punch-schema";
+import { getAlternates } from "../fonts/open-type-alternates";
 import type { OpenTypeFont } from "../fonts/opentype-types";
 import type { Bounds } from "../primitives/geometry-types";
 import { commandsToContours, getBounds } from "../primitives/path-geometry";
@@ -56,7 +57,11 @@ export const layoutGlyphs = (
   let naturalCursorX = 0;
 
   for (const [characterIndex, char] of text.entries()) {
-    const glyph = font.charToGlyph(char);
+    const key = node.characterStyles?.[characterIndex]?.alternate;
+    const glyph =
+      (key &&
+        getAlternates(font, char).find((item) => item.key === key)?.glyph) ||
+      font.charToGlyph(char);
     const path = glyph.getPath(0, 0, node.fontSize);
     const contours = commandsToContours(path.commands, 1);
     const bounds = getBounds(contours);

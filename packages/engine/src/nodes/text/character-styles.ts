@@ -1,4 +1,5 @@
 export type CharacterStyle = {
+  alternate?: string;
   baselineShift?: number;
   kerning?: number;
 };
@@ -64,7 +65,7 @@ export const remapCharacterStyles = (
   }
 
   const remapped = [
-    ...styles.slice(0, prefix),
+    ...Array.from({ length: prefix }, (_, i) => styles[i] ?? {}),
     ...Array.from({ length: next.length - prefix - suffix }, () => ({})),
     ...styles.slice(previous.length - suffix, previous.length),
   ];
@@ -102,7 +103,7 @@ export const getSelectedCharacterIndexes = (
 export const updateCharacterStyles = (
   node: { characterStyles?: readonly CharacterStyle[]; text: string },
   indexes: readonly number[],
-  key: keyof CharacterStyle,
+  key: "kerning" | "baselineShift",
   update: (value: number) => number
 ) => {
   const length = [...node.text].length;
@@ -121,13 +122,14 @@ export const updateCharacterStyles = (
   return normalizeCharacterStyles(styles, length);
 };
 
-const normalizeCharacterStyles = (
+export const normalizeCharacterStyles = (
   styles: readonly CharacterStyle[],
   length: number
 ) => {
   const normalized = styles.slice(0, length).map((style) => {
     const next: CharacterStyle = {};
 
+    if (style?.alternate) next.alternate = style.alternate;
     if (style?.kerning) {
       next.kerning = style.kerning;
     }

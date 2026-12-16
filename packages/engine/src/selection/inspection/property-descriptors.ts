@@ -23,7 +23,7 @@ import {
   getShapeCornerRadiusSummary,
   TEXT_TRACKING_RANGE,
 } from "../../nodes";
-
+import { changeText, changeFont } from "./text-property-updates";
 export const SHAPE_KIND_VALUES = [
   { label: "Poly", value: "polygon" },
   { label: "Oval", value: "ellipse" },
@@ -132,7 +132,7 @@ const fontDescriptor = createPropertyDescriptor({
   getValue: (node) => (node.type === "text" ? node.font : undefined),
   id: "font",
   isEqual: (left, right) => JSON.stringify(left) === JSON.stringify(right),
-  setValue: (_node, value) => ({ font: value }),
+  setValue: changeFont,
 });
 
 const fontSizeDescriptor = createPropertyDescriptor({
@@ -226,7 +226,7 @@ const shapeDescriptor = createPropertyDescriptor({
 const textDescriptor = createPropertyDescriptor({
   getValue: (node) => (node.type === "text" ? node.text : undefined),
   id: "text",
-  setValue: (_node, value) => ({ text: value }),
+  setValue: changeText,
 });
 
 const trackingDescriptor = createPropertyDescriptor({
@@ -294,6 +294,4 @@ const PROPERTY_DESCRIPTORS: Record<string, PropertyDescriptor> = {
 
 export const getPropertyDescriptor = (
   propertyId: string
-): PropertyDescriptor | null => {
-  return PROPERTY_DESCRIPTORS[propertyId] || null;
-};
+): PropertyDescriptor | null => PROPERTY_DESCRIPTORS[propertyId] || null;

@@ -32,6 +32,7 @@ import {
   setLastUsedFont as setEditorLastUsedFont,
   setProjectFonts as setEditorProjectFonts,
 } from "./fonts/font-catalog-actions";
+import { createFontDiscovery } from "./fonts/font-discovery";
 import type { FontBytesLoader } from "./fonts/font-loader";
 import type { ProjectFontEntry, ProjectFontInput } from "./fonts/project-fonts";
 import type { Bounds } from "./primitives/geometry-types";
@@ -46,7 +47,7 @@ type FontAvailability =
   | "permission-denied"
   | "unsupported";
 
-export interface EditorFontsApi {
+export interface EditorFontsApi extends ReturnType<typeof createFontDiscovery> {
   applyLocalCatalog(catalog: LocalFontCatalogResult): void;
   readonly bootstrapError: string;
   readonly bootstrapState: "error" | "loading" | "ready";
@@ -97,6 +98,7 @@ export interface EditorFontsApi {
 }
 
 export const createEditorFontsApi = (editor: Editor): EditorFontsApi => ({
+  ...createFontDiscovery(editor),
   get revision() {
     return editor.getState().fontRevision;
   },
