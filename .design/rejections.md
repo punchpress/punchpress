@@ -10,3 +10,8 @@
 - Controls fixed at the bottom of Layers require a long pointer trip from rows near the top of a tall stack.
 - Layers had a detached opacity label and mismatched fields. The inset eye column, small square previews, and ambiguous checkerboard lock made rows hard to scan.
 - A freestanding arrow and an underlined name did not explain which layer constrained a clipped layer.
+
+- Heavy gray tiles around generic rectangles in the Effects picker didn’t match the tool rail or Warp icons.
+- Text and Font stopped short of the full-width field grid below them.
+- In Layers, the highlight ran across the tree guide, the eye sat inside another highlight and the divider under the blend controls broke up the stack.
+- Brush bars looked unfinished at 100%. Inline X and D hints and a separate “Sample color / Hold Option” row felt out of place.

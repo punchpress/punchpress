@@ -1,4 +1,8 @@
-import { appendEffectRecipe, type Editor } from "@punchpress/engine";
+import {
+  appendEffectRecipe,
+  createSolidAppearance,
+  type Editor,
+} from "@punchpress/engine";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { type ComponentType, type ReactNode, useState } from "react";
 import { StudioPanels } from "@/components/layouts/studio/studio-panels";
@@ -153,8 +157,5 @@ const configureSelection = (
 };
 
 const paintShape = (editor: Editor, color: string) => {
-  const [fill] = editor.selection.colors.list(editor.selection.ids);
-  if (fill) {
-    editor.selection.colors.set(fill.fieldId, color);
-  }
+  editor.appearance.set(createSolidAppearance({ fill: color }));
 };

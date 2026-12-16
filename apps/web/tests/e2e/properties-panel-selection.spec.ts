@@ -559,7 +559,9 @@ test(
     // layer opacity and a mixed appearance row.
     await expect(getSection(page, "Shape")).toHaveCount(0);
     await expect(getSection(page, "Text")).toHaveCount(0);
-    await expect(page.getByRole("slider", { name: "Opacity" })).toBeVisible();
+    await expect(
+      page.getByRole("slider", { name: "Opacity", exact: true })
+    ).toBeVisible();
     await expect(getSection(page, "Appearance")).toBeVisible();
     await expect(useFirstButton).toBeVisible();
     await expect(fillSection).toHaveCount(0);

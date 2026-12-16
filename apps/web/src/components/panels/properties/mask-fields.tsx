@@ -1,4 +1,8 @@
 import type { Editor } from "@punchpress/engine";
+import { InvertIcon } from "@/components/icons/color";
+import { CheckIcon, DeleteIcon } from "@/components/icons/editing";
+import { HiddenIcon, VisibleIcon } from "@/components/icons/layers";
+import { ActionHint } from "@/components/pixel-selection/action-hint";
 import { Button } from "@/components/ui/button";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
 import {
@@ -40,7 +44,67 @@ export const MaskFields = ({ nodeId }: { nodeId: string }) => {
       : editor.appearance.masks.setVector(patch, nodeId);
 
   return (
-    <Section data-mask-fields="" title="Masks">
+    <Section
+      data-mask-fields=""
+      title="Masks"
+      actions={
+        <>
+          <ActionHint label={fields.enabled ? "Disable mask" : "Enable mask"}>
+            <Button
+              size="icon-field"
+              variant="ghost"
+              aria-label={fields.enabled ? "Disable" : "Enable"}
+              onClick={() => setSettings({ enabled: !fields.enabled })}
+            >
+              {fields.enabled ? <VisibleIcon /> : <HiddenIcon />}
+            </Button>
+          </ActionHint>
+          <ActionHint label="Invert mask">
+            <Button
+              size="icon-field"
+              variant="ghost"
+              aria-label="Invert"
+              onClick={() =>
+                kind === "mask"
+                  ? editor.appearance.masks.invert(nodeId)
+                  : editor.appearance.masks.setVector(
+                      { invert: !fields.inverted },
+                      nodeId
+                    )
+              }
+            >
+              <InvertIcon />
+            </Button>
+          </ActionHint>
+          {fields.canApply && (
+            <ActionHint label="Apply mask to pixels">
+              <Button
+                size="icon-field"
+                variant="ghost"
+                aria-label="Apply"
+                onClick={() => editor.appearance.masks.apply(nodeId)}
+              >
+                <CheckIcon />
+              </Button>
+            </ActionHint>
+          )}
+          <ActionHint label="Delete mask">
+            <Button
+              size="icon-field"
+              variant="ghost"
+              aria-label="Delete"
+              onClick={() =>
+                kind === "mask"
+                  ? editor.appearance.masks.delete(nodeId)
+                  : editor.appearance.masks.deleteVector(nodeId)
+              }
+            >
+              <DeleteIcon />
+            </Button>
+          </ActionHint>
+        </>
+      }
+    >
       {fields.hasMask && fields.hasVectorMask ? (
         <ToggleGroup
           className="grid grid-cols-2 gap-1"
@@ -87,49 +151,6 @@ export const MaskFields = ({ nodeId }: { nodeId: string }) => {
           value={fields.feather}
         />
       </FieldRow>
-      <div className="flex flex-wrap gap-1">
-        <Button
-          onClick={() =>
-            kind === "mask"
-              ? editor.appearance.masks.invert(nodeId)
-              : editor.appearance.masks.setVector(
-                  { invert: !fields.inverted },
-                  nodeId
-                )
-          }
-          size="field"
-          variant="outline"
-        >
-          Invert
-        </Button>
-        {fields.canApply ? (
-          <Button
-            onClick={() => editor.appearance.masks.apply(nodeId)}
-            size="field"
-            variant="outline"
-          >
-            Apply
-          </Button>
-        ) : null}
-        <Button
-          onClick={() => setSettings({ enabled: !fields.enabled })}
-          size="field"
-          variant="outline"
-        >
-          {fields.enabled ? "Disable" : "Enable"}
-        </Button>
-        <Button
-          onClick={() =>
-            kind === "mask"
-              ? editor.appearance.masks.delete(nodeId)
-              : editor.appearance.masks.deleteVector(nodeId)
-          }
-          size="field"
-          variant="outline"
-        >
-          Delete
-        </Button>
-      </div>
     </Section>
   );
 };

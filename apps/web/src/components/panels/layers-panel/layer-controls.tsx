@@ -21,7 +21,7 @@ export const LayerControls = () => {
   }
 
   return (
-    <div className="mb-1 grid grid-cols-[minmax(0,1fr)_minmax(78px,34%)] items-center gap-1.5 border-b border-(--pane-divider) px-2.5 pt-1 pb-2.5">
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(78px,34%)] items-center gap-1.5 px-2.5 pt-1 pb-2">
       <div className="relative flex min-w-0">
         <select
           aria-label="Blend mode"

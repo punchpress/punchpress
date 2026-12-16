@@ -9,6 +9,7 @@ import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
+import { FieldLabelsProvider } from "./field-layout";
 import { FieldPair, FieldRow, Section } from "./field-primitives";
 import { TextCharacterFields } from "./text-character-fields";
 
@@ -67,46 +68,50 @@ export const TextFields = ({ nodeId }: { nodeId: string }) => {
 
   return (
     <Section title="Text">
-      <FieldRow label="Text">
-        <Input
-          aria-label="Text"
-          nativeInput
-          onChange={(event) =>
-            editor.selection.setProperty("text", event.target.value)
-          }
-          size="field"
-          value={text.text}
-        />
-      </FieldRow>
-
-      <FieldRow label="Font">
-        <div className="min-w-0">
-          <FontPicker
-            fonts={availableFonts}
-            onRequestFonts={() => {
-              editor.nodes.fonts.requestLocal().catch((error) => {
-                console.error("[fonts] failed to request local fonts", error);
-              });
-            }}
-            onValueChange={(font) => {
-              editor.nodes.fonts.setLastUsed(font);
-              editor.selection.setProperty(
-                "font",
-                createLocalFontDescriptor(font)
-              );
-            }}
-            state={fontCatalogState}
-            stateMessage={fontCatalogError}
-            value={createLocalFontOption(text.font)}
+      <FieldLabelsProvider labels="inline">
+        <FieldRow label="Text">
+          <Input
+            aria-label="Text"
+            nativeInput
+            onChange={(event) =>
+              editor.selection.setProperty("text", event.target.value)
+            }
+            size="field"
+            value={text.text}
           />
-          {fontStatus ? (
-            <output className="text-muted-foreground mt-2 block text-xs">
-              {fontStatus}
-            </output>
-          ) : null}
-        </div>
-      </FieldRow>
+        </FieldRow>
 
+        <FieldRow
+          label="Font"
+          className="[&_button]:ps-[calc(var(--field-px)+var(--field-label-inset))] [&_label]:flex [&_label]:h-(--field-height)"
+        >
+          <div className="min-w-0">
+            <FontPicker
+              fonts={availableFonts}
+              onRequestFonts={() => {
+                editor.nodes.fonts.requestLocal().catch((error) => {
+                  console.error("[fonts] failed to request local fonts", error);
+                });
+              }}
+              onValueChange={(font) => {
+                editor.nodes.fonts.setLastUsed(font);
+                editor.selection.setProperty(
+                  "font",
+                  createLocalFontDescriptor(font)
+                );
+              }}
+              state={fontCatalogState}
+              stateMessage={fontCatalogError}
+              value={createLocalFontOption(text.font)}
+            />
+            {fontStatus ? (
+              <output className="text-muted-foreground mt-2 block text-xs">
+                {fontStatus}
+              </output>
+            ) : null}
+          </div>
+        </FieldRow>
+      </FieldLabelsProvider>
       <FieldPair label="Type">
         <FieldRow label="Size">
           <ScrubSlider

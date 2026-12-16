@@ -20,6 +20,7 @@ export const ThumbnailImage = ({
     <span
       className={cn(
         "inline-flex size-full",
+        typeof thumbnail === "string" && part === "content" && "p-0.5",
         part === "content" && "layer-transparency"
       )}
     >

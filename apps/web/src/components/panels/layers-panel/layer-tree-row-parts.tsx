@@ -22,9 +22,9 @@ const LayerTreeRowRoot = ({
   return (
     <div
       className={cn(
-        "group/layer-row box-border flex h-(--layer-row-height) w-full min-w-0 items-center gap-1 overflow-hidden rounded-[6px] pe-1 text-(length:--chrome-text)",
+        "group/layer-row relative box-border flex h-(--layer-row-height) min-w-0 items-center gap-1 rounded-[6px] pe-1 text-(length:--chrome-text)",
         depth > 0 &&
-          "before:bg-foreground/12 relative before:pointer-events-none before:absolute before:inset-y-0 before:start-[calc(var(--field-gap)+var(--layer-indent)/2)] before:w-px",
+          "before:bg-foreground/14 before:pointer-events-none before:absolute before:inset-y-0 before:start-[calc(var(--layer-indent)/-2)] before:w-px",
         state === "selected" &&
           "bg-(--pane-selected) text-(--pane-selected-foreground) hover:bg-(--pane-selected-hover)",
         state === "hovered" && "bg-(--pane-hover)",
@@ -34,7 +34,10 @@ const LayerTreeRowRoot = ({
       data-muted={muted ? "" : undefined}
       data-selected={state === "selected" ? "" : undefined}
       style={{
-        paddingInlineStart: `calc(var(--field-gap) + ${depth} * var(--layer-indent))`,
+        marginInlineStart: depth
+          ? `calc(var(--field-gap) + ${depth} * var(--layer-indent))`
+          : undefined,
+        paddingInlineStart: depth ? 0 : "var(--field-gap)",
         ...style,
       }}
       {...props}
@@ -108,7 +111,9 @@ const LayerTreeRowAction = ({
   return (
     <Button
       className={cn(
-        "text-foreground/65 hover:text-foreground ms-auto [&_svg]:size-4",
+        "text-foreground/55 hover:text-foreground ms-auto [&_svg]:size-4",
+        pinned &&
+          "hover:bg-transparent data-pressed:bg-transparent hover:[&_svg]:stroke-[2.25]",
         !pinned &&
           "opacity-0 group-hover/layer-row:opacity-100 focus-visible:opacity-100",
         className
