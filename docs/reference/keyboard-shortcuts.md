@@ -54,6 +54,21 @@ Tool shortcuts do not fire with Meta, Ctrl, or Alt.
 | `Cmd/Ctrl+Shift+S`     | Save As |
 | `Cmd/Ctrl+Alt+Shift+S` | Export  |
 
+## Document tabs
+
+| Shortcut                           | Action                                                      |
+| ---------------------------------- | ----------------------------------------------------------- |
+| Cmd/Ctrl+W                         | Close the active file. Unsaved files prompt before closing. |
+| Ctrl+Tab or Cmd/Ctrl+Shift+]       | Next document                                               |
+| Ctrl+Shift+Tab or Cmd/Ctrl+Shift+[ | Previous document                                           |
+| Cmd/Ctrl+1 through 8               | Go to that document in opening order                        |
+| Cmd/Ctrl+9                         | Go to the last document                                     |
+
+Cycling wraps at either end. From Home or Scratchpad, next starts at the
+first document and previous starts at the last. Tab shortcuts leave focused
+fields, menus and dialogs alone. Browsers can reserve these keys for their
+own tabs. All shortcuts are available in the desktop app.
+
 ## Layers
 
 | Shortcut                                 | Action                                                                            |

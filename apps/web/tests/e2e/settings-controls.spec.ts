@@ -49,6 +49,12 @@ test(
     await page.keyboard.press("Shift+w");
     await expect(panel).toContainText("Magic Wand");
     await expect(panel).not.toContainText("Quick Selection");
+    await page.keyboard.press("Meta+w");
+    await expect(panel).toContainText("Close tab");
+    await page.keyboard.press("Control+Shift+Tab");
+    await expect(panel).toContainText("Previous tab");
+    await page.keyboard.press("Meta+4");
+    await expect(panel).toContainText("Go to tab");
     await page.keyboard.press("Escape");
     await expect(field).toBeEditable();
     await expect(field).toHaveValue("");

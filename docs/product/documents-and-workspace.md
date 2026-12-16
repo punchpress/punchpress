@@ -26,6 +26,11 @@ full bar drags the desktop window, including both sides of Search.
   The active thumbnail stays visible as you edit. Hover or focus a collapsed
   tab for its name, or use the corner close control. Blank files show
   initials. Home keeps all open files available as thumbnails.
+  Ctrl+Tab and Ctrl+Shift+Tab cycle documents in opening order. Cmd/Ctrl+W
+  closes the active file with the same unsaved prompt as the close button.
+  Closing selects the file to the left, then the right if there is no file
+  to the left. Closing the last file returns to Home or the open room.
+  Settings → Shortcuts lists the [tab shortcuts](../reference/keyboard-shortcuts.md#document-tabs).
 - **Home:** Studio launches on the Light Table unless opening a room or document.
   Search recent designs with /, scroll vertically or jump by date on the side
   ruler. View options adjust thumbnail size and Tidy up aligns the artwork.

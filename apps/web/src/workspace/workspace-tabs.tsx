@@ -2,6 +2,7 @@ import { EditIcon, PlusIcon } from "@/components/icons/editing";
 import { Button } from "@/components/ui/button";
 import { Tab, TabClose, TabTrigger } from "@/components/ui/tab";
 import { useTabPreview } from "@/editor-react/use-tab-preview";
+import { useTabShortcuts } from "./use-tab-shortcuts";
 import { useWorkspace } from "./use-workspace";
 import type { WorkspaceTabSummary } from "./workspace-types";
 import "./workspace-tabs.css";
@@ -36,6 +37,7 @@ export const WorkspaceTabs = ({
   onNewFile: () => void;
 }) => {
   const workspace = useWorkspace();
+  useTabShortcuts(onCloseTab);
   const tabs = workspace.tabs.filter(
     (tab) => tab.isActive || tab.kind !== "scratchpad"
   );

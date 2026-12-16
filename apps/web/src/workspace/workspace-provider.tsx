@@ -207,20 +207,14 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
       const nextTabs = currentTabs.filter(
         (entry: WorkspaceTab) => entry.id !== tabId
       );
-      const currentActiveTab =
-        currentTabs.find((entry: WorkspaceTab) => entry.id === activeTabId) ||
-        currentTabs[0];
-      const nextActiveTab =
-        activeTabId === tabId
-          ? nextTabs[Math.max(0, tabIndex - 1)] || nextTabs[0]
-          : currentActiveTab;
-
       tab.editor.dispose();
       updateTabs(nextTabs);
-      if (activeTabId === tabId)
-        setActiveTabId(
-          nextTabs.length === 1 && !roomLink ? HOME_TAB_ID : nextActiveTab.id
-        );
+      if (activeTabId === tabId) {
+        const previous = nextTabs[tabIndex - 1];
+        const neighbor =
+          previous.kind === "scratchpad" ? nextTabs[tabIndex] : previous;
+        setActiveTabId(neighbor?.id ?? HOME_TAB_ID);
+      }
     },
     [activeTabId, updateTabs]
   );

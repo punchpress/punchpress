@@ -5,7 +5,13 @@ import {
   MARQUEE_OPTIONS,
   SHAPE_OPTIONS,
 } from "@/components/canvas/canvas-tools";
-import { SearchIcon } from "@/components/icons/navigation";
+import { CloseIcon } from "@/components/icons/editing";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  GridIcon,
+  SearchIcon,
+} from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
@@ -19,15 +25,36 @@ const groups = [
     tools: [quickSelection, magicWand, ...MARQUEE_OPTIONS, ...LASSO_OPTIONS],
   },
   { label: "Shapes", tools: SHAPE_OPTIONS },
+  {
+    label: "Tabs",
+    tools: [
+      { icon: CloseIcon, label: "Close tab", shortcut: "⌘W" },
+      { icon: ArrowRightIcon, label: "Next tab", shortcut: "⌃⇥" },
+      { icon: ArrowLeftIcon, label: "Previous tab", shortcut: "⌃⇧⇥" },
+      { icon: ArrowRightIcon, label: "Next tab", shortcut: "⌘⇧]" },
+      { icon: ArrowLeftIcon, label: "Previous tab", shortcut: "⌘⇧[" },
+      { icon: GridIcon, label: "Go to tab", shortcut: "⌘1–8" },
+      { icon: GridIcon, label: "Last tab", shortcut: "⌘9" },
+    ],
+  },
 ];
+const TAB_NUMBER = /^⌘[1-8]$/;
+
 function keystroke(event: KeyboardEvent) {
   if (["Shift", "Meta", "Control", "Alt"].includes(event.key)) return "";
+  if (event.ctrlKey && event.key === "Tab")
+    return event.shiftKey ? "⌃⇧⇥" : "⌃⇥";
+  const bracket =
+    event.code === "BracketLeft"
+      ? "["
+      : event.code === "BracketRight"
+        ? "]"
+        : null;
   return [
-    event.ctrlKey ? "Ctrl+" : "",
-    event.metaKey ? "Cmd+" : "",
+    event.ctrlKey || event.metaKey ? "⌘" : "",
     event.altKey ? "Alt+" : "",
     event.shiftKey ? "⇧" : "",
-    event.key === " " ? "Space" : event.key.toUpperCase(),
+    event.key === " " ? "Space" : (bracket ?? event.key.toUpperCase()),
   ].join("");
 }
 export const ShortcutSettings = () => {
@@ -37,12 +64,15 @@ export const ShortcutSettings = () => {
   const term = query
     .trim()
     .toLowerCase()
-    .replace(/^shift\s*\+?\s*/, "⇧");
+    .replace(/^ctrl\+(shift\+)?tab$/, (_, shift) => (shift ? "⌃⇧⇥" : "⌃⇥"))
+    .replace(/^(cmd|ctrl)\+/, "⌘")
+    .replace(/shift\s*\+?\s*/, "⇧");
   const matches = groups
     .map((group) => ({
       label: group.label,
       tools: group.tools.filter(({ label, shortcut }) => {
         const key = shortcut.toLowerCase();
+        if (key === "⌘1–8" && TAB_NUMBER.test(term)) return true;
         if (capture && term) return key === term;
         return term.length === 1
           ? key.includes(term)
@@ -65,7 +95,7 @@ export const ShortcutSettings = () => {
               leading={<SearchIcon className="size-(--chrome-icon)" />}
               type="search"
               aria-label="Find a tool"
-              placeholder={capture ? "Press keys…" : "Tool or key"}
+              placeholder={capture ? "Press keys…" : "Action or key"}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
@@ -76,7 +106,7 @@ export const ShortcutSettings = () => {
                   setQuery("");
                   return;
                 }
-                if (capture && event.key !== "Tab") {
+                if (capture && (event.key !== "Tab" || event.ctrlKey)) {
                   event.preventDefault();
                   event.stopPropagation();
                   const keys = keystroke(event);
@@ -107,7 +137,7 @@ export const ShortcutSettings = () => {
             <div className="divide-y divide-(--pane-divider)">
               {group.tools.map((tool) => (
                 <div
-                  key={tool.label}
+                  key={tool.label + tool.shortcut}
                   className="flex h-7 items-center gap-2.5 px-1"
                 >
                   <tool.icon className="text-muted-foreground size-(--chrome-icon) shrink-0" />
@@ -118,9 +148,12 @@ export const ShortcutSettings = () => {
                     </span>
                   )}
                   <KbdGroup className="ms-auto">
-                    {Array.from(tool.shortcut).map((key) => (
+                    {(tool.shortcut === "⌘1–8"
+                      ? ["⌘", "1–8"]
+                      : Array.from(tool.shortcut)
+                    ).map((key) => (
                       <Kbd key={key} className="border border-(--pane-border)">
-                        {key}
+                        {key === "⇥" ? "Tab" : key === "⌃" ? "Ctrl" : key}
                       </Kbd>
                     ))}
                   </KbdGroup>
@@ -131,7 +164,7 @@ export const ShortcutSettings = () => {
         ))}
         {!matches.length && (
           <p className="text-muted-foreground" role="status">
-            {capture ? "No tool uses this shortcut." : "No matching tools"}
+            {capture ? "No action uses this shortcut." : "No matching actions"}
           </p>
         )}
       </div>
