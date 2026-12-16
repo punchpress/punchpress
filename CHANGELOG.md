@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.24.0 - 2026-12-16
+
+- Press Control-Tab to switch documents, ⌘1 through ⌘8 to jump to a tab, or ⌘9 to go to the last one. Find all the tab shortcuts in Settings → Shortcuts.
+- Press ⌘W to close the current tab. PunchPress asks before closing unsaved work and keeps a neighboring document in view.
+- Select All, Undo and Redo now work in text fields, including Home search. Typing a capital H or V no longer flips your artwork.
+- Click through masked or clipped areas to select what’s visible underneath. Hidden layers no longer affect a group’s resize handles or rotation center.
+- Switching apps during a drag cancels the move and restores your layer selection.
+
 ## v0.23.1 - 2026-12-16
 
 - Drag a layer by its thumbnail or name and it stays under your pointer. The drop line shows where it will land, even below an open folder.
