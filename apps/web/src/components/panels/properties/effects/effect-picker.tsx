@@ -2,6 +2,14 @@ import type { EffectRecipe } from "@punchpress/engine";
 import { MAX_EFFECTS } from "@punchpress/punch-schema";
 import { useState } from "react";
 import { PlusIcon } from "@/components/icons/editing";
+import {
+  BandedDepthIcon,
+  ExtrudeIcon,
+  GlowIcon,
+  HardShadowIcon,
+  RetroStackIcon,
+  SoftShadowIcon,
+} from "@/components/icons/effects";
 import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +29,15 @@ export const effectRecipeLabels: Record<EffectRecipe, string> = {
   glow: "Glow",
   extrude: "Extrude",
   bands: "Banded depth",
+};
+
+const recipeIcons = {
+  hard: HardShadowIcon,
+  soft: SoftShadowIcon,
+  retro: RetroStackIcon,
+  glow: GlowIcon,
+  extrude: ExtrudeIcon,
+  bands: BandedDepthIcon,
 };
 
 export const EffectPicker = ({ disabled }: { disabled: boolean }) => {
@@ -60,6 +77,7 @@ export const EffectPicker = ({ disabled }: { disabled: boolean }) => {
 
 const RecipeGrid = ({ close }: { close: () => void }) => {
   const editor = useEditor();
+  const [preview, setPreview] = useState<EffectRecipe>("hard");
   const selection = editor.appearance.effects.getSelection();
   if (!selection.targetCount || selection.isMixed) {
     return null;
@@ -89,6 +107,7 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
         )
       );
     });
+  const samples = editor.appearance.effects.previewRecipe([], preview, height);
   return (
     <>
       <div className="mb-2 flex items-center justify-between">
@@ -97,14 +116,17 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
           {available} of {MAX_EFFECTS} available
         </span>
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div
+        className={
+          allowDepth ? "grid grid-cols-3 gap-1" : "grid grid-cols-2 gap-1"
+        }
+      >
         {editor.appearance.effects.getRecipes().map((recipe) => {
-          const effects = editor.appearance.effects.previewRecipe(
-            selection.effects,
+          const count = editor.appearance.effects.previewRecipe(
+            [],
             recipe,
             height
-          );
-          const count = effects.length - selection.effects.length;
+          ).length;
           const isDepth = recipe === "extrude" || recipe === "bands";
           if (isDepth && !allowDepth) {
             return null;
@@ -113,7 +135,9 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
           return (
             <Button
               aria-label={effectRecipeLabels[recipe]}
-              className="hover:bg-accent h-auto min-w-0 flex-col items-stretch gap-1 rounded-lg p-1 text-left text-xs"
+              className="h-auto min-w-0 flex-col gap-1.5 py-2"
+              onPointerEnter={() => setPreview(recipe)}
+              onFocus={() => setPreview(recipe)}
               disabled={disabled}
               key={recipe}
               onClick={() => {
@@ -130,21 +154,31 @@ const RecipeGrid = ({ close }: { close: () => void }) => {
               }
               variant="ghost"
             >
-              <EffectSample
-                effects={effects.slice(-count)}
-                geometry={geometry}
-                node={node}
-                recipe={recipe}
+              <Icon
+                icon={recipeIcons[recipe]}
+                strokeWidth={1.65}
+                className="size-6"
               />
-              <span className="flex justify-between px-1 py-0.5">
-                {effectRecipeLabels[recipe]}
-                {count === 2 && (
-                  <span className="text-muted-foreground">×2</span>
-                )}
-              </span>
+              <span>{effectRecipeLabels[recipe]}</span>
             </Button>
           );
         })}
+      </div>
+      <div className="mt-2 grid grid-cols-[1fr_auto] items-center gap-2 rounded-(--chrome-radius) bg-(--control-surface) p-2">
+        <div className="min-w-0 ps-1 text-(length:--chrome-text)">
+          {effectRecipeLabels[preview]}
+          <div className="text-muted-foreground text-(length:--field-text)">
+            {samples.length === 1 ? "1 effect" : "2 effects"}
+          </div>
+        </div>
+        <div className="w-32">
+          <EffectSample
+            effects={samples}
+            geometry={geometry}
+            node={node}
+            recipe={preview}
+          />
+        </div>
       </div>
     </>
   );

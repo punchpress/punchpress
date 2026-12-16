@@ -24,6 +24,7 @@ const families = {
       icon,
     ])
   ),
+  Effects: modules["../../components/icons/effects.tsx"],
   Color: modules["../../components/icons/color.tsx"],
   Editing: modules["../../components/icons/editing.tsx"],
   Documents: modules["../../components/icons/documents.tsx"],

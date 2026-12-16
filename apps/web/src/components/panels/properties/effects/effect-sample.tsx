@@ -1,9 +1,16 @@
 import type { Editor, Effect, EffectRecipe } from "@punchpress/engine";
+import type { NodeDocument } from "@punchpress/punch-schema";
 import { useId } from "react";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { CanvasAppearanceObjects } from "../../../canvas/canvas-node/canvas-appearance-objects";
 import { CanvasEffectOwner } from "../../../canvas/canvas-node/canvas-effect-owner";
-
+const sampleFill = (node: NodeDocument | { type: string }) => {
+  if (!("appearance" in node)) return;
+  const paint = node.appearance.fills.find(
+    (fill) => fill.enabled && fill.opacity > 0
+  )?.paint;
+  return paint?.kind === "solid" ? paint.color : undefined;
+};
 type EffectSampleGeometry = Parameters<
   Editor["appearance"]["effects"]["getSamplePresentation"]
 >[0]["geometry"];
@@ -14,7 +21,7 @@ export const EffectSample = ({
   effects,
   recipe,
 }: {
-  node: { type: string };
+  node: NodeDocument | { type: string };
   geometry: EffectSampleGeometry;
   effects: Effect[];
   recipe: EffectRecipe;
@@ -25,6 +32,7 @@ export const EffectSample = ({
     effects,
     geometry,
     idPrefix: prefix,
+    fill: sampleFill(node),
     node,
     recipe,
   });
@@ -32,7 +40,7 @@ export const EffectSample = ({
   return (
     <svg
       aria-hidden="true"
-      className="size-full h-16 rounded-md bg-[#202d3d]"
+      className="size-full h-16 rounded-(--field-radius)"
       viewBox={sample.viewBox}
     >
       <CanvasEffectOwner effects={sample.effects} idPrefix={prefix}>

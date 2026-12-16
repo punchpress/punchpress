@@ -82,6 +82,7 @@ export interface EditorAppearanceEffectsApi {
   ): EffectPresentation | null;
   getRecipes(): readonly EffectRecipe[];
   getSamplePresentation(input: {
+    fill?: string;
     effects: Effect[];
     geometry:
       | (PaintGeometry & {
@@ -179,7 +180,7 @@ export const createEditorAppearanceEffectsApi = (
       );
     },
 
-    getSamplePresentation({ effects, geometry, idPrefix, node, recipe }) {
+    getSamplePresentation({ effects, geometry, idPrefix, node, recipe, fill }) {
       const useSample =
         !(geometry?.bbox?.height && geometry?.paths?.length) ||
         node.type === "vector" ||
@@ -188,7 +189,9 @@ export const createEditorAppearanceEffectsApi = (
       const art = useSample ? EFFECT_SAMPLE_ART : geometry;
       const box = art.bbox;
       const face = {
-        appearance: EFFECT_SAMPLE_APPEARANCE,
+        appearance: fill
+          ? createSolidAppearance({ fill })
+          : EFFECT_SAMPLE_APPEARANCE,
         effects: useSample ? appendEffectRecipe([], recipe, 100) : effects,
         id: idPrefix,
         type: "shape" as const,
