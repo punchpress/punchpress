@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { CanvasContextMenu } from "../../canvas-context-menu";
 import { getCanvasScaleCursor } from "../../canvas-cursor-assets";
 import { openCanvasNodeEditingMode } from "../../canvas-node-editing";
 import {
@@ -105,144 +104,140 @@ export const CanvasSingleSelectionForeground = ({
   const cursorClassName = "canvas-cursor-default";
 
   return (
-    <CanvasContextMenu nodeId={nodeId}>
-      <div
-        className={`canvas-moveable canvas-single-selection moveable-control-box absolute ${cursorClassName}`}
-        onDoubleClick={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          openCanvasNodeEditingMode(editor, nodeId, {
-            clientPoint: {
-              x: event.clientX,
-              y: event.clientY,
-            },
-          });
-        }}
-        onPointerDown={(event) =>
-          startSingleSelectionDrag({
-            editor,
-            event,
-            isArtboardNode,
-            isDraggable,
-            nodeId,
-          })
-        }
-        style={{
-          height: `${overlayRect.height}px`,
-          left: `${overlayRect.left}px`,
-          top: `${overlayRect.top}px`,
-          transform: overlayRect.transform,
-          transformOrigin: "center center",
-          width: `${overlayRect.width}px`,
-        }}
-      >
-        <CanvasSelectionGhost ghost={selectionGhost} />
+    <div
+      className={`canvas-moveable canvas-single-selection moveable-control-box absolute ${cursorClassName}`}
+      data-canvas-context-node-id={nodeId}
+      onDoubleClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        openCanvasNodeEditingMode(editor, nodeId, {
+          clientPoint: {
+            x: event.clientX,
+            y: event.clientY,
+          },
+        });
+      }}
+      onPointerDown={(event) =>
+        startSingleSelectionDrag({
+          editor,
+          event,
+          isArtboardNode,
+          isDraggable,
+          nodeId,
+        })
+      }
+      style={{
+        height: `${overlayRect.height}px`,
+        left: `${overlayRect.left}px`,
+        top: `${overlayRect.top}px`,
+        transform: overlayRect.transform,
+        transformOrigin: "center center",
+        width: `${overlayRect.width}px`,
+      }}
+    >
+      <CanvasSelectionGhost ghost={selectionGhost} />
 
-        {(["n", "s", "w", "e"] as const).map((edge) => {
-          return (
-            <div
-              aria-disabled={!resizeEnabled || undefined}
-              className={`absolute ${usesBoxResize ? edgeCursorClassName[edge] : ""}`}
-              data-edge={edge}
-              key={edge}
-              onPointerDown={
-                usesBoxResize && resizeEnabled
-                  ? (event) =>
-                      startSingleSelectionResize({
-                        edgeElementsRef,
-                        editor,
-                        event,
-                        handle: edge,
-                        handleElementsRef,
-                        nodeId,
-                        resizeEnabled,
-                        setActiveResizeCorner,
-                        usesBoxResize,
-                      })
-                  : undefined
-              }
-              ref={(element) => {
-                edgeElementsRef.current[edge] = element;
-              }}
-              style={{
-                ...edgeHitAreaStyle[edge],
-                pointerEvents: usesBoxResize && resizeEnabled ? "auto" : "none",
-              }}
-            >
-              <div
-                className="moveable-line absolute"
-                style={edgeLineStyle[edge]}
-              />
-            </div>
-          );
-        })}
-
-        {(["nw", "ne", "sw", "se"] as const).map((corner) => {
-          return (
-            <div key={corner}>
-              {isRotatable ? (
-                <div
-                  className="canvas-rotation-zone canvas-single-node-rotation-zone canvas-cursor-rotate pointer-events-auto absolute"
-                  data-corner={corner}
-                  onPointerDown={(event) =>
-                    startSingleSelectionRotate({
-                      corner,
+      {(["n", "s", "w", "e"] as const).map((edge) => {
+        return (
+          <div
+            aria-disabled={!resizeEnabled || undefined}
+            className={`absolute ${usesBoxResize ? edgeCursorClassName[edge] : ""}`}
+            data-edge={edge}
+            key={edge}
+            onPointerDown={
+              usesBoxResize && resizeEnabled
+                ? (event) =>
+                    startSingleSelectionResize({
+                      edgeElementsRef,
                       editor,
                       event,
-                      isRotatable,
+                      handle: edge,
+                      handleElementsRef,
                       nodeId,
-                      overlayRect,
-                      overlayRotationDegrees,
-                      setActiveRotateCursor,
+                      resizeEnabled,
+                      setActiveResizeCorner,
+                      usesBoxResize,
                     })
-                  }
-                  style={{
-                    ...rotationZoneStyle[corner],
-                    cursor: getRotateCursorForCorner(
-                      corner,
-                      overlayRotationDegrees
-                    ),
-                    height: `${ROTATION_ZONE_SIZE}px`,
-                    width: `${ROTATION_ZONE_SIZE}px`,
-                  }}
-                />
-              ) : null}
+                : undefined
+            }
+            ref={(element) => {
+              edgeElementsRef.current[edge] = element;
+            }}
+            style={{
+              ...edgeHitAreaStyle[edge],
+              pointerEvents: usesBoxResize && resizeEnabled ? "auto" : "none",
+            }}
+          >
+            <div
+              className="moveable-line absolute"
+              style={edgeLineStyle[edge]}
+            />
+          </div>
+        );
+      })}
 
-              <button
-                className={`moveable-control moveable-${corner} canvas-single-node-control pointer-events-auto absolute ${resizeCursorClassName[corner]}`}
-                disabled={!resizeEnabled}
+      {(["nw", "ne", "sw", "se"] as const).map((corner) => {
+        return (
+          <div key={corner}>
+            {isRotatable ? (
+              <div
+                className="canvas-rotation-zone canvas-single-node-rotation-zone canvas-cursor-rotate pointer-events-auto absolute"
+                data-corner={corner}
                 onPointerDown={(event) =>
-                  startSingleSelectionResize({
-                    edgeElementsRef,
+                  startSingleSelectionRotate({
+                    corner,
                     editor,
                     event,
-                    handle: corner,
-                    handleElementsRef,
+                    isRotatable,
                     nodeId,
-                    resizeEnabled,
-                    setActiveResizeCorner,
-                    usesBoxResize,
+                    overlayRect,
+                    overlayRotationDegrees,
+                    setActiveRotateCursor,
                   })
                 }
-                ref={(element) => {
-                  handleElementsRef.current[corner] = element;
-                }}
                 style={{
-                  ...handlePositionStyle[corner],
-                  cursor: getCanvasScaleCursor(
-                    getScaleCursorRotationDegrees(
-                      corner,
-                      overlayRotationDegrees
-                    )
+                  ...rotationZoneStyle[corner],
+                  cursor: getRotateCursorForCorner(
+                    corner,
+                    overlayRotationDegrees
                   ),
-                  transform: handleTransformStyle[corner],
+                  height: `${ROTATION_ZONE_SIZE}px`,
+                  width: `${ROTATION_ZONE_SIZE}px`,
                 }}
-                type="button"
               />
-            </div>
-          );
-        })}
-      </div>
-    </CanvasContextMenu>
+            ) : null}
+
+            <button
+              className={`moveable-control moveable-${corner} canvas-single-node-control pointer-events-auto absolute ${resizeCursorClassName[corner]}`}
+              disabled={!resizeEnabled}
+              onPointerDown={(event) =>
+                startSingleSelectionResize({
+                  edgeElementsRef,
+                  editor,
+                  event,
+                  handle: corner,
+                  handleElementsRef,
+                  nodeId,
+                  resizeEnabled,
+                  setActiveResizeCorner,
+                  usesBoxResize,
+                })
+              }
+              ref={(element) => {
+                handleElementsRef.current[corner] = element;
+              }}
+              style={{
+                ...handlePositionStyle[corner],
+                cursor: getCanvasScaleCursor(
+                  getScaleCursorRotationDegrees(corner, overlayRotationDegrees)
+                ),
+                transform: handleTransformStyle[corner],
+              }}
+              type="button"
+            />
+          </div>
+        );
+      })}
+    </div>
   );
 };

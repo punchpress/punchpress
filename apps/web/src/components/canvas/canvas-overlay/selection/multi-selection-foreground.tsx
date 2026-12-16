@@ -3,7 +3,6 @@ import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorSelectionDragPreviewValue } from "../../../../editor-react/use-editor-selection-drag-preview-value";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
 import { useEditorViewportValue } from "../../../../editor-react/use-editor-viewport-value";
-import { CanvasContextMenu } from "../../canvas-context-menu";
 import { getCanvasScaleCursor } from "../../canvas-cursor-assets";
 import {
   getHostRectFromCanvasBounds,
@@ -133,108 +132,104 @@ export const CanvasMultiSelectionForeground = ({
   const contextMenuNodeId = nodeIds[0] || selectedGroupNodeId || null;
 
   return (
-    <CanvasContextMenu nodeId={contextMenuNodeId}>
+    <div
+      className={`canvas-moveable canvas-multi-selection moveable-control-box absolute ${cursorClassName}`}
+      data-canvas-context-node-id={contextMenuNodeId ?? undefined}
+      onDoubleClick={(event) =>
+        handleMultiSelectionDoubleClick({
+          editor,
+          event,
+          selectedGroupNodeId,
+        })
+      }
+      onPointerDown={(event) =>
+        startMultiSelectionDrag({ editor, event, isDraggable, nodeIds })
+      }
+      style={{
+        height: `${overlayRect.height}px`,
+        left: `${overlayRect.left}px`,
+        top: `${overlayRect.top}px`,
+        transform: overlayRect.transform,
+        transformOrigin: "center center",
+        width: `${overlayRect.width}px`,
+      }}
+    >
       <div
-        className={`canvas-moveable canvas-multi-selection moveable-control-box absolute ${cursorClassName}`}
-        onDoubleClick={(event) =>
-          handleMultiSelectionDoubleClick({
-            editor,
-            event,
-            selectedGroupNodeId,
-          })
-        }
-        onPointerDown={(event) =>
-          startMultiSelectionDrag({ editor, event, isDraggable, nodeIds })
-        }
-        style={{
-          height: `${overlayRect.height}px`,
-          left: `${overlayRect.left}px`,
-          top: `${overlayRect.top}px`,
-          transform: overlayRect.transform,
-          transformOrigin: "center center",
-          width: `${overlayRect.width}px`,
-        }}
-      >
-        <div
-          className="moveable-line absolute top-0 left-0 w-full"
-          style={{ height: "1.5px" }}
-        />
-        <div
-          className="moveable-line absolute bottom-0 left-0 w-full"
-          style={{ height: "1.5px" }}
-        />
-        <div
-          className="moveable-line absolute top-0 left-0 h-full"
-          style={{ width: "1.5px" }}
-        />
-        <div
-          className="moveable-line absolute top-0 right-0 h-full"
-          style={{ width: "1.5px" }}
-        />
+        className="moveable-line absolute top-0 left-0 w-full"
+        style={{ height: "1.5px" }}
+      />
+      <div
+        className="moveable-line absolute bottom-0 left-0 w-full"
+        style={{ height: "1.5px" }}
+      />
+      <div
+        className="moveable-line absolute top-0 left-0 h-full"
+        style={{ width: "1.5px" }}
+      />
+      <div
+        className="moveable-line absolute top-0 right-0 h-full"
+        style={{ width: "1.5px" }}
+      />
 
-        {CORNERS.map((corner) => {
-          return (
-            <div key={corner}>
-              {isRotatable ? (
-                <div
-                  className="canvas-rotation-zone canvas-multi-node-rotation-zone canvas-cursor-rotate pointer-events-auto absolute"
-                  data-corner={corner}
-                  onPointerDown={(event) =>
-                    startMultiSelectionRotate({
-                      corner,
-                      editor,
-                      event,
-                      isRotatable,
-                      nodeIds,
-                      overlayRect,
-                      overlayRotationDegrees,
-                      setActiveRotateCursor,
-                    })
-                  }
-                  style={{
-                    ...rotationZoneStyle[corner],
-                    cursor: getRotateCursorForCorner(
-                      corner,
-                      overlayRotationDegrees
-                    ),
-                    height: `${ROTATION_ZONE_SIZE}px`,
-                    width: `${ROTATION_ZONE_SIZE}px`,
-                  }}
-                />
-              ) : null}
-
-              <button
-                className={`moveable-control moveable-${corner} canvas-multi-node-control pointer-events-auto absolute ${resizeCursorClassName[corner]}`}
+      {CORNERS.map((corner) => {
+        return (
+          <div key={corner}>
+            {isRotatable ? (
+              <div
+                className="canvas-rotation-zone canvas-multi-node-rotation-zone canvas-cursor-rotate pointer-events-auto absolute"
+                data-corner={corner}
                 onPointerDown={(event) =>
-                  startMultiSelectionResize({
+                  startMultiSelectionRotate({
                     corner,
                     editor,
                     event,
-                    handleElements: handleElementsRef.current,
-                    isResizable,
+                    isRotatable,
                     nodeIds,
-                    setActiveResizeCorner,
+                    overlayRect,
+                    overlayRotationDegrees,
+                    setActiveRotateCursor,
                   })
                 }
-                ref={(element) => {
-                  handleElementsRef.current[corner] = element;
-                }}
                 style={{
-                  ...handlePositionStyle[corner],
-                  cursor: getCanvasScaleCursor(
-                    getScaleCursorRotationDegrees(
-                      corner,
-                      overlayRotationDegrees
-                    )
+                  ...rotationZoneStyle[corner],
+                  cursor: getRotateCursorForCorner(
+                    corner,
+                    overlayRotationDegrees
                   ),
-                  transform: handleTransformStyle[corner],
+                  height: `${ROTATION_ZONE_SIZE}px`,
+                  width: `${ROTATION_ZONE_SIZE}px`,
                 }}
-                type="button"
               />
-            </div>
-          );
-        })}
-      </div>
-    </CanvasContextMenu>
+            ) : null}
+
+            <button
+              className={`moveable-control moveable-${corner} canvas-multi-node-control pointer-events-auto absolute ${resizeCursorClassName[corner]}`}
+              onPointerDown={(event) =>
+                startMultiSelectionResize({
+                  corner,
+                  editor,
+                  event,
+                  handleElements: handleElementsRef.current,
+                  isResizable,
+                  nodeIds,
+                  setActiveResizeCorner,
+                })
+              }
+              ref={(element) => {
+                handleElementsRef.current[corner] = element;
+              }}
+              style={{
+                ...handlePositionStyle[corner],
+                cursor: getCanvasScaleCursor(
+                  getScaleCursorRotationDegrees(corner, overlayRotationDegrees)
+                ),
+                transform: handleTransformStyle[corner],
+              }}
+              type="button"
+            />
+          </div>
+        );
+      })}
+    </div>
   );
 };

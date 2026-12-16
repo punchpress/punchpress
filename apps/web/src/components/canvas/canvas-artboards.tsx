@@ -6,7 +6,6 @@ import { useEditor } from "../../editor-react/use-editor";
 import { useEditorSelectionDragSurfaceValue } from "../../editor-react/use-editor-selection-drag-surface-value";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
 import { getCanvasClientPoint } from "./canvas-client-point";
-import { CanvasContextMenu } from "./canvas-context-menu";
 import {
   attachCanvasGestureEvents,
   type GesturePointer,
@@ -257,43 +256,38 @@ const CanvasArtboardLabel = ({
   const sizeLabel = `${Math.round(artboard.width)} x ${Math.round(artboard.height)}px`;
 
   return (
-    <CanvasContextMenu nodeId={nodeId}>
-      <button
-        className="canvas-node canvas-cursor-grab group text-foreground/64 hover:text-foreground focus-visible:ring-ring data-[selected=true]:text-foreground pointer-events-auto absolute flex h-6 max-w-96 appearance-none items-center gap-2 rounded-[3px] bg-transparent px-1 py-0 text-left text-[12px] leading-none font-medium outline-none focus-visible:ring-2"
-        data-node-id={nodeId}
-        data-selected={artboard.selected ? "true" : "false"}
-        onContextMenuCapture={() => {
-          if (!editor.selection.isSelected(nodeId)) {
-            editor.selection.select(nodeId);
-          }
-        }}
-        onPointerDown={(event) =>
-          startArtboardLabelDrag({
-            editor,
-            event,
-            nodeId,
-          })
-        }
-        style={{
-          left: `${artboard.minX}px`,
-          top: `${artboard.minY - (working ? 52 : ARTBOARD_LABEL_GAP_PX) / zoom}px`,
-          maxWidth:
-            working && artboard.width * zoom >= 240
-              ? artboard.width * zoom - 208
-              : undefined,
-          transform: `scale(${1 / zoom})`,
-          transformOrigin: "top left",
-        }}
-        title={`${artboard.name} - ${sizeLabel}`}
-        type="button"
-      >
-        <span className="truncate">{artboard.name}</span>
-        {working ? null : (
-          <span className="text-foreground/38 group-data-[selected=true]:text-foreground/52 shrink-0 font-normal">
-            {sizeLabel}
-          </span>
-        )}
-      </button>
-    </CanvasContextMenu>
+    <button
+      className="canvas-node canvas-cursor-grab group text-foreground/64 hover:text-foreground focus-visible:ring-ring data-[selected=true]:text-foreground pointer-events-auto absolute flex h-6 max-w-96 appearance-none items-center gap-2 rounded-[3px] bg-transparent px-1 py-0 text-left text-[12px] leading-none font-medium outline-none focus-visible:ring-2"
+      data-canvas-context-node-id={nodeId}
+      data-canvas-context-resolve="direct"
+      data-node-id={nodeId}
+      data-selected={artboard.selected ? "true" : "false"}
+      onPointerDown={(event) =>
+        startArtboardLabelDrag({
+          editor,
+          event,
+          nodeId,
+        })
+      }
+      style={{
+        left: `${artboard.minX}px`,
+        top: `${artboard.minY - (working ? 52 : ARTBOARD_LABEL_GAP_PX) / zoom}px`,
+        maxWidth:
+          working && artboard.width * zoom >= 240
+            ? artboard.width * zoom - 208
+            : undefined,
+        transform: `scale(${1 / zoom})`,
+        transformOrigin: "top left",
+      }}
+      title={`${artboard.name} - ${sizeLabel}`}
+      type="button"
+    >
+      <span className="truncate">{artboard.name}</span>
+      {working ? null : (
+        <span className="text-foreground/38 group-data-[selected=true]:text-foreground/52 shrink-0 font-normal">
+          {sizeLabel}
+        </span>
+      )}
+    </button>
   );
 };

@@ -9,6 +9,8 @@ export type PunchPressSlot = ComponentType | null;
 export interface PunchPressContextMenuProps {
   children: ReactElement;
   nodeId: string | null;
+  onOpenChange?: (open: boolean) => void;
+  open?: boolean;
 }
 
 export interface PunchPressEditorComponents {

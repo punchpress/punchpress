@@ -5,11 +5,15 @@ import { NodeContextMenuItems } from "./node-context-menu-items";
 export const NodeContextMenu = ({
   children,
   nodeId,
+  onOpenChange,
+  open,
 }: PunchPressContextMenuProps) => {
+  const showItems = Boolean(nodeId) && (open === undefined || open);
+
   return (
-    <ContextMenu>
+    <ContextMenu onOpenChange={onOpenChange} open={open}>
       <ContextMenuTrigger render={children} />
-      {nodeId ? <NodeContextMenuItems nodeId={nodeId} /> : null}
+      {showItems && nodeId ? <NodeContextMenuItems nodeId={nodeId} /> : null}
     </ContextMenu>
   );
 };

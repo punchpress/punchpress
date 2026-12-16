@@ -58,20 +58,23 @@ const getVectorPartialDragPreviewKey = (
   return `${preview.delta.x}:${preview.delta.y}`;
 };
 
-const CanvasStandardNodeArt = ({ nodeId }: { nodeId: string }) => {
+const CanvasStandardNodeArt = ({
+  isTextNode,
+  nodeId,
+}: {
+  isTextNode: boolean;
+  nodeId: string;
+}) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderCanvasNodeArt);
   const artInputs = useEditorValue((editor, state) =>
     selectNodeArtInputs(editor, state, nodeId)
   );
-  const audition = useEditorSurfaceSelection((editor) =>
-    editor.nodes.fonts.getAudition(nodeId)
-  );
-  const resizePreviewNode = useEditorSurfaceSelection((editor) =>
-    getResizePreviewNode(editor, nodeId)
-  );
-  const paintPreview = useEditorSurfaceSelection((editor) =>
-    editor.selection.colors.getPreviewForNode(nodeId)
-  );
+  const { audition, paintPreview, resizePreviewNode } =
+    useEditorSurfaceSelection((editor) => ({
+      audition: isTextNode ? editor.nodes.fonts.getAudition(nodeId) : null,
+      paintPreview: editor.selection.colors.getPreviewForNode(nodeId),
+      resizePreviewNode: getResizePreviewNode(editor, nodeId),
+    }));
   const editor = useEditor();
   const artState = useMemo(
     () =>
@@ -169,14 +172,16 @@ const CanvasVectorNodeArt = ({ nodeId }: { nodeId: string }) => {
   ) : null;
 };
 
-export const CanvasNodeArtContent = ({ nodeId }: { nodeId: string }) => {
-  const isVectorNode = useEditorValue((editor) => {
-    return editor.nodes.get(nodeId)?.type === "vector";
-  });
-
-  return isVectorNode ? (
+export const CanvasNodeArtContent = ({
+  nodeId,
+  nodeType,
+}: {
+  nodeId: string;
+  nodeType: string;
+}) => {
+  return nodeType === "vector" ? (
     <CanvasVectorNodeArt nodeId={nodeId} />
   ) : (
-    <CanvasStandardNodeArt nodeId={nodeId} />
+    <CanvasStandardNodeArt isTextNode={nodeType === "text"} nodeId={nodeId} />
   );
 };

@@ -18,6 +18,7 @@ import { shouldDisableCanvasOverlay } from "../../performance/performance-url-fl
 import { DesignerFloatingToolbar, DesignerFrame } from "../designer/designer";
 import { CanvasBrushCursor } from "./canvas-brush-cursor";
 import { getCanvasClientPoint } from "./canvas-client-point";
+import { CanvasSurfaceContextMenu } from "./canvas-context-menu";
 import { getCanvasCursorStyle } from "./canvas-cursor-assets";
 import { CanvasCursorCompanion } from "./canvas-cursor-companion";
 import { CanvasDotGrid } from "./canvas-dot-grid";
@@ -206,86 +207,88 @@ export const Canvas = () => {
 
   return (
     <DesignerFrame>
-      <div
-        className="canvas-host relative flex min-h-0 flex-1"
-        data-panning={
-          spacePressed || activeTool === "hand" ? "true" : undefined
-        }
-        data-tool={activeTool}
-        data-pixel-cursor={pixelCursor ? "true" : undefined}
-        onDoubleClickCapture={(event) => {
-          if (
-            activeTool === "comment" ||
-            isPixelSelectionPress(editor, event)
-          ) {
-            event.stopPropagation();
+      <CanvasSurfaceContextMenu>
+        <div
+          className="canvas-host relative flex min-h-0 flex-1"
+          data-panning={
+            spacePressed || activeTool === "hand" ? "true" : undefined
           }
-        }}
-        onDragOverCapture={handleCanvasDragOver}
-        onDropCapture={handleCanvasDrop}
-        onPointerDownCapture={handleCanvasPointerDown}
-        onPointerLeave={() => {
-          penHover.handlePointerLeave();
-          editor.collaboration.setPointer(null);
-        }}
-        onPointerMoveCapture={(event) => {
-          penHover.handlePointerMove(event);
-          trackLasso(event);
-          editor.collaboration.setPointer(
-            getCanvasClientPoint(editor, event.clientX, event.clientY)
-          );
-        }}
-        onWheelCapture={handleWheel}
-        ref={handleHostRef}
-        style={{
-          ...getCanvasCursorStyle(),
-          ...{ "--pixel-cursor": pixelCursor },
-        }}
-      >
-        <InfiniteViewer
-          className="canvas-surface relative z-[1] h-full w-full"
-          margin={CANVAS_STAGE_MARGIN}
-          onDragEnd={handlePanEnd}
-          onScroll={handleScroll}
-          ref={viewerRef}
-          threshold={0}
-          useAutoZoom
-          useMouseDrag={spacePressed || activeTool === "hand"}
-          useWheelPinch={false}
-          useWheelScroll
-          zoomRange={[editor.viewport.minZoom, editor.viewport.maxZoom]}
+          data-tool={activeTool}
+          data-pixel-cursor={pixelCursor ? "true" : undefined}
+          onDoubleClickCapture={(event) => {
+            if (
+              activeTool === "comment" ||
+              isPixelSelectionPress(editor, event)
+            ) {
+              event.stopPropagation();
+            }
+          }}
+          onDragOverCapture={handleCanvasDragOver}
+          onDropCapture={handleCanvasDrop}
+          onPointerDownCapture={handleCanvasPointerDown}
+          onPointerLeave={() => {
+            penHover.handlePointerLeave();
+            editor.collaboration.setPointer(null);
+          }}
+          onPointerMoveCapture={(event) => {
+            penHover.handlePointerMove(event);
+            trackLasso(event);
+            editor.collaboration.setPointer(
+              getCanvasClientPoint(editor, event.clientX, event.clientY)
+            );
+          }}
+          onWheelCapture={handleWheel}
+          ref={handleHostRef}
+          style={{
+            ...getCanvasCursorStyle(),
+            ...{ "--pixel-cursor": pixelCursor },
+          }}
         >
-          <div
-            className="relative h-full w-full overflow-visible border-0 bg-transparent shadow-none"
-            data-testid="canvas-stage"
+          <InfiniteViewer
+            className="canvas-surface relative z-[1] h-full w-full"
+            margin={CANVAS_STAGE_MARGIN}
+            onDragEnd={handlePanEnd}
+            onScroll={handleScroll}
+            ref={viewerRef}
+            threshold={0}
+            useAutoZoom
+            useMouseDrag={spacePressed || activeTool === "hand"}
+            useWheelPinch={false}
+            useWheelScroll
+            zoomRange={[editor.viewport.minZoom, editor.viewport.maxZoom]}
           >
-            <Profiler id="canvas" onRender={recordCanvasReactRender}>
-              <CanvasDotGrid
-                originX={-CANVAS_STAGE_MARGIN}
-                originY={-CANVAS_STAGE_MARGIN}
-                stageMargin={CANVAS_STAGE_MARGIN}
-              />
-              <CanvasCollaborators>
-                <CanvasNodes />
-                <CanvasPixelGrid />
-                <CanvasStageOverlays />
-              </CanvasCollaborators>
-              <CanvasTextEditor />
-            </Profiler>
-          </div>
-        </InfiniteViewer>
+            <div
+              className="relative h-full w-full overflow-visible border-0 bg-transparent shadow-none"
+              data-testid="canvas-stage"
+            >
+              <Profiler id="canvas" onRender={recordCanvasReactRender}>
+                <CanvasDotGrid
+                  originX={-CANVAS_STAGE_MARGIN}
+                  originY={-CANVAS_STAGE_MARGIN}
+                  stageMargin={CANVAS_STAGE_MARGIN}
+                />
+                <CanvasCollaborators>
+                  <CanvasNodes />
+                  <CanvasPixelGrid />
+                  <CanvasStageOverlays />
+                </CanvasCollaborators>
+                <CanvasTextEditor />
+              </Profiler>
+            </div>
+          </InfiniteViewer>
 
-        {Toolbar ? (
-          <DesignerFloatingToolbar>
-            <Toolbar />
-          </DesignerFloatingToolbar>
-        ) : null}
+          {Toolbar ? (
+            <DesignerFloatingToolbar>
+              <Toolbar />
+            </DesignerFloatingToolbar>
+          ) : null}
 
-        <CanvasCursorCompanion hostElement={hostElement} />
-        <CanvasBrushCursor hostElement={hostElement} />
+          <CanvasCursorCompanion hostElement={hostElement} />
+          <CanvasBrushCursor hostElement={hostElement} />
 
-        {shouldRenderOverlay && hostElement ? <CanvasHostOverlays /> : null}
-      </div>
+          {shouldRenderOverlay && hostElement ? <CanvasHostOverlays /> : null}
+        </div>
+      </CanvasSurfaceContextMenu>
     </DesignerFrame>
   );
 };
