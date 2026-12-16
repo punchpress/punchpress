@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.22.0 - 2026-12-16
+
+- Open Font and choose one, two or three columns beside search. The sheet starts with two and remembers your choice, even when you change the text or preview size.
+- Click a family’s style count, then pick a letter to compare it across weights and italics. Press Escape to return to the same spot in your search.
+- Collections, Styles, Preview, Glyphs and Replace are now right below search. Hover over a font and click its folder to start a collection.
+
 ## v0.21.0 - 2026-12-16
 
 - Press ⌘, to open Settings. Search for a preference to jump straight to it. Settings remembers your last section.
