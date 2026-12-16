@@ -16,7 +16,7 @@ const createPointerEvent = (type: string, clientX: number, clientY: number) => {
 const createDragHarness = () => {
   const eventTarget = new EventTarget();
   let animationFrameCallback: (() => void) | null = null;
-  const updates: Array<{ delta: { x: number; y: number } }> = [];
+  const updates: Array<{ x: number; y: number }> = [];
   const endings: Array<{ cancel?: boolean }> = [];
 
   const fakeWindow = Object.assign(eventTarget, {
@@ -28,7 +28,7 @@ const createDragHarness = () => {
   });
 
   const editor = {
-    getSelectionTargetNodeId: () => null,
+    nodes: { getSelectionTargetId: () => null },
     hostRef: {
       getBoundingClientRect: () => ({ left: 0, top: 0 }),
     },
@@ -40,7 +40,7 @@ const createDragHarness = () => {
           endings.push(options || {});
         },
         updateDrag: (_session, options) => {
-          updates.push(options);
+          updates.push(options.offset ?? options.delta);
         },
       },
     },
@@ -100,7 +100,7 @@ describe("canvas node selection drag threshold", () => {
       harness.move(101, 100);
       harness.end();
 
-      expect(harness.updates).toEqual([{ delta: { x: 0, y: 0 } }]);
+      expect(harness.updates).toEqual([{ x: 0, y: 0 }]);
       expect(harness.endings).toEqual([{ cancel: true }]);
     } finally {
       if (previousWindow) {
@@ -143,10 +143,10 @@ describe("canvas node selection drag threshold", () => {
       harness.end();
 
       expect(harness.updates).toEqual([
-        { delta: { x: 0, y: 0 } },
-        { delta: { x: 4, y: 0 }, queueRefresh: true },
-        { delta: { x: -3, y: 0 }, queueRefresh: true },
-        { delta: { x: -1, y: 0 }, queueRefresh: true },
+        { x: 0, y: 0 },
+        { x: 4, y: 0 },
+        { x: 1, y: 0 },
+        { x: 0, y: 0 },
       ]);
       expect(harness.endings).toEqual([{ cancel: false }]);
     } finally {
