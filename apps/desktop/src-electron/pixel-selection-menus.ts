@@ -14,7 +14,7 @@ type PixelSelectionMenuEntry = [
 ];
 
 const SELECT_MENU: (PixelSelectionMenuEntry | "separator")[] = [
-  ["select.all", "All", "CmdOrCtrl+A"],
+  ["select.all", "All"],
   ["select.deselect", "Deselect", "CmdOrCtrl+D"],
   ["select.reselect", "Reselect", "CmdOrCtrl+Shift+D"],
   ["select.inverse", "Inverse", "CmdOrCtrl+Shift+I"],

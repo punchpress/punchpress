@@ -416,6 +416,23 @@ describe("desktop index bootstrap", () => {
     expect(requestCheckForUpdatesMock).toHaveBeenCalledTimes(2);
   });
 
+  test("routes Cmd/Ctrl+A only to the focus-aware Select All command", async () => {
+    await importDesktopIndex();
+    await flushTasks();
+
+    const template = buildFromTemplateMock.mock.calls.at(-1)?.[0];
+    const shortcuts = template
+      .flatMap((menu) => menu.submenu ?? [])
+      .filter((item) => item.accelerator === "CmdOrCtrl+A");
+
+    expect(shortcuts).toHaveLength(1);
+    shortcuts[0].click?.();
+    expect(createdWindows[0].webContents.send).toHaveBeenCalledWith(
+      EDITOR_COMMAND_CHANNEL,
+      { action: "select-all", type: "edit" }
+    );
+  });
+
   test("labels the selection-sensitive export command generically", async () => {
     await importDesktopIndex();
     await flushTasks();

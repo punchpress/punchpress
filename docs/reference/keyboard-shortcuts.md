@@ -30,6 +30,7 @@ Tool shortcuts do not fire with Meta, Ctrl, or Alt.
 
 | Shortcut                  | Action                                                               |
 | ------------------------- | -------------------------------------------------------------------- |
+| Cmd/Ctrl+A                | Select text in the focused field, otherwise all pixels on the plane. |
 | V, drag inside selection  | Move selected pixels. Hold Option/Alt to duplicate onto a new layer. |
 | Cmd/Ctrl+T                | Free Transform on selected pixels in the desktop app                 |
 | Cmd/Ctrl+Option/Alt+T     | Free Transform in browsers that reserve Cmd/Ctrl+T for tabs          |
@@ -120,6 +121,7 @@ route through the same app command path.
 
 | Type                        | Actions                                                                                                            |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `edit`                      | `select-all`                                                                                                       |
 | `history`                   | `undo`, `redo`                                                                                                     |
 | `selection`                 | `delete-selected`, `merge-curves`, `separate-curves`, `join-curves`, `make-compound-path`, `release-compound-path` |
 | `vector-compound-operation` | `unite`, `subtract`, `intersect`, `exclude`                                                                        |
