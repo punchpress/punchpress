@@ -148,7 +148,7 @@ export const endSelectionDrag = (
       }
 
       const didRevert = editor.history.revertToMark(session.historyMark);
-      editor.selection.set(session.initialSelectedNodeIds);
+      editor.getState().selectNodes(session.initialSelectedNodeIds);
       return didRevert;
     }
 

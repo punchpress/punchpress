@@ -45,7 +45,8 @@ read_when:
 
 - Move activates after 3 screen pixels (release below threshold is a no-op).
   All pointer gestures preview live and commit once on release; `Esc`/cancel
-  restores pre-gesture geometry with no undo step.
+  restores pre-gesture geometry with no undo step. Canceling a move or duplicate
+  drag restores the exact selected layers, including children of different groups.
 - Corner handles resize (crossing opposite corner flips axis from fixed anchor);
   corner perimeter rotates; artboards resize but do not rotate. Containers
   preview as one root surface and commit descendants once.

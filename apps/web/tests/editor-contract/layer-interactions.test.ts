@@ -14,6 +14,27 @@ const setup = () => {
     );
   return editor;
 };
+test.each(["move", "duplicate"])(
+  "canceling a %s drag restores a grouped child and a top-level layer",
+  (mode) => {
+    const editor = setup();
+    editor.nodes.selectLayerRows(["a", "b"]);
+    editor.nodes.group();
+    editor.nodes.selectLayerRows(["a", "c"]);
+    editor.history.reset();
+
+    const drag = editor.selection.transform.beginDrag({
+      duplicate: mode === "duplicate",
+    });
+    editor.selection.transform.updateDrag(drag, { delta: { x: 50, y: 25 } });
+    expect(editor.selection.preview.drag).not.toBeNull();
+    editor.selection.transform.endDrag(drag, { cancel: true });
+
+    expect(editor.selection.ids).toEqual(["a", "c"]);
+    expect(editor.nodes.activeLayerId).toBe("c");
+    expect(editor.history.canUndo).toBe(false);
+  }
+);
 test("moving a disjoint selection preserves stacking order in one undo", () => {
   const editor = setup();
   editor.nodes.selectLayerRows(["c", "a"]);
