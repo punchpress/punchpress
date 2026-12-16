@@ -4101,7 +4101,10 @@ test(
 
     // The fixture path has no stroke layer; the layer opacity scrub is the
     // always-present appearance control.
-    const opacitySlider = page.getByRole("slider", { name: "Opacity" });
+    const opacitySlider = page.getByRole("slider", {
+      exact: true,
+      name: "Opacity",
+    });
 
     await expect(opacitySlider).toBeVisible();
     await opacitySlider.click();

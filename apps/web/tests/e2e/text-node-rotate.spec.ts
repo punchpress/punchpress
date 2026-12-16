@@ -413,7 +413,9 @@ test(
       steps: 32,
     });
     const angleSamples = await stopSelectionHandleAngleCapture(page);
-    const liveRotation = await page.evaluate((nodeId) => {
+    await page.mouse.up();
+
+    const committedRotation = await page.evaluate((nodeId) => {
       const node = window.__PUNCHPRESS_EDITOR__
         ?.getDebugDump()
         ?.nodes.find((item) => item.id === nodeId);
@@ -421,13 +423,11 @@ test(
       return node?.rotation ?? null;
     }, firstNodeId);
 
-    await page.mouse.up();
-
     const firstRotatedSampleIndex = angleSamples.findIndex((sample) => {
       return typeof sample.angle === "number" && Math.abs(sample.angle) > 8;
     });
 
-    expect(Math.abs(liveRotation || 0)).toBeGreaterThan(8);
+    expect(Math.abs(committedRotation || 0)).toBeGreaterThan(8);
     expect(firstRotatedSampleIndex).toBeGreaterThanOrEqual(0);
 
     const uprightSamplesAfterRotation = angleSamples

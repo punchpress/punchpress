@@ -74,7 +74,7 @@ const SAMPLE_POINTS = [
 ];
 
 const sampleCanvas = async (page: Page, offset = { x: 0, y: 0 }) => {
-  await setViewport(page, { x: 0, y: 0, zoom: 1 });
+  await setViewport(page, { x: -240, y: 0, zoom: 1 });
   await page.evaluate(async () => {
     for (let index = 0; index < 3; index += 1) {
       await new Promise((resolve) => requestAnimationFrame(resolve));

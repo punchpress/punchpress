@@ -916,6 +916,57 @@ const getRenderedPathSamplePoints = (page, nodeIds) => {
   }, nodeIds);
 };
 
+const expectOverlayAroundPaths = async (page, nodeIds) => {
+  const [overlay] = await getTransformedElementCorners(page, [
+    ".canvas-multi-selection",
+  ]);
+  expect(overlay).not.toBeNull();
+  const renderedPoints = await getRenderedPathSamplePoints(page, nodeIds);
+  expect(renderedPoints.length).toBeGreaterThan(0);
+
+  const overlayCorners = Object.values(overlay.corners);
+  const overlayCenter = {
+    x:
+      overlayCorners.reduce((sum, point) => sum + point.x, 0) /
+      overlayCorners.length,
+    y:
+      overlayCorners.reduce((sum, point) => sum + point.y, 0) /
+      overlayCorners.length,
+  };
+  const overlayAngle =
+    (Math.atan2(
+      overlay.corners.ne.y - overlay.corners.nw.y,
+      overlay.corners.ne.x - overlay.corners.nw.x
+    ) *
+      180) /
+    Math.PI;
+  const unrotatedOverlayCorners = overlayCorners.map((point) => {
+    return rotatePointAround(point, overlayCenter, -overlayAngle);
+  });
+  const overlayBounds = {
+    maxX: Math.max(...unrotatedOverlayCorners.map((point) => point.x)),
+    maxY: Math.max(...unrotatedOverlayCorners.map((point) => point.y)),
+    minX: Math.min(...unrotatedOverlayCorners.map((point) => point.x)),
+    minY: Math.min(...unrotatedOverlayCorners.map((point) => point.y)),
+  };
+  const unrotatedRenderedPoints = renderedPoints.map((point) => {
+    return rotatePointAround(point, overlayCenter, -overlayAngle);
+  });
+  const renderedBounds = {
+    maxX: Math.max(...unrotatedRenderedPoints.map((point) => point.x)),
+    maxY: Math.max(...unrotatedRenderedPoints.map((point) => point.y)),
+    minX: Math.min(...unrotatedRenderedPoints.map((point) => point.x)),
+    minY: Math.min(...unrotatedRenderedPoints.map((point) => point.y)),
+  };
+
+  expect(Math.abs(overlayBounds.minX - renderedBounds.minX)).toBeLessThan(10);
+  expect(Math.abs(overlayBounds.maxX - renderedBounds.maxX)).toBeLessThan(10);
+  expect(Math.abs(overlayBounds.minY - renderedBounds.minY)).toBeLessThan(10);
+  expect(Math.abs(overlayBounds.maxY - renderedBounds.maxY)).toBeLessThan(10);
+
+  return overlay;
+};
+
 const rotateMultiSelectionFromZone = async (
   page,
   {
@@ -1195,73 +1246,10 @@ test(
     });
     await pauseForUi(page);
 
-    const [overlay, firstNode, secondNode] = await getTransformedElementCorners(
-      page,
-      [
-        ".canvas-multi-selection",
-        '[data-node-id="compound-vector-a"]',
-        '[data-node-id="compound-vector-b"]',
-      ]
-    );
-    expect(overlay).not.toBeNull();
-    expect(firstNode).not.toBeNull();
-    expect(secondNode).not.toBeNull();
-
-    if (!(overlay && firstNode && secondNode)) {
-      return;
-    }
-
-    const overlayCorners = Object.values(overlay.corners);
-    const overlayCenter = {
-      x:
-        overlayCorners.reduce((sum, point) => sum + point.x, 0) /
-        overlayCorners.length,
-      y:
-        overlayCorners.reduce((sum, point) => sum + point.y, 0) /
-        overlayCorners.length,
-    };
-    const overlayAngle =
-      (Math.atan2(
-        overlay.corners.ne.y - overlay.corners.nw.y,
-        overlay.corners.ne.x - overlay.corners.nw.x
-      ) *
-        180) /
-      Math.PI;
-    const unrotatedOverlayCorners = overlayCorners.map((point) => {
-      return rotatePointAround(point, overlayCenter, -overlayAngle);
-    });
-    const overlayBounds = {
-      maxX: Math.max(...unrotatedOverlayCorners.map((point) => point.x)),
-      maxY: Math.max(...unrotatedOverlayCorners.map((point) => point.y)),
-      minX: Math.min(...unrotatedOverlayCorners.map((point) => point.x)),
-      minY: Math.min(...unrotatedOverlayCorners.map((point) => point.y)),
-    };
-
-    const overlayTolerancePx = 12;
-
-    for (const point of [
-      ...Object.values(firstNode.corners),
-      ...Object.values(secondNode.corners),
-    ]) {
-      const unrotatedPoint = rotatePointAround(
-        point,
-        overlayCenter,
-        -overlayAngle
-      );
-
-      expect(unrotatedPoint.x).toBeGreaterThanOrEqual(
-        overlayBounds.minX - overlayTolerancePx
-      );
-      expect(unrotatedPoint.x).toBeLessThanOrEqual(
-        overlayBounds.maxX + overlayTolerancePx
-      );
-      expect(unrotatedPoint.y).toBeGreaterThanOrEqual(
-        overlayBounds.minY - overlayTolerancePx
-      );
-      expect(unrotatedPoint.y).toBeLessThanOrEqual(
-        overlayBounds.maxY + overlayTolerancePx
-      );
-    }
+    const overlay = await expectOverlayAroundPaths(page, [
+      "compound-vector-a",
+      "compound-vector-b",
+    ]);
 
     await page.evaluate(() => {
       window.__PUNCHPRESS_EDITOR__?.selection.clear();
@@ -1310,59 +1298,6 @@ test(
 
     expect(selectedNodeIds).toEqual(["compound-a", "compound-b"]);
 
-    const [overlay] = await getTransformedElementCorners(page, [
-      ".canvas-multi-selection",
-    ]);
-    const renderedPoints = await getRenderedPathSamplePoints(page, [
-      "compound-a",
-      "compound-b",
-    ]);
-
-    expect(overlay).not.toBeNull();
-    expect(renderedPoints.length).toBeGreaterThan(0);
-
-    if (!(overlay && renderedPoints.length > 0)) {
-      return;
-    }
-
-    const overlayCorners = Object.values(overlay.corners);
-    const overlayCenter = {
-      x:
-        overlayCorners.reduce((sum, point) => sum + point.x, 0) /
-        overlayCorners.length,
-      y:
-        overlayCorners.reduce((sum, point) => sum + point.y, 0) /
-        overlayCorners.length,
-    };
-    const overlayAngle =
-      (Math.atan2(
-        overlay.corners.ne.y - overlay.corners.nw.y,
-        overlay.corners.ne.x - overlay.corners.nw.x
-      ) *
-        180) /
-      Math.PI;
-    const unrotatedOverlayCorners = overlayCorners.map((point) => {
-      return rotatePointAround(point, overlayCenter, -overlayAngle);
-    });
-    const overlayBounds = {
-      maxX: Math.max(...unrotatedOverlayCorners.map((point) => point.x)),
-      maxY: Math.max(...unrotatedOverlayCorners.map((point) => point.y)),
-      minX: Math.min(...unrotatedOverlayCorners.map((point) => point.x)),
-      minY: Math.min(...unrotatedOverlayCorners.map((point) => point.y)),
-    };
-    const unrotatedRenderedPoints = renderedPoints.map((point) => {
-      return rotatePointAround(point, overlayCenter, -overlayAngle);
-    });
-    const renderedBounds = {
-      maxX: Math.max(...unrotatedRenderedPoints.map((point) => point.x)),
-      maxY: Math.max(...unrotatedRenderedPoints.map((point) => point.y)),
-      minX: Math.min(...unrotatedRenderedPoints.map((point) => point.x)),
-      minY: Math.min(...unrotatedRenderedPoints.map((point) => point.y)),
-    };
-
-    expect(Math.abs(overlayBounds.minX - renderedBounds.minX)).toBeLessThan(10);
-    expect(Math.abs(overlayBounds.maxX - renderedBounds.maxX)).toBeLessThan(10);
-    expect(Math.abs(overlayBounds.minY - renderedBounds.minY)).toBeLessThan(10);
-    expect(Math.abs(overlayBounds.maxY - renderedBounds.maxY)).toBeLessThan(10);
+    await expectOverlayAroundPaths(page, ["compound-a", "compound-b"]);
   }
 );

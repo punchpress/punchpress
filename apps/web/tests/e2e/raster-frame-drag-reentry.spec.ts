@@ -5,6 +5,7 @@ import {
   gotoEditor,
   loadDocument,
   resetViewport,
+  setViewport,
 } from "./helpers/editor";
 import { decodePng } from "./helpers/png";
 
@@ -529,7 +530,7 @@ test(
         },
       ] as never)
     );
-    await resetViewport(page);
+    await setViewport(page, { x: -180, y: 0, zoom: 1 });
 
     const frameBody = page.locator('[data-artboard-body="frame"]');
     const frameLabel = page.locator('button.canvas-node[data-node-id="frame"]');
