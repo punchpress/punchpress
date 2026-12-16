@@ -23,6 +23,7 @@ import { useState } from "react";
 type SortableListProps<T extends UniqueIdentifier = string> = {
   activationDistance?: number;
   children: ReactNode;
+  disabled?: boolean;
   items: T[];
   onMove?: (move: { activeId: T; overId: T; fraction: number }) => void;
   onDropPreview?: (
@@ -37,6 +38,7 @@ type SortableListProps<T extends UniqueIdentifier = string> = {
 export const SortableList = <T extends UniqueIdentifier = string>({
   activationDistance = 5,
   children,
+  disabled = false,
   items,
   onMove,
   onDropPreview,
@@ -106,6 +108,7 @@ export const SortableList = <T extends UniqueIdentifier = string>({
       sensors={sensors}
     >
       <SortableContext
+        disabled={disabled}
         items={items}
         strategy={onDropPreview ? () => null : verticalListSortingStrategy}
       >
@@ -125,26 +128,35 @@ type SortableItemRenderProps = {
   setItemRef: (node: HTMLElement | null) => void;
 };
 
+const EMPTY_DRAG_HANDLE_PROPS: Record<string, never> = {};
+const EMPTY_ITEM_STYLE: CSSProperties = {};
+
 export const SortableItem = ({
   children,
+  disabled = false,
   id,
 }: {
   children: (props: SortableItemRenderProps) => ReactNode;
+  disabled?: boolean;
   id: UniqueIdentifier;
 }) => {
   const { listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id });
+    useSortable({ disabled, id });
 
   return children({
-    dragHandleProps: {
-      ...listeners,
-    },
-    isDragging,
-    itemStyle: {
-      transform: CSS.Translate.toString(transform),
-      transition,
-      zIndex: isDragging ? 20 : undefined,
-    },
+    dragHandleProps: disabled
+      ? EMPTY_DRAG_HANDLE_PROPS
+      : {
+          ...listeners,
+        },
+    isDragging: disabled ? false : isDragging,
+    itemStyle: disabled
+      ? EMPTY_ITEM_STYLE
+      : {
+          transform: CSS.Translate.toString(transform),
+          transition,
+          zIndex: isDragging ? 20 : undefined,
+        },
     setItemRef: setNodeRef,
   });
 };

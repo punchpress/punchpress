@@ -101,6 +101,8 @@ export const getLayerThumbnail = (
   };
 };
 
+const MAX_CONTENT_THUMBNAIL_NODES = 400;
+
 const getContentThumbnail = (
   editor: Editor,
   nodeId: string
@@ -111,21 +113,27 @@ const getContentThumbnail = (
     return null;
   }
 
-  const subtree = new Set<string>();
-  collectSubtree(editor, nodeId, subtree);
-  const nodes: NodeDocument[] = editor.nodes.all
-    .filter((node: NodeDocument) => subtree.has(node.id))
-    .map((node: NodeDocument) =>
-      node.id === nodeId
-        ? ({
-            ...node,
-            clipped: false,
-            mask: null,
-            vectorMask: null,
-            visible: true,
-          } as NodeDocument)
-        : node
-    );
+  const collected = collectSubtreeNodes(
+    editor,
+    nodeId,
+    MAX_CONTENT_THUMBNAIL_NODES
+  );
+
+  if (!collected) {
+    return { frame, svg: null };
+  }
+
+  const nodes = collected.map((node) =>
+    node.id === nodeId
+      ? ({
+          ...node,
+          clipped: false,
+          mask: null,
+          vectorMask: null,
+          visible: true,
+        } as NodeDocument)
+      : node
+  );
   const geometryById = new Map<string, NodeRenderGeometry | null>(
     nodes.map((node) => [node.id, getContentGeometry(editor, node.id)])
   );
@@ -170,6 +178,37 @@ const collectSubtree = (editor: Editor, nodeId: string, ids: Set<string>) => {
   for (const childId of editor.nodes.getChildIds(nodeId)) {
     collectSubtree(editor, childId, ids);
   }
+};
+
+const collectSubtreeNodes = (
+  editor: Editor,
+  rootId: string,
+  maxNodes: number
+): NodeDocument[] | null => {
+  const collected: NodeDocument[] = [];
+  const visit = (currentId: string): boolean => {
+    const node = editor.nodes.get(currentId);
+
+    if (!node) {
+      return true;
+    }
+
+    collected.push(node);
+
+    if (collected.length > maxNodes) {
+      return false;
+    }
+
+    for (const childId of editor.nodes.getChildIds(currentId)) {
+      if (!visit(childId)) {
+        return false;
+      }
+    }
+
+    return true;
+  };
+
+  return visit(rootId) ? collected : null;
 };
 
 const getVectorMaskSvg = (

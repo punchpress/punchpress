@@ -50,17 +50,39 @@ export const getActiveLayerIdAfterDeletion = (
     const parentId = getNodeParentId(deletedNode);
     const siblingIds = childIdsByParent.get(parentId) || [];
     const deletedIndex = siblingIds.indexOf(deletedNodeId);
-    const nearestSiblingId = siblingIds
-      .filter((nodeId) => nextNodeIds.has(nodeId))
-      .sort((firstId, secondId) => {
-        const firstIndex = siblingIds.indexOf(firstId);
-        const secondIndex = siblingIds.indexOf(secondId);
-        const distanceDelta =
-          Math.abs(firstIndex - deletedIndex) -
-          Math.abs(secondIndex - deletedIndex);
+    let nearestSiblingId: string | undefined;
 
-        return distanceDelta || secondIndex - firstIndex;
-      })[0];
+    if (deletedIndex >= 0) {
+      const maxDistance = Math.max(
+        deletedIndex,
+        siblingIds.length - 1 - deletedIndex
+      );
+
+      for (let distance = 1; distance <= maxDistance; distance += 1) {
+        const afterId = siblingIds[deletedIndex + distance];
+
+        if (afterId && nextNodeIds.has(afterId)) {
+          nearestSiblingId = afterId;
+          break;
+        }
+
+        const beforeId = siblingIds[deletedIndex - distance];
+
+        if (beforeId && nextNodeIds.has(beforeId)) {
+          nearestSiblingId = beforeId;
+          break;
+        }
+      }
+    } else {
+      for (let index = siblingIds.length - 1; index >= 0; index -= 1) {
+        const candidateId = siblingIds[index];
+
+        if (nextNodeIds.has(candidateId)) {
+          nearestSiblingId = candidateId;
+          break;
+        }
+      }
+    }
 
     if (nearestSiblingId) {
       return nearestSiblingId;
@@ -160,11 +182,15 @@ export const setChildNodeOrderState = (
     return {};
   }
 
-  if (
-    orderedChildIds.some((childId) => !siblingIds.includes(childId)) ||
-    siblingIds.some((childId) => !orderedChildIds.includes(childId))
-  ) {
-    return {};
+  const siblingIdSet = new Set(siblingIds);
+  const seenOrderedIds = new Set<string>();
+
+  for (const childId of orderedChildIds) {
+    if (!siblingIdSet.has(childId) || seenOrderedIds.has(childId)) {
+      return {};
+    }
+
+    seenOrderedIds.add(childId);
   }
 
   childIdsByParent.set(parentId, [...orderedChildIds]);

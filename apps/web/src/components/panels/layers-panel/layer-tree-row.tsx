@@ -266,13 +266,11 @@ export const LayerTreeRow = memo(function LayerTreeRow({
     );
   };
 
-  return sortable ? (
-    <SortableItem id={nodeId}>
+  return (
+    <SortableItem disabled={!sortable} id={nodeId}>
       {({ dragHandleProps, isDragging, itemStyle, setItemRef }) =>
         renderRow({ dragHandleProps, isDragging, itemStyle, setItemRef })
       }
     </SortableItem>
-  ) : (
-    renderRow()
   );
 });

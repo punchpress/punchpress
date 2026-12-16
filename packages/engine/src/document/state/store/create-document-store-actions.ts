@@ -180,13 +180,16 @@ export const createDocumentStoreActions = (
       });
     },
 
-    updateNodesById: (nodeIds: readonly string[], updater: NodeUpdater) => {
+    updateNodesById: (
+      nodeIds: readonly string[],
+      updater: NodeUpdater,
+      { includeLocked = false }: { includeLocked?: boolean } = {}
+    ) => {
       set((state) => {
-        const nodes = mapNodesByIds(
-          state.nodes,
-          getSelectedNodeIds(state, nodeIds),
-          updater
-        );
+        const targetIds = includeLocked
+          ? nodeIds
+          : getSelectedNodeIds(state, nodeIds);
+        const nodes = mapNodesByIds(state.nodes, targetIds, updater);
 
         return withDocumentMutation(
           state,

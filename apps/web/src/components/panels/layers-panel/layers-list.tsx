@@ -181,16 +181,15 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
   );
 
   if (visibleLayerRows.length > 0) {
-    layerListContent = isRenderedLayerSortingEnabled ? (
+    layerListContent = (
       <SortableList
+        disabled={!isRenderedLayerSortingEnabled}
         items={renderedLayerNodeIds}
         {...handlers}
         renderDragOverlay={(nodeId) => <LayerTreeDragGhost nodeId={nodeId} />}
       >
         {layerRows}
       </SortableList>
-    ) : (
-      layerRows
     );
   }
 

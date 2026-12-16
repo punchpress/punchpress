@@ -2,7 +2,6 @@ import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import {
   createNodeMap,
   getNodeParentId,
-  getSubtreeNodeIds,
   getTreeOrderedNodes,
   isGroupNode,
   isVectorNode,
@@ -109,9 +108,43 @@ export const removeNodeSubtreesWithoutCleanup = (
   nodes: readonly NodeDocument[],
   nodeIds: readonly string[]
 ): NodeDocument[] => {
-  const removedNodeIdSet = new Set(
-    nodeIds.flatMap((nodeId) => getSubtreeNodeIds(nodes, nodeId))
-  );
+  if (nodeIds.length === 0) {
+    return [...nodes];
+  }
+
+  const childIdsByParent = new Map<string, string[]>();
+
+  for (const node of nodes) {
+    const parentId = getNodeParentId(node);
+    const siblings = childIdsByParent.get(parentId);
+
+    if (siblings) {
+      siblings.push(node.id);
+    } else {
+      childIdsByParent.set(parentId, [node.id]);
+    }
+  }
+
+  const removedNodeIdSet = new Set<string>();
+  const stack = [...nodeIds];
+
+  while (stack.length > 0) {
+    const currentId = stack.pop();
+
+    if (!currentId || removedNodeIdSet.has(currentId)) {
+      continue;
+    }
+
+    removedNodeIdSet.add(currentId);
+
+    const children = childIdsByParent.get(currentId);
+
+    if (children) {
+      for (const childId of children) {
+        stack.push(childId);
+      }
+    }
+  }
 
   return nodes.filter((node) => !removedNodeIdSet.has(node.id));
 };

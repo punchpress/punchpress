@@ -55,9 +55,9 @@ export const toggleClipping = (
   }
 
   editor.run(() => {
-    for (const [nodeId, clipped] of changes) {
-      editor.getState().updateNodeById(nodeId, { clipped });
-    }
+    editor.getState().updateNodesById([...changes.keys()], (node) => ({
+      clipped: changes.get(node.id),
+    }));
   });
   return true;
 };

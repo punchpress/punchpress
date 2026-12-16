@@ -101,18 +101,38 @@ const getSelectionFrameBounds = (
   editor: Editor,
   nodeIds: readonly string[]
 ): Bounds | null => {
-  const bounds = nodeIds
-    .map((nodeId) => editor.nodes.getSelectionFrame(nodeId)?.bounds)
-    .filter((bbox): bbox is Bounds => Boolean(bbox));
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  let found = false;
 
-  if (bounds.length === 0) {
-    return null;
+  for (const nodeId of nodeIds) {
+    const bbox = editor.nodes.getSelectionFrame(nodeId)?.bounds;
+
+    if (!bbox) {
+      continue;
+    }
+
+    found = true;
+
+    if (bbox.minX < minX) {
+      minX = bbox.minX;
+    }
+    if (bbox.minY < minY) {
+      minY = bbox.minY;
+    }
+    if (bbox.maxX > maxX) {
+      maxX = bbox.maxX;
+    }
+    if (bbox.maxY > maxY) {
+      maxY = bbox.maxY;
+    }
   }
 
-  const minX = Math.min(...bounds.map((bbox) => bbox.minX));
-  const minY = Math.min(...bounds.map((bbox) => bbox.minY));
-  const maxX = Math.max(...bounds.map((bbox) => bbox.maxX));
-  const maxY = Math.max(...bounds.map((bbox) => bbox.maxY));
+  if (!found) {
+    return null;
+  }
 
   return {
     height: maxY - minY,
@@ -200,9 +220,6 @@ export const getSelectionTransformFrame = (
     editor,
     selectionFrameNodeIds
   );
-  const worldCorners = selectionFrameNodeIds.flatMap((nodeId) => {
-    return getNodeWorldCorners(editor, nodeId);
-  });
 
   if (!selectionBounds) {
     return null;
@@ -218,6 +235,9 @@ export const getSelectionTransformFrame = (
       };
     }
 
+    const worldCorners = selectionFrameNodeIds.flatMap((nodeId) => {
+      return getNodeWorldCorners(editor, nodeId);
+    });
     const orientedFrame = getOrientedSelectionFrame(worldCorners);
 
     if (!(orientedFrame && Math.abs(orientedFrame.rotation) > 0.1)) {
@@ -232,6 +252,10 @@ export const getSelectionTransformFrame = (
       transform: `rotate(${orientedFrame.rotation}deg)`,
     };
   }
+
+  const worldCorners = selectionFrameNodeIds.flatMap((nodeId) => {
+    return getNodeWorldCorners(editor, nodeId);
+  });
 
   if (worldCorners.length === 0) {
     return {

@@ -1,4 +1,4 @@
-import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import {
   type Bounds,
@@ -13,67 +13,120 @@ export const reparentAcrossArtboardEdges = (
   editor: Editor,
   nodeIds: string[]
 ) => {
-  const paintOrder = new Map<string, number>(
-    editor.nodes.all.map((node: NodeDocument, index: number) => [
-      node.id,
-      index,
-    ])
-  );
-  const orderedIds = [...nodeIds].sort(
-    (a, b) => (paintOrder.get(a) ?? 0) - (paintOrder.get(b) ?? 0)
-  );
-  const movedOutIds = new Set<string>();
+  if (nodeIds.length === 0) {
+    return;
+  }
 
-  for (const nodeId of orderedIds) {
+  const allNodes = editor.nodes.all;
+  const visibleArtboards: Array<{ bounds: Bounds; id: string }> = [];
+
+  for (let index = allNodes.length - 1; index >= 0; index -= 1) {
+    const candidate = allNodes[index];
+
+    if (
+      isArtboardNode(candidate) &&
+      editor.nodes.isEffectivelyVisible(candidate.id)
+    ) {
+      const bounds = getBounds(editor, candidate.id);
+
+      if (bounds) {
+        visibleArtboards.push({ bounds, id: candidate.id });
+      }
+    }
+  }
+
+  const candidateIds: string[] = [];
+  let hasArtboardChild = false;
+
+  for (const nodeId of nodeIds) {
     const node = editor.nodes.get(nodeId);
 
     if (!node || isArtboardNode(node)) {
       continue;
     }
 
-    const parent = editor.nodes.get(node.parentId);
-    const isOnCanvas = node.parentId === ROOT_PARENT_ID;
-
-    if (!(isOnCanvas || isArtboardNode(parent))) {
-      continue;
-    }
-
-    const outline = getConvexHull(editor.nodes.getWorldCorners(nodeId));
-    const bounds = editor.nodes.getWorldBounds(nodeId);
-
-    if (!bounds) {
-      continue;
-    }
-
-    if (!isOnCanvas && parent && overlapsArtboard(editor, parent.id, outline)) {
-      continue;
-    }
-
-    const target = getContainingArtboard(editor, bounds);
-
-    if (target && target.id !== node.parentId) {
-      editor.nodes.moveToParent(nodeId, target.id, null);
-    } else if (!(target || isOnCanvas) && parent) {
-      editor.nodes.moveToParent(
-        nodeId,
-        ROOT_PARENT_ID,
-        getRootIdAbove(editor, parent.id, movedOutIds)
-      );
-      movedOutIds.add(nodeId);
+    if (node.parentId === ROOT_PARENT_ID) {
+      candidateIds.push(nodeId);
+    } else if (isArtboardNode(editor.nodes.get(node.parentId))) {
+      hasArtboardChild = true;
+      candidateIds.push(nodeId);
     }
   }
+
+  if (
+    candidateIds.length === 0 ||
+    (visibleArtboards.length === 0 && !hasArtboardChild)
+  ) {
+    return;
+  }
+
+  const paintOrder = new Map<string, number>();
+
+  for (let index = 0; index < allNodes.length; index += 1) {
+    paintOrder.set(allNodes[index].id, index);
+  }
+
+  const orderedIds = candidateIds.sort(
+    (a, b) => (paintOrder.get(a) ?? 0) - (paintOrder.get(b) ?? 0)
+  );
+  const movedOutIds = new Set<string>();
+
+  editor.run(() => {
+    for (const nodeId of orderedIds) {
+      const node = editor.nodes.get(nodeId);
+
+      if (!node || isArtboardNode(node)) {
+        continue;
+      }
+
+      const parent = editor.nodes.get(node.parentId);
+      const isOnCanvas = node.parentId === ROOT_PARENT_ID;
+
+      if (!(isOnCanvas || isArtboardNode(parent))) {
+        continue;
+      }
+
+      const bounds = editor.nodes.getWorldBounds(nodeId);
+
+      if (!bounds) {
+        continue;
+      }
+
+      if (!isOnCanvas && parent) {
+        const outline = getConvexHull(editor.nodes.getWorldCorners(nodeId));
+
+        if (overlapsArtboard(editor, parent.id, outline)) {
+          continue;
+        }
+      }
+
+      const target = getContainingArtboard(visibleArtboards, bounds);
+
+      if (target && target.id !== node.parentId) {
+        editor.nodes.moveToParent(nodeId, target.id, null);
+      } else if (!(target || isOnCanvas) && parent) {
+        editor.nodes.moveToParent(
+          nodeId,
+          ROOT_PARENT_ID,
+          getRootIdAbove(editor, parent.id, movedOutIds)
+        );
+        movedOutIds.add(nodeId);
+      }
+    }
+  });
 };
 
-const getContainingArtboard = (editor: Editor, bounds: Bounds) => {
-  return (
-    [...editor.nodes.all].reverse().find((candidate: NodeDocument) => {
-      return (
-        isArtboardNode(candidate) &&
-        editor.nodes.isEffectivelyVisible(candidate.id) &&
-        contains(getBounds(editor, candidate.id), bounds)
-      );
-    }) || null
-  );
+const getContainingArtboard = (
+  visibleArtboards: readonly { bounds: Bounds; id: string }[],
+  bounds: Bounds
+) => {
+  for (const candidate of visibleArtboards) {
+    if (contains(candidate.bounds, bounds)) {
+      return candidate;
+    }
+  }
+
+  return null;
 };
 
 const getRootIdAbove = (

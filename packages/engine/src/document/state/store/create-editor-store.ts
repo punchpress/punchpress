@@ -1,21 +1,17 @@
 import {
-  canonicalizeTreeOrder,
   createLocalFontDescriptor,
   DEFAULT_LOCAL_FONT,
   type NodeDocument,
 } from "@punchpress/punch-schema";
 import createStore from "zustand/vanilla";
-import {
-  reconcileMaskSession,
-  withoutOrphanClipFlags,
-  withoutVectorChildEffects,
-} from "../../../appearance";
+import { reconcileMaskSession } from "../../../appearance";
 import {
   DEFAULT_BRUSH_SETTINGS,
   DEFAULT_SELECTION_TOOL_SETTINGS,
   getRasterBrushPreset,
   normalizeBrushSettings,
 } from "../../../raster";
+import { getAvailableNodeIdSet, normalizeStoreNodes } from "./canonical-nodes";
 import { createDocumentStoreActions } from "./create-document-store-actions";
 import { createEditingStoreActions } from "./create-editing-store-actions";
 import { createFontStoreActions } from "./create-font-store-actions";
@@ -88,19 +84,33 @@ export const createEditorStore = ({
             : "selectedNodeIds" in patch && selectedNodeIds.length > 0
               ? selectedNodeIds.at(-1)
               : state.activeLayerId;
-        const availableNodeIds = new Set(nodes.map((node) => node.id));
-        const treeFallbackActiveLayerId =
-          "nodes" in patch ? getActiveLayerIdAfterDeletion(state, nodes) : null;
-        const activeLayerId =
-          (requestedActiveLayerId &&
+        const availableNodeIds = getAvailableNodeIdSet(nodes);
+        let activeLayerId: string | null = null;
+
+        if (
+          requestedActiveLayerId &&
           availableNodeIds.has(requestedActiveLayerId)
-            ? requestedActiveLayerId
-            : [...selectedNodeIds]
-                .reverse()
-                .find((nodeId) => availableNodeIds.has(nodeId))) ||
-          treeFallbackActiveLayerId ||
-          nodes.at(-1)?.id ||
-          null;
+        ) {
+          activeLayerId = requestedActiveLayerId;
+        } else {
+          for (let index = selectedNodeIds.length - 1; index >= 0; index -= 1) {
+            const candidateId = selectedNodeIds[index];
+
+            if (availableNodeIds.has(candidateId)) {
+              activeLayerId = candidateId;
+              break;
+            }
+          }
+
+          if (!activeLayerId) {
+            activeLayerId =
+              ("nodes" in patch
+                ? getActiveLayerIdAfterDeletion(state, nodes)
+                : null) ||
+              nodes.at(-1)?.id ||
+              null;
+          }
+        }
 
         return {
           ...patch,
@@ -268,9 +278,7 @@ const withCanonicalTreeOrder = (
     return patch;
   }
 
-  const nodes = withoutOrphanClipFlags(
-    withoutVectorChildEffects(canonicalizeTreeOrder(patch.nodes))
-  );
+  const nodes = normalizeStoreNodes(state.nodes, patch.nodes);
 
   return nodes === patch.nodes ? patch : { ...patch, nodes };
 };

@@ -13,9 +13,28 @@ export const applyShellPreview = (
   if (!(preview.resize || preview.rotate)) {
     const minX = shellState.x + (delta?.x || 0);
     const minY = shellState.y + (delta?.y || 0);
+    const width = `${shellState.width}px`;
+    const height = `${shellState.height}px`;
+    const innerTransform = shellState.transform || "";
+
+    if (shellElement.style.width !== width) {
+      shellElement.style.width = width;
+    }
+
+    if (shellElement.style.height !== height) {
+      shellElement.style.height = height;
+    }
 
     if (shellElement.style.transformOrigin) {
       shellElement.style.transformOrigin = "";
+    }
+
+    if (transformElement.style.transform !== innerTransform) {
+      transformElement.style.transform = innerTransform;
+    }
+
+    if (transformElement.style.transformOrigin !== shellState.transformOrigin) {
+      transformElement.style.transformOrigin = shellState.transformOrigin;
     }
 
     shellElement.style.transform = `translate3d(${minX}px, ${minY}px, 0)`;

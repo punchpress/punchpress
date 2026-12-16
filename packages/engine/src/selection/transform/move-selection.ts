@@ -9,7 +9,6 @@ import type { Editor } from "../../editor";
 import { round } from "../../math";
 import {
   type Bounds,
-  getDescendantLeafNodeIds,
   getNodeX,
   getNodeY,
   isArtboardNode,
@@ -272,7 +271,7 @@ const movableIds = (editor: Editor, ids: string[]) => {
     .getEffectiveSelectionIds(ids)
     .flatMap((id: string) =>
       isArtboardNode(editor.nodes.get(id))
-        ? [id, ...getDescendantLeafNodeIds(editor.nodes.all, id)]
+        ? [id, ...editor.nodes.getDescendantLeafIds(id)]
         : [id]
     );
   return [...new Set(expanded)].filter(

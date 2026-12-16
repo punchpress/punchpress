@@ -1,8 +1,9 @@
 import {
   useCallback,
   useLayoutEffect,
-  useState,
   useMemo,
+  useRef,
+  useState,
   type RefObject,
 } from "react";
 import { useEditor } from "@/editor-react/use-editor";
@@ -17,6 +18,9 @@ import {
   decodeLayerRow,
   getVisibleLayerRowKeys,
 } from "./layers-list-helpers";
+
+const EMPTY_ROW_KEYS: string[] = [];
+
 export const useLayerTree = (
   scrollViewportRef: RefObject<HTMLDivElement | null>,
   open: boolean,
@@ -28,6 +32,12 @@ export const useLayerTree = (
   const active = useEditorValue((e) => e.nodes.activeLayerId);
   const [expanded, setExpanded] = useState(() => new Map<string, boolean>());
   const [pending, setPending] = useState<string | null>(null);
+  const visibleRowsCacheRef = useRef<{
+    expanded: ReadonlyMap<string, boolean>;
+    keys: string[];
+    nodes: unknown;
+    query: LayerQuery | null;
+  } | null>(null);
   const reveal = useCallback(
     (nodeId = active) => {
       if (!nodeId) return;
@@ -55,10 +65,32 @@ export const useLayerTree = (
   useLayoutEffect(() => {
     if (open) reveal();
   }, [open, reveal]);
-  const visibleLayerRowKeys = useEditorValue(
-    (editor) => getVisibleLayerRowKeys(editor, expanded, query),
-    PERF_SPANS.layersSelectorVisibleNodeIds
-  );
+  const visibleLayerRowKeys = useEditorValue((activeEditor, state) => {
+    if (!open) {
+      return EMPTY_ROW_KEYS;
+    }
+
+    const cached = visibleRowsCacheRef.current;
+
+    if (
+      cached &&
+      cached.nodes === state.nodes &&
+      cached.expanded === expanded &&
+      cached.query === query
+    ) {
+      return cached.keys;
+    }
+
+    const keys = getVisibleLayerRowKeys(activeEditor, expanded, query);
+    visibleRowsCacheRef.current = {
+      expanded,
+      keys,
+      nodes: state.nodes,
+      query,
+    };
+
+    return keys;
+  }, PERF_SPANS.layersSelectorVisibleNodeIds);
   const visibleLayerRows = useMemo(
     () => visibleLayerRowKeys.map(decodeLayerRow),
     [visibleLayerRowKeys]

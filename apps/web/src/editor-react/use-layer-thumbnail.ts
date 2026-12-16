@@ -13,7 +13,61 @@ export type RenderLayerThumbnail = (
 
 const IDLE_TIMEOUT_MS = 400;
 
-const cache = new WeakMap<object, Map<string, LayerThumbnail | null>>();
+const cacheByEditor = new WeakMap<
+  object,
+  Map<string, { key: string; value: LayerThumbnail | null }>
+>();
+
+const getEditorThumbnailCache = (editor: object) => {
+  let entries = cacheByEditor.get(editor);
+
+  if (!entries) {
+    entries = new Map();
+    cacheByEditor.set(editor, entries);
+  }
+
+  return entries;
+};
+
+const getThumbnailRevisionKey = (
+  editor: Editor,
+  nodeId: string,
+  part: LayerThumbnailPart,
+  fontRevision: number
+): { drawsPixels: boolean; key: string } | null => {
+  const node = editor.nodes.get(nodeId);
+
+  if (!node) {
+    return null;
+  }
+
+  if (part === "mask") {
+    const mask = "mask" in node ? node.mask : null;
+
+    return {
+      drawsPixels: true,
+      key: `mask:${mask?.assetId ?? ""}:${mask?.outside ?? 0}:${mask?.enabled !== false ? 1 : 0}:${mask?.bounds.x ?? 0}:${mask?.bounds.y ?? 0}:${mask?.bounds.width ?? 0}:${mask?.bounds.height ?? 0}`,
+    };
+  }
+
+  if (part === "vectorMask") {
+    const vectorMask = "vectorMask" in node ? node.vectorMask : null;
+
+    return {
+      drawsPixels: false,
+      key: `vectorMask:${vectorMask ? JSON.stringify(vectorMask) : ""}`,
+    };
+  }
+
+  const artRevision = editor.nodes.getArtRevision(nodeId);
+  const hasChildren = editor.nodes.getChildIds(nodeId).length > 0;
+  const drawsPixels = !hasChildren && node.type === "image";
+
+  return {
+    drawsPixels,
+    key: `content:${fontRevision}:${artRevision}`,
+  };
+};
 
 export const useLayerThumbnail = (
   nodeId: string,
@@ -21,31 +75,40 @@ export const useLayerThumbnail = (
   renderThumbnail: RenderLayerThumbnail
 ) => {
   const editor = useEditor();
-  const { fontRevision, source } = useEditorValue((nextEditor, state) => {
-    const node = nextEditor.nodes.get(nodeId);
+  const { drawsPixels, isTransforming, revisionKey } = useEditorValue(
+    (nextEditor, state) => {
+      const info = getThumbnailRevisionKey(
+        nextEditor,
+        nodeId,
+        part,
+        state.fontRevision
+      );
 
-    return {
-      fontRevision: state.fontRevision,
-      source:
-        part === "content" && nextEditor.nodes.getChildIds(nodeId).length > 0
-          ? state.nodes
-          : node,
-    };
-  });
-  const drawsPixels =
-    part === "mask" ||
-    (part === "content" &&
-      source !== null &&
-      !Array.isArray(source) &&
-      source.type === "image");
-  const cacheKey = `${part}:${fontRevision}`;
-  const [src, setSrc] = useState<LayerThumbnail | null>(
-    () => (source && cache.get(source)?.get(cacheKey)) ?? null
+      return {
+        drawsPixels: info?.drawsPixels ?? false,
+        isTransforming: state.isSelectionDragging || state.isSelectionRotating,
+        revisionKey: info?.key ?? null,
+      };
+    }
   );
+  const slotKey = `${nodeId}:${part}`;
+  const [src, setSrc] = useState<LayerThumbnail | null>(() => {
+    if (!revisionKey) {
+      return null;
+    }
+
+    const cached = getEditorThumbnailCache(editor).get(slotKey);
+
+    return cached?.key === revisionKey ? cached.value : null;
+  });
 
   useEffect(() => {
-    if (!source) {
+    if (!revisionKey) {
       setSrc(null);
+      return;
+    }
+
+    if (isTransforming) {
       return;
     }
 
@@ -69,10 +132,10 @@ export const useLayerThumbnail = (
             return;
           }
 
-          const entries = cache.get(source) ?? new Map();
-
-          entries.set(cacheKey, next);
-          cache.set(source, entries);
+          getEditorThumbnailCache(editor).set(slotKey, {
+            key: revisionKey,
+            value: next,
+          });
           setSrc(next);
         }
       );
@@ -87,13 +150,14 @@ export const useLayerThumbnail = (
         handle = whenIdle(render);
       }
     };
-    const cached = cache.get(source);
+    const cached = getEditorThumbnailCache(editor).get(slotKey);
+    const hasFreshCache = cached?.key === revisionKey;
 
-    if (cached?.has(cacheKey)) {
-      setSrc(cached.get(cacheKey) ?? null);
+    if (hasFreshCache) {
+      setSrc(cached.value);
     }
 
-    if (drawsPixels || !cached?.has(cacheKey)) {
+    if (drawsPixels || !hasFreshCache) {
       schedule();
     }
 
@@ -118,7 +182,16 @@ export const useLayerThumbnail = (
         cancelIdle(handle);
       }
     };
-  }, [cacheKey, drawsPixels, editor, nodeId, part, renderThumbnail, source]);
+  }, [
+    drawsPixels,
+    editor,
+    isTransforming,
+    nodeId,
+    part,
+    renderThumbnail,
+    revisionKey,
+    slotKey,
+  ]);
 
   return src;
 };

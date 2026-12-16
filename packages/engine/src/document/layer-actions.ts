@@ -62,15 +62,24 @@ export const createLayerActions = (editor: Editor) => {
       const restore = valid?.id === id;
       const next = restore ? original : new Map([...original, ...visibility]);
       soloState = { id, original, expected: restore ? valid.expected : next };
-      editor.run(() => {
-        for (const [key, visible] of next) {
-          if (editor.nodes.get(key)?.visible !== visible)
-            editor.getState().updateNodeById(key, (node: NodeDocument) => ({
-              ...node,
-              visible,
-            }));
+      const changedIds: string[] = [];
+      for (const [key, visible] of next) {
+        if (editor.nodes.get(key)?.visible !== visible) {
+          changedIds.push(key);
         }
-      });
+      }
+      if (changedIds.length > 0) {
+        editor.run(() => {
+          editor.getState().updateNodesById(
+            changedIds,
+            (node: NodeDocument) => ({
+              ...node,
+              visible: next.get(node.id),
+            }),
+            { includeLocked: true }
+          );
+        });
+      }
     },
   };
 };

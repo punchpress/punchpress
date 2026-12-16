@@ -2,27 +2,49 @@ import type { Editor } from "../editor";
 import { measurePerf } from "../perf-hooks";
 import { PERF_SPANS } from "../perf-labels";
 
+const selectedNodeIdSetByIds = new WeakMap<
+  readonly string[],
+  ReadonlySet<string>
+>();
+
+const getSelectedNodeIdSet = (selectedIds: readonly string[]) => {
+  let idSet = selectedNodeIdSetByIds.get(selectedIds);
+
+  if (!idSet) {
+    idSet = new Set(selectedIds);
+    selectedNodeIdSetByIds.set(selectedIds, idSet);
+  }
+
+  return idSet;
+};
+
 const getResolvedNodeIds = (
   editor: Editor,
   nodeIds: readonly (string | null | undefined)[]
 ): string[] => {
   let shouldExitFocusedGroup = false;
+  const seen = new Set<string>();
+  const resolvedNodeIds: string[] = [];
 
-  const resolvedNodeIds = nodeIds
-    .map((nodeId) => {
-      if (
-        editor.selection.focusedGroupId &&
-        nodeId &&
-        nodeId !== editor.selection.focusedGroupId &&
-        !editor.nodes.isDescendantOf(nodeId, editor.selection.focusedGroupId)
-      ) {
-        shouldExitFocusedGroup = true;
-      }
+  for (const nodeId of nodeIds) {
+    if (
+      editor.selection.focusedGroupId &&
+      nodeId &&
+      nodeId !== editor.selection.focusedGroupId &&
+      !editor.nodes.isDescendantOf(nodeId, editor.selection.focusedGroupId)
+    ) {
+      shouldExitFocusedGroup = true;
+    }
 
-      return nodeId ? editor.nodes.getSelectionTargetId(nodeId) : null;
-    })
-    .filter((nodeId): nodeId is string => Boolean(nodeId))
-    .filter((nodeId, index, values) => values.indexOf(nodeId) === index);
+    const resolvedId = nodeId
+      ? editor.nodes.getSelectionTargetId(nodeId)
+      : null;
+
+    if (resolvedId && !seen.has(resolvedId)) {
+      seen.add(resolvedId);
+      resolvedNodeIds.push(resolvedId);
+    }
+  }
 
   if (shouldExitFocusedGroup) {
     editor.selection.setFocusedGroup(null);
@@ -159,5 +181,15 @@ export const ensureSelected = (
 };
 
 export const isSelected = (editor: Editor, nodeId: string) => {
-  return editor.selection.ids.includes(nodeId);
+  const selectedIds = editor.selection.ids;
+
+  if (selectedIds.length === 0) {
+    return false;
+  }
+
+  if (selectedIds.length === 1) {
+    return selectedIds[0] === nodeId;
+  }
+
+  return getSelectedNodeIdSet(selectedIds).has(nodeId);
 };
