@@ -12,7 +12,7 @@ import {
   getKeyboardDelta,
   normalizeValue,
   resolveScrubValue,
-  SCRUB_PERCENT_SPAN,
+  SCRUB_DRAG_RATIO,
 } from "./scrub-slider-math";
 
 export interface ScrubDragState {
@@ -127,7 +127,7 @@ const beginScrubDrag = ({
     dragValuePerPixel,
     overflowRecoveryValueSpan: overflowRecoveryPixels * dragValuePerPixel,
     pointerId: event.pointerId,
-    positionPerPixel: 1 / Math.max((trackWidth * SCRUB_PERCENT_SPAN) / 100, 1),
+    positionPerPixel: 1 / Math.max(trackWidth * SCRUB_DRAG_RATIO, 1),
     startValue,
     startX: event.clientX,
   };

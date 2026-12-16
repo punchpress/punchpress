@@ -1,8 +1,7 @@
 import { clamp } from "@/lib/math";
 import { getScrubRatio, type ScrubScale } from "./scrub-scale";
 
-export const SCRUB_PERCENT_PADDING = 4;
-export const SCRUB_PERCENT_SPAN = 100 - SCRUB_PERCENT_PADDING * 2;
+export const SCRUB_DRAG_RATIO = 0.92;
 
 export const getKeyboardDelta = (
   key: string,
@@ -77,7 +76,7 @@ export const getDragValuePerPixel = (
     containerWidth > 0
   ) {
     return (
-      (max - min) / Math.max((containerWidth * SCRUB_PERCENT_SPAN) / 100, 1)
+      (max - min) / Math.max(containerWidth * SCRUB_DRAG_RATIO, 1)
     );
   }
 
@@ -193,6 +192,6 @@ export const getScrubPercent = (
   }
 
   const ratio = getScrubRatio(value, min, max, scale);
-  const percent = SCRUB_PERCENT_PADDING + ratio * SCRUB_PERCENT_SPAN;
+  const percent = ratio * 100;
   return `${percent}%`;
 };

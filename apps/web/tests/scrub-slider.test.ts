@@ -19,7 +19,7 @@ describe("ScrubSlider", () => {
     );
 
     expect(nextValue).toBe(850);
-    expect(getScrubPercent(nextValue, -500, 500)).toBe("96%");
+    expect(getScrubPercent(nextValue, -500, 500)).toBe("100%");
   });
 
   test("recovers back toward the scrub range from overscrolled values", () => {
@@ -40,9 +40,9 @@ describe("ScrubSlider", () => {
   });
 
   test("log scale gives each tenfold step the same track distance", () => {
-    expect(getScrubPercent(1, 1, 10_000, "log")).toBe("4%");
+    expect(getScrubPercent(1, 1, 10_000, "log")).toBe("0%");
     expect(getScrubPercent(100, 1, 10_000, "log")).toBe("50%");
-    expect(getScrubPercent(10_000, 1, 10_000, "log")).toBe("96%");
+    expect(getScrubPercent(10_000, 1, 10_000, "log")).toBe("100%");
     expect(getScrubValueAtRatio(0.75, 1, 10_000, "log")).toBeCloseTo(1000);
   });
 });
