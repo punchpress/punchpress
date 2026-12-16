@@ -1,4 +1,5 @@
 import { getLocalFontId } from "@punchpress/punch-schema";
+import { CloseIcon } from "@/components/icons/editing";
 import { ChevronDownIcon, ChevronUpIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -13,15 +14,15 @@ export const FilterButton = ({
 }: {
   field: "style" | "library" | "source";
   label: string;
-  value: string;
+  value?: string;
 }) => {
   const b = useBrowser();
   const expanded = b.panel === field;
   return (
     <Button
-      variant="outline"
+      variant={field === "source" || expanded ? "outline" : "ghost"}
       size="field"
-      className="min-w-0 justify-between"
+      className="min-w-0 shrink justify-between"
       aria-label={label}
       aria-expanded={expanded}
       onClick={() => {
@@ -30,7 +31,7 @@ export const FilterButton = ({
         b.setPanel(expanded ? null : field);
       }}
     >
-      <span className="truncate">{value}</span>
+      <span className="truncate">{value ?? label}</span>
       {expanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
     </Button>
   );
@@ -108,6 +109,51 @@ export const FontFilters = () => {
             ))}
           </div>
         </>
+      )}
+    </div>
+  );
+};
+
+export const ActiveFilters = () => {
+  const b = useBrowser();
+  const scope =
+    b.scope.startsWith("Collection · ") || b.scope === "In document"
+      ? b.scope.replace("Collection · ", "")
+      : "";
+  const style = b.category === "All styles" ? "" : b.category;
+  if (!scope && !style) return null;
+  return (
+    <div className="flex gap-1">
+      {scope && (
+        <Button
+          size="field"
+          variant="outline"
+          title={scope}
+          aria-label={"Clear " + scope}
+          className="min-w-0 shrink"
+          onClick={() => b.showScope("All fonts")}
+        >
+          <span className="truncate">{scope}</span>
+          <CloseIcon />
+        </Button>
+      )}
+      {style && (
+        <Button
+          size="field"
+          variant="outline"
+          title={style}
+          aria-label={"Clear " + style}
+          className="min-w-0 shrink"
+          onClick={() => {
+            b.setActive(null);
+            b.setFiling(null);
+            b.setCategory("All styles");
+            b.focusSearch();
+          }}
+        >
+          <span className="truncate">{style}</span>
+          <CloseIcon />
+        </Button>
       )}
     </div>
   );

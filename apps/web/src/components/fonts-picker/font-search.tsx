@@ -1,9 +1,9 @@
 import type { KeyboardEvent, RefObject } from "react";
-import { SettingsIcon } from "@/components/icons/editing";
 import { glyph } from "@/components/icons/icon";
-import { GridIcon, SearchIcon } from "@/components/icons/navigation";
+import { SearchIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FontLayout } from "./font-layout";
 import { useBrowser } from "./use-font-browser";
 
 export const Star = glyph(
@@ -15,18 +15,12 @@ const Clock = glyph(
     <path d="M12 7v5l3 2" />
   </>
 );
-const List = glyph(<path d="M4 5h.5M9 5h11M4 12h.5M9 12h11M4 19h.5M9 19h11" />);
-
 export const FontSearch = ({
   input,
 }: {
   input: RefObject<HTMLInputElement | null>;
 }) => {
   const b = useBrowser();
-  const view = b.quick ? "Specimen sheet" : "Quick picker";
-  const filtered =
-    b.category !== "All styles" ||
-    !["Favorites", "Recent", "All fonts"].includes(b.scope);
   const keyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (
       event.nativeEvent.isComposing ||
@@ -72,7 +66,9 @@ export const FontSearch = ({
     <div className="flex items-center gap-0.5">
       <Input
         aria-label="Search fonts"
-        placeholder={b.quick ? "Search" : "Search fonts"}
+        placeholder={
+          b.family ? "Search styles" : b.quick ? "Search" : "Search fonts"
+        }
         nativeInput
         ref={input}
         className="min-w-0 flex-1"
@@ -88,53 +84,27 @@ export const FontSearch = ({
       />
       {b.page === "Browse" && (
         <>
-          {(["Favorites", "Recent"] as const).map((scope) => (
-            <Button
-              key={scope}
-              title={scope}
-              aria-label={scope}
-              size="icon-chrome"
-              variant={b.scope === scope ? "outline" : "ghost"}
-              aria-pressed={b.scope === scope}
-              onClick={() => {
-                b.showScope(b.scope === scope ? "All fonts" : scope);
-              }}
-            >
-              {scope === "Favorites" ? (
-                <Star className={b.scope === scope ? "fill-current" : ""} />
-              ) : (
-                <Clock />
-              )}
-            </Button>
-          ))}
-          <Button
-            title="Font options"
-            aria-label="Font options"
-            aria-expanded={b.options}
-            size="icon-chrome"
-            variant={b.options || filtered ? "outline" : "ghost"}
-            onClick={() => {
-              b.setPanel(null);
-              b.setFiling(null);
-              b.setOptions(!b.options);
-              input.current?.focus();
-            }}
-          >
-            <SettingsIcon />
-          </Button>
-          <Button
-            size="icon-chrome"
-            variant="ghost"
-            title={view}
-            aria-label={view}
-            onClick={() => {
-              b.setFiling(null);
-              b.save({ ...b.library, quickPicker: !b.quick });
-              input.current?.focus();
-            }}
-          >
-            {b.quick ? <GridIcon /> : <List />}
-          </Button>
+          {!b.family &&
+            (["Favorites", "Recent"] as const).map((scope) => (
+              <Button
+                key={scope}
+                title={scope}
+                aria-label={scope}
+                size="icon-chrome"
+                variant={b.scope === scope ? "outline" : "ghost"}
+                aria-pressed={b.scope === scope}
+                onClick={() => {
+                  b.showScope(b.scope === scope ? "All fonts" : scope);
+                }}
+              >
+                {scope === "Favorites" ? (
+                  <Star className={b.scope === scope ? "fill-current" : ""} />
+                ) : (
+                  <Clock />
+                )}
+              </Button>
+            ))}
+          <FontLayout />
         </>
       )}
     </div>

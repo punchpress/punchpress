@@ -1,10 +1,8 @@
-import { ChevronLeftIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { ScrubSlider } from "@/components/ui/scrub-slider";
 import { useEditorValue } from "@/editor-react/use-editor-value";
 import { FilterButton } from "./font-filters";
 import { FontSearch } from "./font-search";
+import { FontTools } from "./font-tools";
 import { useBrowser } from "./use-font-browser";
 
 export const BrowserControls = ({
@@ -17,104 +15,7 @@ export const BrowserControls = ({
     <>
       {b.page === "Replace" && <ReplaceControls />}
       <FontSearch input={input} />
-      {b.page === "Browse" && b.family && (
-        <Button
-          type="button"
-          className="justify-start"
-          variant="outline"
-          onClick={() => {
-            b.reset();
-            input.current?.focus();
-          }}
-        >
-          <ChevronLeftIcon />
-          <span className="truncate">{b.family}</span> · {b.rows.length} styles
-        </Button>
-      )}
-      {b.page === "Browse" && b.options && (
-        <>
-          {!b.family && (
-            <div className="grid grid-cols-2 gap-1.5">
-              <FilterButton
-                field="library"
-                label="Font library"
-                value={b.scope.replace("Collection · ", "")}
-              />
-              <FilterButton
-                field="style"
-                label="Style filter"
-                value={b.category}
-              />
-            </div>
-          )}
-          {!b.quick && !b.panel && (
-            <div className="grid grid-cols-[minmax(0,1fr)_72px] items-center gap-1.5">
-              <Input
-                nativeInput
-                aria-label="Preview text"
-                placeholder={b.node?.text || "Preview text"}
-                value={b.sample}
-                onChange={(event) => b.setSample(event.target.value)}
-              />
-              <ScrubSlider
-                size="field"
-                ariaLabel="Preview size"
-                formatValue={(value) => value + " px"}
-                min={14}
-                max={64}
-                value={b.size}
-                onValueChange={b.setSize}
-              />
-            </div>
-          )}
-          {!b.panel && (
-            <div className="flex gap-1">
-              {!b.quick && (
-                <Button
-                  variant={b.inspecting ? "default" : "outline"}
-                  aria-pressed={b.inspecting}
-                  onClick={() => b.setInspect(!b.inspecting)}
-                >
-                  Inspect letters
-                </Button>
-              )}
-              <Button
-                variant="outline"
-                disabled={!b.node}
-                onClick={() => b.changePage("Glyphs")}
-              >
-                Glyphs
-              </Button>
-              <Button
-                variant="outline"
-                disabled={!b.node}
-                onClick={() => b.changePage("Replace")}
-              >
-                Replace
-              </Button>
-            </div>
-          )}
-        </>
-      )}
-      {b.inspecting && !b.panel && (
-        <div className="flex shrink-0 items-center gap-1 overflow-x-auto">
-          <span className="text-foreground/75 me-1 text-(length:--chrome-text-sm)">
-            Letter
-          </span>
-          {b.letters.map((letter) => (
-            <Button
-              type="button"
-              size="toolbar"
-              key={letter}
-              aria-pressed={letter === b.letter}
-              variant={letter === b.letter ? "default" : "outline"}
-              onClick={() => b.setLetter(letter)}
-            >
-              {letter}
-            </Button>
-          ))}
-        </div>
-      )}
+      {b.page === "Browse" && <FontTools />}
     </>
   );
 };

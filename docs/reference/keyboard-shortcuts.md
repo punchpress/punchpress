@@ -71,13 +71,13 @@ Tool shortcuts do not fire with Meta, Ctrl, or Alt.
 
 ## Font search
 
-| Shortcut   | Action                                           |
-| ---------- | ------------------------------------------------ |
-| ↑ / ↓      | Audition the previous or next row                |
-| ← / →      | Move across a row during keyboard audition       |
-| Hold Space | Check the original during an audition            |
-| Enter      | Apply the face, or select the target in Replace  |
-| Esc        | Close inline controls first, then cancel preview |
+| Shortcut   | Action                                          |
+| ---------- | ----------------------------------------------- |
+| ↑ / ↓      | Audition the previous or next row               |
+| ← / →      | Move across a row during keyboard audition      |
+| Hold Space | Check the original during an audition           |
+| Enter      | Apply the face, or select the target in Replace |
+| Esc        | Close controls or family styles, then cancel    |
 
 ## Editing
 

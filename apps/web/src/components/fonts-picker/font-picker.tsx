@@ -15,6 +15,7 @@ import { BrowserControls } from "./browser-controls";
 import { FontFilters } from "./font-filters";
 import { FontPickerOptionList } from "./font-picker-option-list";
 import { GlyphBrowser } from "./glyph-browser";
+import { sheetWidth } from "./specimen-layout";
 import {
   BrowserContext,
   useBrowserState,
@@ -63,11 +64,22 @@ const Browser = ({
       <PopoverContent
         aria-label="Fonts"
         align="end"
-        className="h-[min(580px,calc(100dvh-206px),var(--available-height))] max-w-[calc(100vw-16px)] overflow-hidden"
-        style={{ width: state.quick ? 222 : 352 }}
+        className="max-w-[calc(100vw-16px)] overflow-hidden"
+        style={{ width: state.quick ? 222 : sheetWidth }}
         initialFocus={input}
         variant="flush"
         onKeyDownCapture={(event) => {
+          if (
+            event.key === "Escape" &&
+            state.family &&
+            !state.filing &&
+            !state.panel
+          ) {
+            event.preventDefault();
+            event.stopPropagation();
+            state.openFamily("");
+            return;
+          }
           if (event.key === "Escape" && (state.filing || state.panel)) {
             event.preventDefault();
             event.stopPropagation();
@@ -86,7 +98,10 @@ const Browser = ({
         }}
         onBlur={() => state.setOriginal(false)}
       >
-        <div className="flex h-full flex-col gap-1.5 p-2">
+        <div
+          className="flex max-h-[min(580px,calc(100dvh-206px),var(--available-height))] flex-col gap-1.5 p-2"
+          style={{ height: state.family || state.panel ? undefined : 580 }}
+        >
           {state.page !== "Browse" && (
             <div className="flex items-center gap-2">
               <Button

@@ -12,7 +12,16 @@ export const FontSample = ({
   ready: boolean;
   label: string;
 }) => {
-  const { size, copy, quick, inspecting, letter } = useBrowser();
+  const {
+    size,
+    copy,
+    quick,
+    inspecting,
+    letter,
+    lines,
+    lineHeight,
+    detailHeight,
+  } = useBrowser();
   const editor = useEditor();
   const style = useSampleFamily(font, ready, inspecting);
   const detail =
@@ -22,7 +31,10 @@ export const FontSample = ({
   return (
     <>
       {inspecting && (
-        <span className="bg-foreground/[0.035] relative my-1 flex h-24 w-full items-center justify-center overflow-hidden rounded-(--chrome-radius)">
+        <span
+          className="bg-foreground/[0.035] relative flex w-full shrink-0 items-center justify-center overflow-hidden rounded-(--chrome-radius)"
+          style={{ height: detailHeight }}
+        >
           {detail ? (
             <svg
               aria-hidden="true"
@@ -49,13 +61,50 @@ export const FontSample = ({
           )}
         </span>
       )}
-      <span
-        dir="auto"
-        className="w-full truncate leading-[1.4] [font-kerning:none] [font-synthesis:none] [font-variant-ligatures:none]"
-        style={{ ...style, fontSize: quick ? 17 : size }}
-      >
-        {quick ? label : copy}
-      </span>
+      {quick ? (
+        <span
+          className="w-full truncate leading-[1.4] [font-synthesis:none]"
+          style={{ ...style, fontSize: 17 }}
+        >
+          {label}
+        </span>
+      ) : (
+        <span className="flex min-h-0 w-[calc(100%-10px)] flex-1 items-center justify-center overflow-hidden">
+          <span
+            dir="auto"
+            ref={fitSpecimen}
+            className="w-max shrink-0 overflow-hidden text-balance [overflow-wrap:anywhere] whitespace-pre-line [font-kerning:none] [font-synthesis:none] [font-variant-ligatures:none]"
+            style={{
+              ...style,
+              wordBreak: copy.includes(" ") ? "normal" : "break-all",
+              fontSize: size,
+              lineHeight: lines === 1 ? 1.45 : lineHeight,
+              maxWidth: lines === 1 ? "166%" : "128%",
+              display: "-webkit-box",
+              WebkitBoxOrient: "vertical",
+              WebkitLineClamp: lines,
+            }}
+          >
+            {copy}
+          </span>
+        </span>
+      )}
     </>
   );
+};
+
+const fitSpecimen = (sample: HTMLSpanElement | null) => {
+  if (!sample) return;
+  const container = sample.parentElement;
+  if (!container) return;
+  const observer = new ResizeObserver(() => {
+    const scale = Math.min(
+      1,
+      container.clientWidth / Math.max(1, sample.offsetWidth)
+    );
+    sample.style.scale = String(scale);
+  });
+  observer.observe(container);
+  observer.observe(sample);
+  return () => observer.disconnect();
 };

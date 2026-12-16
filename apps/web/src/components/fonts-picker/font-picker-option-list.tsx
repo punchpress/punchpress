@@ -10,7 +10,9 @@ export const FontPickerOptionList = () => {
   const { columns } = b;
   const rowHeight = b.quick
     ? 29.5
-    : Math.ceil(b.size * 1.45) + 43 + (b.inspecting ? 106 : 0);
+    : Math.ceil(b.size * b.lines * b.lineHeight) +
+      (b.family ? 32 : 44) +
+      b.detailHeight;
   const count = b.rows.length;
   const filingIndex = b.filing
     ? b.rows.findIndex((row) => row.font.id === b.filing?.id)
@@ -30,15 +32,30 @@ export const FontPickerOptionList = () => {
       ? b.rows.findIndex((row) => row.font.id === b.active?.id)
       : -1;
   const anchor = useRef(0);
-  const filter = [b.page, b.scope, b.family, b.query, b.category].join("/");
+  const filter = JSON.stringify([
+    b.page,
+    b.scope,
+    b.family,
+    b.query,
+    b.category,
+  ]);
+  const browse = useRef({ filter, position: 0, columns, rowHeight });
   const layout = useRef({ columns, rowHeight, filter });
   const listRef = useCallback(
     (list: HTMLDivElement | null) => {
       if (!list) return;
       const previous = layout.current;
       layout.current = { columns, rowHeight, filter };
-      if (previous.filter !== filter) anchor.current = 0;
-      else if (
+      if (previous.filter !== filter) {
+        const saved = browse.current;
+        const position = saved.filter === filter ? saved.position : 0;
+        anchor.current = Math.floor(position / saved.rowHeight) * saved.columns;
+        list.scrollTop =
+          saved.columns === columns && saved.rowHeight === rowHeight
+            ? position
+            : Math.floor(anchor.current / columns) * rowHeight;
+        setScroll(list.scrollTop);
+      } else if (
         previous.columns !== columns ||
         previous.rowHeight !== rowHeight
       ) {
@@ -61,20 +78,20 @@ export const FontPickerOptionList = () => {
   }
   if (!count)
     return (
-      <div className="text-muted-foreground flex flex-1 flex-col items-center justify-center gap-2">
+      <div className="text-muted-foreground flex min-h-22 flex-1 flex-col items-center justify-center gap-2">
         No matching fonts.
         <Button
           type="button"
           variant="outline"
-          onClick={() => b.changePage("Browse")}
+          onClick={() => (b.family ? b.setQuery("") : b.changePage("Browse"))}
         >
-          Browse all fonts
+          {b.family ? "Show all styles" : "Browse all fonts"}
         </Button>
       </div>
     );
   return (
     <div
-      className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+      className="min-h-0 overflow-y-auto overscroll-contain"
       key={filter}
       ref={listRef}
       onScroll={(event) => {
@@ -82,6 +99,8 @@ export const FontPickerOptionList = () => {
         const position =
           top <= shelfTop ? top : Math.max(shelfTop, top - shelfHeight);
         anchor.current = Math.floor(position / rowHeight) * columns;
+        if (!b.family)
+          browse.current = { filter, position, columns, rowHeight };
         setScroll(top);
       }}
       onPointerLeave={() => {

@@ -18,3 +18,5 @@
 
 - Stacked font names and samples left only six full previews visible. A separate Compare tab and shortlist made checking two faces too involved.
 - Opening Collections over the specimen sheet hid the faces being organized and forced a second menu inside the font picker.
+
+- Long headlines and larger samples forced one column, obscuring the sheet layout and hiding discovery tools behind an unlabeled icon. Family expansion repeated the family name instead of distinguishing weights and italics.

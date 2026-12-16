@@ -5,6 +5,7 @@ import { ChevronRightIcon } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
 import { useEditorValue } from "@/editor-react/use-editor-value";
 import { cn } from "@/lib/utils";
+import { matchesFamily } from "./catalog";
 import { FontSample } from "./font-sample";
 import { Star } from "./font-search";
 import { useBrowser, toggleId } from "./use-font-browser";
@@ -27,10 +28,16 @@ export const FontRow = ({
   const group =
     b.page === "Browse" &&
     !b.family &&
-    !b.query.trim() &&
+    matchesFamily(font.family, b.query) &&
     b.scope === "All fonts" &&
-    b.category === "All styles";
-  const label = group ? font.family : font.fullName;
+    (b.category === "All styles" || b.category === "Multiple styles");
+  const label = b.family
+    ? font.style
+        .replace(/(\S)(Italic|Oblique)$/i, "$1 $2")
+        .replace(/^Regular (Italic|Oblique)$/i, "$1")
+    : group
+      ? font.family
+      : font.fullName;
   const open = b.filing?.id === font.id;
   const included = b.library.collections.some((c) => c.ids.includes(font.id));
   const hasStyles = group && styles > 1;
@@ -72,7 +79,9 @@ export const FontRow = ({
           "focus-visible:ring-ring flex min-h-0 min-w-0 items-center rounded-(--chrome-radius) outline-none focus-visible:ring-1",
           b.quick
             ? "h-full flex-1 ps-1 text-left"
-            : "h-full w-full flex-col justify-center gap-0.5 pt-1 text-center"
+            : b.family
+              ? "h-full w-full flex-col gap-1 py-1 text-center"
+              : "h-full w-full flex-col justify-center gap-0.5 pt-4 pb-2 text-center"
         )}
       >
         {status === "error" ? (
@@ -86,7 +95,9 @@ export const FontRow = ({
           <span
             className={cn(
               "text-foreground/70 w-full truncate text-(length:--chrome-text-sm)",
-              hasStyles && "pe-7"
+              hasStyles && (b.columns === 3 ? "pe-7" : "pe-15"),
+              b.family &&
+                "text-foreground order-first font-medium group-focus-within:px-5 group-hover:px-5"
             )}
           >
             {status === "loading" ? "Loading…" : label}
@@ -110,14 +121,12 @@ export const FontRow = ({
           variant="ghost"
           className={cn(
             "text-foreground/75 gap-0 px-1",
-            !b.quick && "absolute end-0 bottom-2"
+            !b.quick && "absolute end-0 bottom-1"
           )}
-          onClick={() => {
-            b.reset();
-            b.setFamily(font.family);
-          }}
+          onClick={() => b.openFamily(font.family)}
         >
           {styles}
+          {!b.quick && b.columns < 3 ? " styles" : ""}
           <ChevronRightIcon />
         </Button>
       )}

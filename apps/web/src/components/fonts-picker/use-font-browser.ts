@@ -16,6 +16,7 @@ import {
   type FontLibrary,
 } from "@/platform/font-library";
 import { filterFonts, indexFonts } from "./catalog";
+import { specimenLayout } from "./specimen-layout";
 
 export interface PickerProps {
   fonts: LocalFontOption[];
@@ -46,7 +47,8 @@ export const useBrowserState = (
   const [library, setLibrary] = useState(readLibrary);
   const [failed, setFailed] = useState(false);
   const [page, setPage] = useState<Page>("Browse");
-  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState("");
+  const [styleSearch, setStyleSearch] = useState("");
   const [sample, setSample] = useState("");
   const [letter, setLetter] = useState("");
   const [size, setSize] = useState(22);
@@ -57,17 +59,23 @@ export const useBrowserState = (
   const [options, setOptions] = useState(false);
   const [original, setOriginal] = useState(false);
   const [inspect, setInspect] = useState(false);
-  const quick = page === "Browse" && library.quickPicker === true;
-  const inspecting = inspect && !quick && page === "Browse";
+  const [family, setFamily] = useState("");
+  const query = family ? styleSearch : search;
+  const setQuery = family ? setStyleSearch : setSearch;
+  const quick = !family && page === "Browse" && library.quickPicker === true;
+  const inspecting =
+    Boolean(family) || (inspect && !quick && page === "Browse");
   const copy = sample || node?.text || "Aa Bb 123";
   const letters = useMemo(
     () => Array.from(new Set([...copy].filter((char) => char.trim()))),
     [copy]
   );
-  const columns = quick ? 1 : inspecting ? 2 : sheetColumns(copy, size);
+  const sheetColumns =
+    library.columns === 1 || library.columns === 3 ? library.columns : 2;
+  const columns = quick ? 1 : sheetColumns;
   const [scope, setScope] = useState("All fonts");
   const [category, setCategory] = useState("All styles");
-  const [family, setFamily] = useState("");
+
   const [source, setSource] = useState(props.value?.id);
   const [target, setTarget] = useState<LocalFontOption | null>(null);
   const [keyboard, setKeyboard] = useState(false);
@@ -99,6 +107,11 @@ export const useBrowserState = (
     [index, ids, category, family, query, current, page]
   );
 
+  const familySize = index.families.get(family)?.length ?? 0;
+  const layout = useMemo(
+    () => specimenLayout(copy, columns, size, inspecting),
+    [copy, columns, size, inspecting]
+  );
   const active =
     candidate && rows.some((row) => row.font.id === candidate.id)
       ? candidate
@@ -113,6 +126,7 @@ export const useBrowserState = (
     setFiling(null);
     setActive(null);
     setFamily("");
+    setStyleSearch("");
     setScope(value);
     focusSearch();
   };
@@ -120,7 +134,8 @@ export const useBrowserState = (
     setFiling(null);
     setPanel(null);
     setFamily("");
-    setQuery("");
+    setStyleSearch("");
+    setSearch("");
     setCategory("All styles");
     setScope("All fonts");
     setActive(null);
@@ -139,10 +154,14 @@ export const useBrowserState = (
     });
     close();
   };
-  const { pending, request } = usePendingChoice(node, page, (font) => {
-    if (current !== font.id) props.onValueChange(font);
-    finish(font);
-  });
+  const { pending, request } = usePendingChoice(
+    node,
+    page + ":" + family,
+    (font) => {
+      if (current !== font.id) props.onValueChange(font);
+      finish(font);
+    }
+  );
   const choose = (font: LocalFontOption) => {
     if (editor.nodes.fonts.getPreviewState(font) === "error") return;
     if (page === "Replace") {
@@ -186,11 +205,21 @@ export const useBrowserState = (
     category,
     setCategory,
     family,
-    setFamily,
+    familySize,
+    openFamily: (name: string) => {
+      setActive(null);
+      setKeyboard(false);
+      setFiling(null);
+      setStyleSearch("");
+      setFamily(name);
+      focusSearch();
+    },
     options,
     setOptions,
     quick,
     columns,
+    ...layout,
+    detailHeight: inspecting ? (familySize > 4 ? 64 : 96) : 0,
     inspecting,
     setInspect,
     setOriginal,
@@ -200,14 +229,12 @@ export const useBrowserState = (
     setActive,
     rows,
     choose,
-    reset,
     usage,
     source,
     sourceEntry,
     setSource,
     target,
     replace,
-    copy,
     letters,
     letter: letters.includes(letter) ? letter : letters[0],
     setLetter,
@@ -221,19 +248,4 @@ export const useBrowser = () => {
   const value = useContext(BrowserContext);
   if (!value) throw new Error("Font browser is not mounted");
   return value;
-};
-
-const sheetColumns = (copy: string, size: number) => {
-  let width = 0;
-  for (const char of copy) {
-    width +=
-      size *
-      (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(
-        char
-      )
-        ? 1
-        : 0.65);
-    if (width > 164) return 1;
-  }
-  return width > 106 ? 2 : 3;
 };

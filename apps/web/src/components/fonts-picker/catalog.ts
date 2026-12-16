@@ -36,7 +36,11 @@ export const indexFonts = (fonts: LocalFontOption[]) => {
       family,
     };
   });
-  return { rows, byId: new Map(rows.map((row) => [row.font.id, row])) };
+  return {
+    families,
+    rows,
+    byId: new Map(rows.map((row) => [row.font.id, row])),
+  };
 };
 
 export const filterFonts = (
@@ -81,7 +85,18 @@ export const filterFonts = (
         return true;
     }
   });
-  if (!group || family || ids || query.trim() || category !== "All styles")
+  if (family)
+    return filtered.sort(
+      (left, right) =>
+        left.weight - right.weight ||
+        Number(left.italic) - Number(right.italic) ||
+        left.font.style.localeCompare(right.font.style)
+    );
+  if (
+    !group ||
+    ids ||
+    (category !== "All styles" && category !== "Multiple styles")
+  )
     return filtered;
   const heads = new Map<string, (typeof filtered)[number]>();
   for (const row of filtered) {
@@ -94,5 +109,14 @@ export const filterFonts = (
     )
       heads.set(row.font.family, row);
   }
+  if (query.trim())
+    return filtered.filter(
+      (row) =>
+        !matchesFamily(row.font.family, query) ||
+        heads.get(row.font.family) === row
+    );
   return [...heads.values()];
 };
+
+export const matchesFamily = (family: string, query: string) =>
+  family.toLowerCase().includes(query.trim().toLowerCase());

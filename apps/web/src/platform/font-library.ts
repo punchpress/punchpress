@@ -1,6 +1,7 @@
 type Collection = { name: string; ids: string[] };
 export interface FontLibrary {
   quickPicker?: boolean;
+  columns?: 1 | 2 | 3;
   favorites: string[];
   recent: string[];
   collections: Collection[];

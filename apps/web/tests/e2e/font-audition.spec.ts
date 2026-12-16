@@ -140,8 +140,7 @@ test(
     await expect(picker).toBeVisible();
     await page.keyboard.press("Escape");
     await open.click();
-    await face("Font options").click();
-    await face("Font library").click();
+    await face("Collections").click();
     await collection.click();
     await expect(face("Source Sans Pro")).toBeVisible();
     await expect(face("PunchPress Sans")).toBeVisible();
