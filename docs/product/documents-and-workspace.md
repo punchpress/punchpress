@@ -44,9 +44,10 @@ full bar drags the desktop window, including both sides of Search.
   setup locally and starts the next file with an empty name. Cancel discards
   draft changes. Blank Canvas starts a separate file without artboards.
 - **File-backed tabs:** Opened via New File, Open, Open Recent, or desktop open-file events.
-  Reopening the same file handle focuses its existing tab. Dirty tabs show a dot
-  (clearing only for the checkpoint written; mid-save edits stay dirty) and
-  prompt Save / Discard / Cancel on close or quit.
+  Reopening the same file handle focuses its existing tab. A native save
+  captures all frames and comments together. Edits made while it writes
+  stay in the tab for the next save. Unsaved changes show a dot and prompt
+  Save / Discard / Cancel on close or quit.
 - **Documents:** New files save as a portable `.design` document. Save As can
   convert an existing document. Open, drag and drop, and Open Recent restore
   the canvas including loose artwork. The first frame becomes the cover and

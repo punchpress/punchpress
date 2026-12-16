@@ -126,36 +126,36 @@ export const createDesignApi = (editor: Editor) => {
       const designId = id;
       const history = editor.historyManager.getAppliedEffects();
       const cover = coverFrameId;
+      const previousDocument = source?.document;
       const previousFrameById = new Map(
-        source?.document.design.frames.map((entry) => [entry.id, entry])
+        previousDocument?.design.frames.map((entry) => [entry.id, entry])
       );
-      const canReuseCoverPreview = Boolean(
-        cover &&
-        source?.document.preview?.frameId === cover &&
-        source.unchanged(cover, editor)
-      );
-      const skipFrameIds = new Set<string>();
+      const reusableFrameBytes = new Map<string, Uint8Array>();
       if (source) {
         for (const node of initial) {
           if (!isFrame(node)) continue;
           const previous = previousFrameById.get(node.id);
-          if (
-            previous &&
-            source.document.files.has(previous.source) &&
-            source.unchanged(node.id, editor) &&
-            (node.id !== cover || !renderPreview || canReuseCoverPreview)
-          ) {
-            skipFrameIds.add(node.id);
+          const bytes = previous && source.document.files.get(previous.source);
+          if (bytes && source.unchanged(node.id, editor)) {
+            reusableFrameBytes.set(node.id, bytes);
           }
         }
       }
+      const cachedPreview =
+        cover &&
+        reusableFrameBytes.has(cover) &&
+        previousDocument?.preview?.frameId === cover
+          ? previousDocument.preview
+          : undefined;
+      const skipFrameIds = new Set(reusableFrameBytes.keys());
+      if (cover && renderPreview && !cachedPreview) skipFrameIds.delete(cover);
       const bundle = await editor.document.buildFolderWorkspaceAsync(
         skipFrameIds.size > 0 ? { skipFrameIds } : undefined
       );
       const files = new Map<string, Uint8Array>();
       const retain = (path?: string) => {
         if (!path) return;
-        const bytes = source?.document.files.get(path);
+        const bytes = previousDocument?.files.get(path);
         if (bytes) files.set(path, bytes);
       };
       const frames = bundle.manifest.frames.map(
@@ -163,15 +163,11 @@ export const createDesignApi = (editor: Editor) => {
           const previous = previousFrameById.get(frame.id);
           const path = "frames/frame-" + frame.id + ".svg";
           retain(previous?.original);
-          if (
-            previous &&
-            source &&
-            source.document.files.has(previous.source) &&
-            source.unchanged(frame.id, editor)
-          ) {
+          const bytes = reusableFrameBytes.get(frame.id);
+          if (previous && bytes) {
             for (const image of previous.images ?? []) retain(image);
             for (const font of previous.fonts ?? []) retain(font);
-            files.set(path, source.document.files.get(previous.source)!);
+            files.set(path, bytes);
             if (selected && !selected.has(frame.id)) {
               return {
                 ...previous,
@@ -220,13 +216,13 @@ export const createDesignApi = (editor: Editor) => {
         (frame) => frame.id === cover
       );
       const coverSvg = coverEntry && bundle.frameSvgs.get(coverEntry.file);
-      const preview = canReuseCoverPreview
-        ? source?.document.preview
-        : cover && coverSvg && renderPreview
+      const preview =
+        cachedPreview ??
+        (cover && coverSvg && renderPreview
           ? await renderPreview(previewSource(coverSvg, bundle.assets)).then(
               (png) => (png ? { frameId: cover, bytes: png } : undefined)
             )
-          : undefined;
+          : undefined);
       const current = editor.nodes.all;
       const effects = editor.historyManager.getAppliedEffects();
       const unchangedDuringSave =
@@ -240,7 +236,7 @@ export const createDesignApi = (editor: Editor) => {
         throw new Error("The design changed during export. Send it again.");
       const nextDocument: DesignDocument = {
         design: {
-          id,
+          id: designId,
           name,
           format: "design",
           version: 1,

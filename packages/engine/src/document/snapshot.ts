@@ -57,10 +57,11 @@ export const loadDocumentSnapshot = (
 
 export const getSnapshotWithNodes = (
   editor: Editor,
-  nodes: readonly NodeDocument[]
+  nodes: readonly NodeDocument[],
+  records = editor.store.serialize("document")
 ): PunchSnapshot => {
   const store = createPunchStore();
-  store.put(Object.values(editor.store.serialize("document")));
+  store.put(Object.values(records));
   const resolveSrc = (asset: AssetRecord) => editor.assets.getSrc(asset);
   const projection = new NodeProjection(resolveSrc);
   projection.project(store.getRecords());

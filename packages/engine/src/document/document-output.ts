@@ -127,9 +127,12 @@ export const getExportDocumentAsync = async (editor: Editor) => {
     editor.tools.textEditing.finalize();
   }
 
-  await editor.rasterCheckpoints.flush();
-  const nodes = await getOutputNodes(editor);
-  const snapshot = getSnapshotWithNodes(editor, nodes);
+  const records = editor.store.serialize("document");
+  const [nodes] = await Promise.all([
+    getOutputNodes(editor),
+    editor.rasterCheckpoints.flush(),
+  ]);
+  const snapshot = getSnapshotWithNodes(editor, nodes, records);
 
   return {
     commentRecords: getCommentRecords(snapshot),

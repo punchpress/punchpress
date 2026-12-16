@@ -157,6 +157,39 @@ test("sending a smaller selection strips earlier renders only in the delivery co
   expect(editor.nodes.all).toHaveLength(2);
 });
 
+test("native save keeps reused frames, changed frames and comments at one checkpoint", async () => {
+  const editor = new Editor();
+  editor.nodes.addArtboard({ x: 0, y: 0 });
+  editor.nodes.addArtboard({ x: 5000, y: 0 });
+  const [first, second] = editor.nodes.all;
+  editor.nodes.renameLayer(first.id, "First");
+  await editor.document.design.save("Deck");
+  editor.nodes.renameLayer(second.id, "Second");
+
+  const saving = editor.document.design.save("Deck");
+  editor.nodes.renameLayer(first.id, "First revised");
+  editor.nodes.renameLayer(second.id, "Second revised");
+  const thread = editor.collaboration.postComment(
+    { type: "point", x: 100, y: 100 },
+    "After save"
+  );
+
+  const reopened = new Editor();
+  await reopened.document.design.load(await saving);
+  expect(reopened.nodes.get(first.id)?.name).toBe("First");
+  expect(reopened.nodes.get(second.id)?.name).toBe("Second");
+  expect(reopened.collaboration.getThreadComments(thread)).toEqual([]);
+
+  await reopened.document.design.load(
+    await editor.document.design.save("Deck")
+  );
+  expect(reopened.nodes.get(first.id)?.name).toBe("First revised");
+  expect(reopened.nodes.get(second.id)?.name).toBe("Second revised");
+  expect(reopened.collaboration.getThreadComments(thread)).toEqual(
+    editor.collaboration.getThreadComments(thread)
+  );
+});
+
 test("incremental native save reuses unchanged cover previews and skips re-rendering after save", async () => {
   const editor = new Editor();
   editor.nodes.addArtboard({ x: 0, y: 0 });
