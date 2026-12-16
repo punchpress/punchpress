@@ -47,14 +47,36 @@ const renderTab = async (editor: Editor) => {
 };
 
 type TabPreview = Awaited<ReturnType<typeof renderTab>>;
-const lastPreview = new WeakMap<Editor, TabPreview>();
+
+interface CachedTabPreview {
+  coverFrameId: string | undefined;
+  dirty: boolean;
+  fontRevision: number;
+  nodes: readonly unknown[];
+  value: TabPreview;
+}
+
+const lastPreview = new WeakMap<Editor, CachedTabPreview>();
+
+const matchesCachedPreview = (
+  editor: Editor,
+  cached: CachedTabPreview | undefined
+) =>
+  Boolean(
+    cached &&
+    !cached.dirty &&
+    cached.nodes === editor.nodes.all &&
+    cached.fontRevision === editor.getState().fontRevision &&
+    cached.coverFrameId === editor.document.design.coverFrameId
+  );
 
 export const useTabPreview = (editor: Editor) => {
   const [element, ref] = useState<HTMLSpanElement | null>(null);
   const [preview, setPreview] = useState<TabPreview>(
-    () => lastPreview.get(editor) ?? null
+    () => lastPreview.get(editor)?.value ?? null
   );
   useEffect(() => {
+    setPreview(lastPreview.get(editor)?.value ?? null);
     if (!element) return;
     let visible = false;
     let revision = 0;
@@ -67,10 +89,19 @@ export const useTabPreview = (editor: Editor) => {
     };
     const render = () => {
       const request = revision;
+      const nodesSnapshot = editor.nodes.all;
+      const fontRevisionSnapshot = editor.getState().fontRevision;
+      const coverFrameIdSnapshot = editor.document.design.coverFrameId;
       void renderTab(editor)
         .then((result) => {
           if (request !== revision) return;
-          lastPreview.set(editor, result);
+          lastPreview.set(editor, {
+            coverFrameId: coverFrameIdSnapshot,
+            dirty: false,
+            fontRevision: fontRevisionSnapshot,
+            nodes: nodesSnapshot,
+            value: result,
+          });
           setPreview(result);
         })
         .catch((error: unknown) => {
@@ -81,6 +112,10 @@ export const useTabPreview = (editor: Editor) => {
         });
     };
     const schedule = () => {
+      const cached = lastPreview.get(editor);
+      if (cached) {
+        cached.dirty = true;
+      }
       if (!visible) return;
       cancel();
       timer = window.setTimeout(() => {
@@ -94,7 +129,15 @@ export const useTabPreview = (editor: Editor) => {
     const observer = new IntersectionObserver((entries) => {
       visible = entries.at(-1)?.isIntersecting ?? false;
       cancel();
-      if (visible) render();
+      if (!visible) return;
+      const cached = lastPreview.get(editor);
+      if (matchesCachedPreview(editor, cached)) {
+        if (cached) {
+          setPreview(cached.value);
+        }
+        return;
+      }
+      render();
     });
     observer.observe(element);
     const unsubscribe = editor.subscribeDocumentChange(schedule);

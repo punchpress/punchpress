@@ -1,4 +1,4 @@
-import { type CSSProperties, useMemo } from "react";
+import { type CSSProperties, useMemo, useState } from "react";
 import { ColorRangeDialog } from "../components/color-range/color-range-dialog";
 import { MergeCurvesProvider } from "../components/editor/merge-curves-confirmation";
 import { ModifySelectionDialog } from "../components/pixel-selection/modify-selection-dialog";
@@ -20,6 +20,11 @@ export const StudioSurface = ({
   components,
   ...editorProps
 }: PunchPressProps & { showCanvas?: boolean }) => {
+  const [hasMountedCanvas, setHasMountedCanvas] = useState(showCanvas);
+  if (showCanvas && !hasMountedCanvas) {
+    setHasMountedCanvas(true);
+  }
+
   const { canvasSlots, chrome } = useMemo(() => {
     const { CommandMenu, Inspector, ToolRail, TopBar, ...canvas } = {
       ...STUDIO_COMPONENTS,
@@ -37,6 +42,13 @@ export const StudioSurface = ({
     "--desktop-drag-left-inset": "0px",
   } as CSSProperties;
 
+  const studioChrome = hasMountedCanvas ? (
+    <>
+      {ToolRail ? <ToolRail /> : null}
+      {Inspector ? <Inspector /> : null}
+    </>
+  ) : null;
+
   return (
     <EditorRoot
       inputEnabled={showCanvas}
@@ -47,10 +59,13 @@ export const StudioSurface = ({
         <ToastProvider>
           <EditorToastRegistration />
           <MergeCurvesProvider>
-            <EditorCanvasLayout showCanvas={showCanvas} style={style}>
+            <EditorCanvasLayout
+              mountCanvas={hasMountedCanvas}
+              showCanvas={showCanvas}
+              studioChrome={studioChrome}
+              style={style}
+            >
               {TopBar ? <TopBar /> : null}
-              {showCanvas && ToolRail ? <ToolRail /> : null}
-              {showCanvas && Inspector ? <Inspector /> : null}
               {children}
               {showCanvas && (
                 <>

@@ -21,6 +21,7 @@ import { blurEditor, focusEditor } from "./document/lifecycle/editor-focus";
 import {
   disposeEditor,
   mountEditor,
+  unmountEditor,
 } from "./document/lifecycle/editor-lifecycle";
 import { commitOpenOptionScrub } from "./document/options/set-option";
 import { initializeEditorInstance } from "./editor-init";
@@ -110,6 +111,10 @@ export class Editor {
 
   getIsFocused(): boolean {
     return this.getState().isFocused;
+  }
+
+  unmount() {
+    unmountEditor(this);
   }
 
   dispose() {

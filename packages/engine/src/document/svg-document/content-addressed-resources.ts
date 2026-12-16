@@ -19,28 +19,25 @@ export const collectContentAddressedAssets = async (
   assets: Map<string, Uint8Array>;
   hrefBySrc: Map<string, string>;
 }> => {
-  const assets = new Map<string, Uint8Array>();
-  const hrefBySrc = new Map<string, string>();
+  const uniqueSources: string[] = [];
+  const seenSources = new Set<string>();
 
-  const registerDataUrl = async (src: string | undefined | null) => {
-    if (!src || !src.startsWith("data:") || hrefBySrc.has(src)) {
+  const collectSource = (src: string | undefined | null) => {
+    if (!src || !src.startsWith("data:") || seenSources.has(src)) {
       return;
     }
 
-    const { bytes, mimeType } = decodeDataUrl(src);
-    const digest = await sha256Hex(bytes);
-    const relativePath = formatAssetRelativePath(digest, mimeType);
-    assets.set(relativePath, bytes);
-    hrefBySrc.set(src, relativePath);
+    seenSources.add(src);
+    uniqueSources.push(src);
   };
 
   for (const node of nodes) {
     if (node.type === "image") {
-      await registerDataUrl(node.src);
+      collectSource(node.src);
     }
 
     if ("mask" in node && node.mask?.src) {
-      await registerDataUrl(node.mask.src);
+      collectSource(node.mask.src);
     }
 
     if (
@@ -48,9 +45,29 @@ export const collectContentAddressedAssets = async (
       node.selectionChannels
     ) {
       for (const channel of node.selectionChannels) {
-        await registerDataUrl(channel.src);
+        collectSource(channel.src);
       }
     }
+  }
+
+  const assets = new Map<string, Uint8Array>();
+  const hrefBySrc = new Map<string, string>();
+
+  const encoded = await Promise.all(
+    uniqueSources.map(async (src) => {
+      const { bytes, mimeType } = decodeDataUrl(src);
+      const digest = await sha256Hex(bytes);
+      return {
+        bytes,
+        relativePath: formatAssetRelativePath(digest, mimeType),
+        src,
+      };
+    })
+  );
+
+  for (const { bytes, relativePath, src } of encoded) {
+    assets.set(relativePath, bytes);
+    hrefBySrc.set(src, relativePath);
   }
 
   return { assets, hrefBySrc };
@@ -70,6 +87,7 @@ export const collectContentAddressedFonts = async (
     return { fontFilesByFontId, fonts };
   }
 
+  const uniqueFonts: Array<{ font: LocalFontDescriptor; fontId: string }> = [];
   const seenFontIds = new Set<string>();
 
   for (const node of nodes) {
@@ -82,23 +100,38 @@ export const collectContentAddressedFonts = async (
       continue;
     }
     seenFontIds.add(fontId);
+    uniqueFonts.push({ font: node.font, fontId });
+  }
 
-    const rawBytes = await readFontBytes(node.font).catch(() => null);
-    if (!rawBytes) {
+  const resolved = await Promise.all(
+    uniqueFonts.map(async ({ font, fontId }) => {
+      const rawBytes = await readFontBytes(font).catch(() => null);
+      if (!rawBytes) {
+        return null;
+      }
+
+      const bytes = new Uint8Array(rawBytes);
+      const extension = detectStandaloneFontExtension(bytes);
+      if (!extension) {
+        return null;
+      }
+
+      const digest = await sha256Hex(bytes);
+      return {
+        bytes,
+        fontId,
+        relativePath: formatFontRelativePath(digest, extension),
+      };
+    })
+  );
+
+  for (const entry of resolved) {
+    if (!entry) {
       continue;
     }
 
-    const bytes = new Uint8Array(rawBytes);
-    const extension = detectStandaloneFontExtension(bytes);
-
-    if (!extension) {
-      continue;
-    }
-
-    const digest = await sha256Hex(bytes);
-    const relativePath = formatFontRelativePath(digest, extension);
-    fonts.set(relativePath, bytes);
-    fontFilesByFontId.set(fontId, relativePath);
+    fonts.set(entry.relativePath, entry.bytes);
+    fontFilesByFontId.set(entry.fontId, entry.relativePath);
   }
 
   return { fontFilesByFontId, fonts };

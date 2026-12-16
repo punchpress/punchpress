@@ -27,12 +27,15 @@
   inset: var(--desktop-chrome-height) 0 0;
 }
 .home-screen {
-  background: radial-gradient(
-      circle,
-      color-mix(in srgb, var(--foreground) 12%, transparent) 0.8px,
-      transparent 1.1px
-    )
-    center top / 18px 18px;
+  z-index: 30;
+  background-color: var(--designer-bg);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--foreground) 12%, transparent) 0.8px,
+    transparent 1.1px
+  );
+  background-position: center top;
+  background-size: 18px 18px;
 }
 .home-search,
 .home-actions {

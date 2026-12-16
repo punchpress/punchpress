@@ -45,5 +45,12 @@ export const useEditorInstance = ({
     applyFontFaces(ownEditor, JSON.parse(fontFacesKey), localFonts);
   }, [fontFacesKey, localFonts, ownEditor]);
 
+  useEffect(() => {
+    return () => {
+      ownEditorRef.current?.dispose();
+      ownEditorRef.current = null;
+    };
+  }, []);
+
   return editor ?? (ownEditorRef.current as Editor);
 };

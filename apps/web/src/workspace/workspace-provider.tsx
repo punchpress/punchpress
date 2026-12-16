@@ -66,9 +66,18 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
   const [scratchpadReady, setScratchpadReady] = useState(Boolean(roomLink));
+  const lastEditorTabIdRef = useRef<string>(SCRATCHPAD_TAB_ID);
+  if (
+    activeTabId !== HOME_TAB_ID &&
+    tabs.some((tab: WorkspaceTab) => tab.id === activeTabId)
+  ) {
+    lastEditorTabIdRef.current = activeTabId;
+  }
   const scratchpadEditor = tabs[0].editor;
+  const resolvedEditorTabId =
+    activeTabId === HOME_TAB_ID ? lastEditorTabIdRef.current : activeTabId;
   const activeTab =
-    tabs.find((tab: WorkspaceTab) => tab.id === activeTabId) || tabs[0];
+    tabs.find((tab: WorkspaceTab) => tab.id === resolvedEditorTabId) || tabs[0];
   const activeEditor = activeTab.editor;
 
   const dirtyTabIds = useDirtyTabIds(tabs);

@@ -156,3 +156,85 @@ test("sending a smaller selection strips earlier renders only in the delivery co
   expect(missing).toEqual([frameIds[0]]);
   expect(editor.nodes.all).toHaveLength(2);
 });
+
+test("incremental native save reuses unchanged cover previews and skips re-rendering after save", async () => {
+  const editor = new Editor();
+  editor.nodes.addArtboard({ x: 0, y: 0 });
+  const first = editor.nodes.all[0].id;
+  editor.nodes.addArtboard({ x: 5200, y: 0 });
+  const second = editor.nodes.all[1].id;
+
+  let previewCalls = 0;
+  const renderPreview = async () => {
+    previewCalls += 1;
+    return png;
+  };
+
+  await editor.document.design.save("Deck", renderPreview);
+  expect(previewCalls).toBe(1);
+
+  editor.nodes.update(second, { background: "#112233" });
+  const secondSave = await editor.document.design.save("Deck", renderPreview);
+  expect(previewCalls).toBe(1);
+  expect(
+    await readDesignPreview(new Blob([new Uint8Array(secondSave)]))
+  ).toEqual(png.buffer);
+
+  editor.nodes.update(first, { background: "#445566" });
+  await editor.document.design.save("Deck", renderPreview);
+  expect(previewCalls).toBe(2);
+});
+
+test("editor.unmount detaches container without discarding raster checkpoint queue", () => {
+  const editor = new Editor();
+  let disposed = false;
+  const originalDispose = editor.rasterCheckpoints.dispose.bind(
+    editor.rasterCheckpoints
+  );
+  editor.rasterCheckpoints.dispose = () => {
+    disposed = true;
+    originalDispose();
+  };
+
+  editor.mount();
+  editor.unmount();
+  expect(disposed).toBe(false);
+
+  editor.dispose();
+  expect(disposed).toBe(true);
+});
+
+test("shared parsed font cache avoids re-reading font bytes across multiple editor tabs", async () => {
+  const fontBytes = await Bun.file(
+    new URL(
+      import.meta
+        .resolve("@fontsource/source-sans-pro/files/source-sans-pro-all-400-normal.woff")
+    )
+  ).arrayBuffer();
+
+  let loaderCalls = 0;
+  const sharedLoader = async () => {
+    loaderCalls += 1;
+    return fontBytes.slice(0);
+  };
+
+  const tabA = new Editor();
+  const tabB = new Editor();
+  tabA.nodes.fonts.setBytesLoader(sharedLoader);
+  tabB.nodes.fonts.setBytesLoader(sharedLoader);
+
+  const descriptor = {
+    family: "SharedCacheFont",
+    fullName: "SharedCacheFont Regular",
+    postscriptName: "SharedCacheFont-Regular",
+    style: "Regular",
+  };
+
+  const fontA = await tabA.fonts.loadFontForExport(descriptor);
+  const fontB = await tabB.fonts.loadFontForExport(descriptor);
+
+  expect(loaderCalls).toBe(1);
+  expect(fontA).toBe(fontB);
+  tabA.dispose();
+  tabB.dispose();
+});

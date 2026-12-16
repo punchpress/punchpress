@@ -11,27 +11,44 @@ import { useComponents } from "./components-context";
 
 export const EditorCanvasLayout = ({
   children,
+  mountCanvas = true,
   showCanvas = true,
+  studioChrome,
   style,
 }: {
   children?: ReactNode;
+  mountCanvas?: boolean;
   showCanvas?: boolean;
+  studioChrome?: ReactNode;
   style?: CSSProperties;
 }) => {
   return (
     <Designer style={style}>
       <DesignerContent>
-        {showCanvas && <CanvasSurface />}
+        {mountCanvas && (
+          <div
+            aria-hidden={!showCanvas || undefined}
+            className={
+              showCanvas
+                ? "absolute inset-0"
+                : "pointer-events-none invisible absolute inset-0"
+            }
+            inert={!showCanvas || undefined}
+          >
+            <CanvasSurface clipboardEnabled={showCanvas} />
+            {studioChrome}
+          </div>
+        )}
         {children}
       </DesignerContent>
     </Designer>
   );
 };
 
-const CanvasSurface = () => {
+const CanvasSurface = ({ clipboardEnabled }: { clipboardEnabled: boolean }) => {
   const { InFrontOfTheCanvas } = useComponents();
 
-  useEditorClipboardEvents(useEditor());
+  useEditorClipboardEvents(useEditor(), clipboardEnabled);
 
   return (
     <>

@@ -101,11 +101,15 @@ const pasteClipboardImage = async ({
   }
 };
 
-export const useEditorClipboardEvents = (editor: Editor) => {
+export const useEditorClipboardEvents = (editor: Editor, enabled = true) => {
   const container = useContainer();
   const showToast = useShowToast();
 
   useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+
     const ownerDocument = container.ownerDocument;
     let active = true;
 
@@ -205,5 +209,5 @@ export const useEditorClipboardEvents = (editor: Editor) => {
       ownerDocument.removeEventListener("cut", handleCut);
       ownerDocument.removeEventListener("paste", handlePaste);
     };
-  }, [container, editor, showToast]);
+  }, [container, editor, enabled, showToast]);
 };

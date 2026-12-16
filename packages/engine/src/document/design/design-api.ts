@@ -7,7 +7,8 @@ import {
 } from "@punchpress/design-format";
 import { ROOT_PARENT_ID, type NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
-import { createId, getSubtreeNodeIds } from "../../nodes";
+import { createId } from "../../nodes";
+import { bucketNodesByTopLevelRoot } from "../svg-document/frame-node-buckets";
 import {
   openDesignWorkspace,
   pasteboardWithComments,
@@ -17,25 +18,35 @@ import {
 
 type RenderPreview = (svg: string) => Promise<Uint8Array | null>;
 
-const frameNodes = (nodes: readonly NodeDocument[], id: string) => {
-  const ids = new Set(getSubtreeNodeIds(nodes, id));
-  return nodes.filter((node) => ids.has(node.id));
-};
+const rememberSource = (
+  document: DesignDocument,
+  nodes: readonly NodeDocument[],
+  effects: readonly unknown[]
+) => {
+  const beforeByFrameId = bucketNodesByTopLevelRoot(nodes).nodesByRootId;
+  let cachedAfterNodes: readonly NodeDocument[] | null = null;
+  let cachedAfterByFrameId: Map<string, NodeDocument[]> | null = null;
 
-const rememberSource = (document: DesignDocument, editor: Editor) => {
-  const nodes = editor.nodes.all;
-  const effects = editor.historyManager.getAppliedEffects();
+  const getAfterByFrameId = (currentNodes: readonly NodeDocument[]) => {
+    if (cachedAfterNodes !== currentNodes || !cachedAfterByFrameId) {
+      cachedAfterNodes = currentNodes;
+      cachedAfterByFrameId =
+        bucketNodesByTopLevelRoot(currentNodes).nodesByRootId;
+    }
+    return cachedAfterByFrameId;
+  };
+
   return {
     document,
-    unchanged: (id: string) => {
+    unchanged: (id: string, editor: Editor) => {
       const current = editor.historyManager.getAppliedEffects();
       if (
         current.length !== effects.length ||
         current.some((effect, i) => effect !== effects[i])
       )
         return false;
-      const before = frameNodes(nodes, id);
-      const after = frameNodes(editor.nodes.all, id);
+      const before = beforeByFrameId.get(id) ?? [];
+      const after = getAfterByFrameId(editor.nodes.all).get(id) ?? [];
       return (
         before.length === after.length &&
         before.every((node, i) => node === after[i])
@@ -82,7 +93,11 @@ export const createDesignApi = (editor: Editor) => {
       if (result.empty) throw new Error("Missing design manifest.");
       id = document.design.id;
       coverFrameId = document.design.coverFrameId;
-      source = rememberSource(document, editor);
+      source = rememberSource(
+        document,
+        editor.nodes.all,
+        editor.historyManager.getAppliedEffects()
+      );
       editor.document.markSaved();
       return result;
     },
@@ -95,11 +110,36 @@ export const createDesignApi = (editor: Editor) => {
       }
     ) {
       const selected = publish ? new Set(publish.frameIds) : null;
-      const initial = publish ? editor.nodes.all : undefined;
+      const initial = editor.nodes.all;
       const designId = id;
       const history = editor.historyManager.getAppliedEffects();
       const cover = coverFrameId;
-      const bundle = await editor.document.buildFolderWorkspaceAsync();
+      const previousFrameById = new Map(
+        source?.document.design.frames.map((entry) => [entry.id, entry])
+      );
+      const canReuseCoverPreview = Boolean(
+        cover &&
+        source?.document.preview?.frameId === cover &&
+        source.unchanged(cover, editor)
+      );
+      const skipFrameIds = new Set<string>();
+      if (source) {
+        for (const node of initial) {
+          if (!isFrame(node)) continue;
+          const previous = previousFrameById.get(node.id);
+          if (
+            previous &&
+            source.document.files.has(previous.source) &&
+            source.unchanged(node.id, editor) &&
+            (node.id !== cover || !renderPreview || canReuseCoverPreview)
+          ) {
+            skipFrameIds.add(node.id);
+          }
+        }
+      }
+      const bundle = await editor.document.buildFolderWorkspaceAsync(
+        skipFrameIds.size > 0 ? { skipFrameIds } : undefined
+      );
       const files = new Map<string, Uint8Array>();
       const retain = (path?: string) => {
         if (!path) return;
@@ -108,12 +148,15 @@ export const createDesignApi = (editor: Editor) => {
       };
       const frames = bundle.manifest.frames.map(
         ({ file, background, ...frame }): Frame => {
-          const previous = source?.document.design.frames.find(
-            (entry) => entry.id === frame.id
-          );
+          const previous = previousFrameById.get(frame.id);
           const path = "frames/frame-" + frame.id + ".svg";
           retain(previous?.original);
-          if (previous && source?.unchanged(frame.id)) {
+          if (
+            previous &&
+            source &&
+            source.document.files.has(previous.source) &&
+            source.unchanged(frame.id, editor)
+          ) {
             for (const image of previous.images ?? []) retain(image);
             for (const font of previous.fonts ?? []) retain(font);
             files.set(path, source.document.files.get(previous.source)!);
@@ -165,33 +208,25 @@ export const createDesignApi = (editor: Editor) => {
         (frame) => frame.id === cover
       );
       const coverSvg = coverEntry && bundle.frameSvgs.get(coverEntry.file);
-      const png =
-        coverSvg && renderPreview
-          ? await renderPreview(previewSource(coverSvg, bundle.assets))
+      const preview = canReuseCoverPreview
+        ? source?.document.preview
+        : cover && coverSvg && renderPreview
+          ? await renderPreview(previewSource(coverSvg, bundle.assets)).then(
+              (png) => (png ? { frameId: cover, bytes: png } : undefined)
+            )
           : undefined;
-      const preview =
-        cover && png
-          ? { frameId: cover, bytes: png }
-          : source &&
-              source.document.preview?.frameId === cover &&
-              cover &&
-              source.unchanged(cover)
-            ? source.document.preview
-            : undefined;
-      if (initial) {
-        const current = editor.nodes.all;
-        const effects = editor.historyManager.getAppliedEffects();
-        if (
-          id !== designId ||
-          cover !== coverFrameId ||
-          initial.length !== current.length ||
-          initial.some((node, index) => node !== current[index]) ||
-          history.length !== effects.length ||
-          history.some((effect, index) => effect !== effects[index])
-        )
-          throw new Error("The design changed during export. Send it again.");
-      }
-      return writeDesign({
+      const current = editor.nodes.all;
+      const effects = editor.historyManager.getAppliedEffects();
+      const unchangedDuringSave =
+        id === designId &&
+        cover === coverFrameId &&
+        initial.length === current.length &&
+        initial.every((node, index) => node === current[index]) &&
+        history.length === effects.length &&
+        history.every((effect, index) => effect === effects[index]);
+      if (publish && !unchangedDuringSave)
+        throw new Error("The design changed during export. Send it again.");
+      const nextDocument: DesignDocument = {
         design: {
           id,
           name,
@@ -203,7 +238,12 @@ export const createDesignApi = (editor: Editor) => {
         },
         files,
         preview,
-      });
+      };
+      const encoded = await writeDesign(nextDocument);
+      if (!publish && unchangedDuringSave) {
+        source = rememberSource(nextDocument, current, effects);
+      }
+      return encoded;
     },
   };
 };

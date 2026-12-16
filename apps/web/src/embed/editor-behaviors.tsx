@@ -29,7 +29,7 @@ export const EditorBehaviors = ({
 
     return () => {
       cleanup?.();
-      editor.dispose();
+      editor.unmount();
     };
   }, [container, editor, inputEnabled]);
 

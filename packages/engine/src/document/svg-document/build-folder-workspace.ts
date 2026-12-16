@@ -1,5 +1,4 @@
 import {
-  type ArtboardNodeDocument,
   type LocalFontDescriptor,
   type NodeDocument,
   PUNCH_PASTEBOARD_FILE_NAME,
@@ -11,14 +10,15 @@ import {
   type WorkspaceFrameEntry,
   type WorkspaceManifest,
 } from "@punchpress/punch-schema";
-import { getSubtreeNodeIds } from "../../nodes";
 import { buildGeometryByIdSafe } from "../export";
+import type { CachedGeometryReader } from "../export-geometry";
 import type { BakedNodeVisual } from "../svg-export/export-context";
 import { buildSvgExport } from "../svg-export/svg-export";
 import {
   collectContentAddressedAssets,
   collectContentAddressedFonts,
 } from "./content-addressed-resources";
+import { bucketNodesByTopLevelRoot } from "./frame-node-buckets";
 
 export const WORKSPACE_COMMENTS_FILE_NAME = "comments.json";
 
@@ -35,54 +35,79 @@ export interface FolderWorkspaceBundle {
 export interface BuildFolderWorkspaceOptions {
   commentRecords?: readonly PunchRecord[];
   fallbackVisuals?: ReadonlyMap<string, BakedNodeVisual>;
+  getCachedGeometry?: CachedGeometryReader;
   loadFont: (font: LocalFontDescriptor) => Promise<unknown>;
   nodes: readonly NodeDocument[];
   readFontBytes?: (font: LocalFontDescriptor) => Promise<ArrayBuffer | null>;
+  skipFrameIds?: ReadonlySet<string>;
 }
 
 export const buildFolderWorkspaceBundle = async ({
   commentRecords = [],
   fallbackVisuals,
+  getCachedGeometry,
   loadFont,
   nodes,
   readFontBytes,
+  skipFrameIds,
 }: BuildFolderWorkspaceOptions): Promise<FolderWorkspaceBundle> => {
+  const { artboards, looseRootNodes, nodesByRootId } =
+    bucketNodesByTopLevelRoot(nodes);
+
+  const activeNodes =
+    skipFrameIds && skipFrameIds.size > 0
+      ? (() => {
+          const activeIds = new Set<string>();
+          for (const artboard of artboards) {
+            if (skipFrameIds.has(artboard.id)) {
+              continue;
+            }
+            for (const node of nodesByRootId.get(artboard.id) ?? []) {
+              activeIds.add(node.id);
+            }
+          }
+          for (const rootNode of looseRootNodes) {
+            for (const node of nodesByRootId.get(rootNode.id) ?? []) {
+              activeIds.add(node.id);
+            }
+          }
+          return nodes.filter((node) => activeIds.has(node.id));
+        })()
+      : nodes;
+
   const [{ assets, hrefBySrc }, { fontFilesByFontId, fonts }, geometryById] =
     await Promise.all([
-      collectContentAddressedAssets(nodes),
-      collectContentAddressedFonts(nodes, readFontBytes),
-      buildGeometryByIdSafe(nodes, loadFont),
+      collectContentAddressedAssets(activeNodes),
+      collectContentAddressedFonts(activeNodes, readFontBytes),
+      buildGeometryByIdSafe(activeNodes, loadFont, { getCachedGeometry }),
     ]);
 
   const resolveAssetHref = (src: string) => hrefBySrc.get(src) ?? src;
 
-  const artboards = nodes.filter(
-    (node): node is ArtboardNodeDocument =>
-      node.type === "artboard" && node.parentId === ROOT_PARENT_ID
-  );
   const usedFileNames = new Set<string>();
   const frames: WorkspaceFrameEntry[] = [];
   const frameSvgs = new Map<string, string>();
 
   for (const artboard of artboards) {
     const file = slugifyFrameFileName(artboard.name, usedFileNames);
-    const subtreeIds = new Set(getSubtreeNodeIds(nodes, artboard.id));
-    const frameNodes = nodes.filter((node) => subtreeIds.has(node.id));
-    const svg = buildSvgExport(frameNodes, geometryById, {
-      background: artboard.background,
-      editable: true,
-      fallbackVisuals,
-      fontFilesByFontId,
-      frameNode: artboard,
-      height: artboard.height,
-      offsetX: artboard.transform.x,
-      offsetY: artboard.transform.y,
-      resolveAssetHref,
-      rootId: artboard.id,
-      width: artboard.width,
-    });
+    if (!skipFrameIds?.has(artboard.id)) {
+      const frameNodes = nodesByRootId.get(artboard.id) ?? [artboard];
+      const svg = buildSvgExport(frameNodes, geometryById, {
+        background: artboard.background,
+        editable: true,
+        fallbackVisuals,
+        fontFilesByFontId,
+        frameNode: artboard,
+        height: artboard.height,
+        offsetX: artboard.transform.x,
+        offsetY: artboard.transform.y,
+        resolveAssetHref,
+        rootId: artboard.id,
+        width: artboard.width,
+      });
 
-    frameSvgs.set(file, svg);
+      frameSvgs.set(file, svg);
+    }
     frames.push({
       background: artboard.background,
       file,
@@ -96,21 +121,22 @@ export const buildFolderWorkspaceBundle = async ({
     });
   }
 
-  const looseRootNodes = nodes.filter(
-    (node) => node.parentId === ROOT_PARENT_ID && node.type !== "artboard"
-  );
   let pasteboardSvg: string | null = null;
 
   if (looseRootNodes.length > 0) {
-    const looseSubtreeIds = new Set<string>();
-    for (const rootNode of looseRootNodes) {
-      for (const id of getSubtreeNodeIds(nodes, rootNode.id)) {
-        looseSubtreeIds.add(id);
-      }
-    }
-    const pasteboardNodes = nodes.filter((node) =>
-      looseSubtreeIds.has(node.id)
-    );
+    const looseRootIds = new Set(looseRootNodes.map((node) => node.id));
+    const pasteboardNodes =
+      looseRootIds.size === 1
+        ? (nodesByRootId.get(looseRootNodes[0].id) ?? looseRootNodes)
+        : (() => {
+            const looseSubtreeIds = new Set<string>();
+            for (const rootNode of looseRootNodes) {
+              for (const node of nodesByRootId.get(rootNode.id) ?? []) {
+                looseSubtreeIds.add(node.id);
+              }
+            }
+            return nodes.filter((node) => looseSubtreeIds.has(node.id));
+          })();
     pasteboardSvg = buildSvgExport(pasteboardNodes, geometryById, {
       background: null,
       editable: true,

@@ -1,21 +1,12 @@
-import { openAsBlob } from "node:fs";
-import {
-  access,
-  lstat,
-  mkdir,
-  readdir,
-  readFile,
-  stat,
-  writeFile,
-} from "node:fs/promises";
+import { access, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type {
   DesktopDocumentFileResult,
   DesktopOpenedFolderResult,
   DesktopRecentDocument,
 } from "@punchpress/desktop-ipc";
-import { readDesignPreview } from "@punchpress/desktop-ipc/design-preview";
 import { app } from "electron";
+import { readCachedRecentPreviewFile } from "./recent-preview-cache.js";
 import {
   readSiblingAssets,
   readSiblingProjectFonts,
@@ -164,33 +155,7 @@ export const getRecentDocuments = async () => {
 export const readRecentPreview = async (filePath: string) => {
   const recent = await loadRecentDocuments();
   if (!recent.some((entry) => entry.filePath === filePath)) return null;
-  try {
-    let target = filePath;
-    if ((await lstat(target)).isDirectory()) {
-      const entries = await readdir(target, { withFileTypes: true });
-      const first = entries.find(
-        (entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".svg")
-      );
-      if (!first) return null;
-      target = path.join(target, first.name);
-    }
-    const info = await lstat(target);
-    if (info.isFile() && target.toLowerCase().endsWith(".design"))
-      return await readDesignPreview(await openAsBlob(target));
-    if (
-      !info.isFile() ||
-      !target.toLowerCase().endsWith(".svg") ||
-      info.size > 32 * 1024 * 1024
-    )
-      return null;
-    const data = await readFile(target);
-    return data.buffer.slice(
-      data.byteOffset,
-      data.byteOffset + data.byteLength
-    ) as ArrayBuffer;
-  } catch {
-    return null;
-  }
+  return await readCachedRecentPreviewFile(filePath);
 };
 
 export const clearRecentDocuments = async () => {

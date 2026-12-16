@@ -56,16 +56,19 @@ export const saveDocumentSvgAsync = async (editor: Editor): Promise<string> => {
 };
 
 export const buildFolderWorkspaceAsync = async (
-  editor: Editor
+  editor: Editor,
+  options: { skipFrameIds?: ReadonlySet<string> } = {}
 ): Promise<FolderWorkspaceBundle> => {
   const doc = await getExportDocumentAsync(editor);
 
   return buildFolderWorkspaceBundle({
     commentRecords: doc.commentRecords,
     fallbackVisuals: editor.bakedVisualsByNodeId,
+    getCachedGeometry: createEditorGeometryCacheReader(editor),
     loadFont: (font) => editor.fonts.loadFontForExport(font),
     nodes: doc.nodes,
     readFontBytes: (font) => editor.fonts.readFontBytes(font),
+    skipFrameIds: options.skipFrameIds,
   });
 };
 
@@ -79,6 +82,7 @@ export const buildFrameExportBundleAsync = async (
   return buildFrameExportBundle({
     fallbackVisuals: editor.bakedVisualsByNodeId,
     frameIds,
+    getCachedGeometry: createEditorGeometryCacheReader(editor),
     includeSvg: options.includeSvg ?? true,
     loadFont: (font) => editor.fonts.loadFontForExport(font),
     nodes: doc.nodes,

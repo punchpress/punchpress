@@ -62,7 +62,9 @@ import {
 
 export interface EditorDocumentApi {
   readonly design: ReturnType<typeof createDesignApi>;
-  buildFolderWorkspaceAsync(): Promise<FolderWorkspaceBundle>;
+  buildFolderWorkspaceAsync(options?: {
+    skipFrameIds?: ReadonlySet<string>;
+  }): Promise<FolderWorkspaceBundle>;
   buildFrameExportBundleAsync(
     frameIds: readonly string[],
     options?: { includeSvg?: boolean }
@@ -145,8 +147,8 @@ export const createEditorDocumentApi = (editor: Editor): EditorDocumentApi => {
       return await saveEditorDocumentSvgAsync(editor);
     },
 
-    async buildFolderWorkspaceAsync() {
-      return await buildEditorFolderWorkspaceAsync(editor);
+    async buildFolderWorkspaceAsync(options) {
+      return await buildEditorFolderWorkspaceAsync(editor, options);
     },
 
     async buildFrameExportBundleAsync(frameIds, options) {

@@ -41,10 +41,14 @@ export const mountEditor = (
   }
 };
 
-export const disposeEditor = (editor: Editor) => {
+export const unmountEditor = (editor: Editor) => {
   editor.unsubscribe?.();
   editor.unsubscribe = null;
   editor.container = null;
 
   editor.viewport.cancelPendingFocus();
+};
+
+export const disposeEditor = (editor: Editor) => {
+  unmountEditor(editor);
 };
