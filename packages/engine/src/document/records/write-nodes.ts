@@ -178,7 +178,7 @@ const getPixelAssetId = (
     return assetId;
   }
 
-  if (!isAssetShared(assetId, nodeId, records)) {
+  if (!assetPuts.has(assetId) && !isAssetShared(assetId, nodeId, records)) {
     assetPuts.set(assetId, create(assetId, src, asset.meta));
     return assetId;
   }

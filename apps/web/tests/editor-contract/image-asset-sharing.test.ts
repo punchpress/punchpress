@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { createDefaultImageNode, Editor } from "@punchpress/engine";
+import { PUNCH_CLIPBOARD_MIME_TYPE } from "@punchpress/punch-schema";
 
 const ORIGINAL = "data:image/png;base64,b3JpZ2luYWw=";
 const PAINTED = "data:image/png;base64,cGFpbnRlZA==";
@@ -37,6 +38,22 @@ describe("image asset sharing", () => {
     editor.history.undo();
 
     expect(editor.nodes.get(copyId)?.src).toBe(ORIGINAL);
+  });
+
+  test("pasting two edited versions of one asset into a new document keeps their distinct pixels", () => {
+    const editor = new Editor();
+    const original = createDefaultImageNode({ src: ORIGINAL });
+    const edited = { ...original, id: "painted", src: PAINTED };
+    editor.document.clipboard.paste({
+      nodes: [original, edited],
+      rootNodeIds: [original.id, edited.id],
+      type: PUNCH_CLIPBOARD_MIME_TYPE,
+      version: 1,
+    });
+
+    const [first, second] = editor.selection.nodes;
+    expect([first.src, second.src]).toEqual([ORIGINAL, PAINTED]);
+    expect(first.assetId).not.toBe(second.assetId);
   });
 });
 
