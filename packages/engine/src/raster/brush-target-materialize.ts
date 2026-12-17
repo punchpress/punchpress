@@ -89,9 +89,35 @@ export const materializeBrushTarget = (
     editor.getState().setActiveTool(activeTool);
   }
 
-  return () => {
-    if (activeLayer && selected.length === 0)
-      editor.getState().selectNode(activeLayer);
-    editor.getState().selectNodes(selected);
+  return {
+    layerChange:
+      !existingNode && activeLayer === targetNode.parentId
+        ? frameLayerChange(editor, activeLayer, targetNode.id)
+        : null,
+    restoreSelection: () => {
+      if (activeLayer && selected.length === 0)
+        editor.getState().selectNode(activeLayer);
+      editor.getState().selectNodes(selected);
+    },
   };
 };
+
+const frameLayerChange = (
+  editor: Editor,
+  frameId: string,
+  layerId: string
+) => ({
+  undo: () => {
+    if (editor.nodes.activeLayerId === layerId) {
+      editor.getState().selectNode(frameId);
+    }
+  },
+  redo: () => {
+    if (
+      editor.nodes.activeLayerId === frameId &&
+      !editor.selection.ids.length
+    ) {
+      editor.getState().selectNode(layerId);
+    }
+  },
+});

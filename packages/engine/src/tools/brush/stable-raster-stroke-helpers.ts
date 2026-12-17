@@ -164,6 +164,7 @@ export const commitPreparedRasterStroke = ({
   revert,
   editor,
   historyMark,
+  layerChange,
   node,
   operation,
   stroke,
@@ -174,6 +175,7 @@ export const commitPreparedRasterStroke = ({
   revert: () => void;
   editor: Editor;
   historyMark: string;
+  layerChange?: RasterHistoryPatch | null;
   node: ImageNodeDocument;
   operation: RasterOperation;
   stroke: ReturnType<typeof createRasterStroke>;
@@ -198,6 +200,7 @@ export const commitPreparedRasterStroke = ({
       ? expandFrameRasterToDirtyRegion(editor, node, target, commit.dirtyRegion)
       : null;
   const patch = composeRasterHistoryPatches([
+    layerChange,
     surfaceExtension,
     rebase,
     commit.patch,

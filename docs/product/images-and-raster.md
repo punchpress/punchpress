@@ -48,6 +48,9 @@ use **Show more** to reach inks beyond the first twelve.
   Frame, or creates a child Raster when a Frame is active. Outside-only gestures
   allocate nothing; hidden/locked/vector/text targets show a disabled cursor and
   no-op. Eraser requires an active writable Raster and never creates/expands.
+  Undo and Redo keep the current Brush or Eraser active, including when the
+  first stroke creates a layer. Undo returns to the originating Frame and
+  Redo activates the restored layer unless you selected another target.
   Esc or switching tools cancels a stroke or brush-size drag. The next
   Shift-click still joins the last completed stroke. Canceling a stroke or
   missing the Pixel Selection leaves the original layer active and preserves Redo.

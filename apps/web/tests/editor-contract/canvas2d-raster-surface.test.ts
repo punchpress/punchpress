@@ -887,7 +887,11 @@ describe("Editor Raster surface injection", () => {
 
     expect(canvas).toBeDefined();
     expect(editor.history.undo()).toBe(true);
+    expect(editor.tools.active).toBe("brush");
+    editor.tools.setActive("eraser");
     expect(editor.history.redo()).toBe(true);
+    expect(editor.tools.active).toBe("eraser");
+    expect(editor.nodes.activeLayerId).toBe(raster?.id);
     expect(runtime.getPresentation(raster?.id || "missing")?.canvas).toBe(
       canvas
     );

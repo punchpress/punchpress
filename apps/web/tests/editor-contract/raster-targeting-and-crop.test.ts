@@ -328,6 +328,42 @@ describe("Raster targeting", () => {
     expect(editor.history.undo()).toBe(true);
     expect(editor.nodes.all).toEqual([frame, unrelated]);
     expect(editor.nodes.activeLayerId).toBe(frame.id);
+
+    await editor.tools
+      .dispatchCanvasPointerDown({ point: { x: 24, y: 24 } })
+      ?.complete({ point: { x: 60, y: 24 } });
+    expect(recorder.commits).toHaveLength(2);
+    expect(editor.nodes.activeLayer?.parentId).toBe(frame.id);
+  });
+
+  test("Undo and Redo keep painting on the intended layer in a populated Frame", async () => {
+    const recorder = createRasterOperationRecorder();
+    const editor = new Editor({
+      rasterSurface: { resolveSurface: () => recorder },
+    });
+    const frame = createFrame("frame");
+    const sibling = {
+      ...createDefaultShapeNode(),
+      id: "shape",
+      parentId: frame.id,
+    };
+    editor.nodes.insert([frame, sibling]);
+    editor.selection.select(frame.id);
+    editor.tools.setActive("brush");
+    await editor.tools
+      .dispatchCanvasPointerDown({ point: { x: 20, y: 20 } })
+      ?.complete({ point: { x: 40, y: 20 } });
+    const painted = editor.nodes.activeLayerId;
+    expect(editor.nodes.activeLayer?.type).toBe("image");
+
+    editor.history.undo();
+    expect(editor.nodes.activeLayerId).toBe(frame.id);
+    editor.history.redo();
+    expect(editor.nodes.activeLayerId).toBe(painted);
+    editor.history.undo();
+    editor.selection.select(sibling.id);
+    editor.history.redo();
+    expect(editor.nodes.activeLayerId).toBe(sibling.id);
   });
 
   test("a second Frame stroke expands the same Raster beyond its initial content bounds", async () => {

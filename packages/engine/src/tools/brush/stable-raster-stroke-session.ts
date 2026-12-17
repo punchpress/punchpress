@@ -40,7 +40,7 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
   private completed = false;
   private completionPoint: RasterPoint | null = null;
   private readonly historyMark: string;
-  private readonly restoreSelection: (() => void) | undefined;
+  private readonly materialization: ReturnType<typeof materializeBrushTarget>;
   private isNewBlankTarget: boolean;
   private node: ImageNodeDocument;
   private operation: RasterOperation;
@@ -72,7 +72,7 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
       operation === "erase" ? "erase brush stroke" : "paint brush stroke"
     );
 
-    this.restoreSelection = tool.editor.run(() =>
+    this.materialization = tool.editor.run(() =>
       materializeBrushTarget(tool.editor, node)
     );
     const materialized = tool.editor.nodes.get(node.id);
@@ -190,7 +190,7 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
     const { editor } = this.tool;
     const restore = editor.nodes.activeLayerId === this.node.id;
     if (editor.history.revertToMark(this.historyMark) && restore) {
-      this.restoreSelection?.();
+      this.materialization?.restoreSelection();
     }
   }
 
@@ -253,6 +253,7 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
       revert: () => this.revert(),
       editor: this.tool.editor,
       historyMark: this.historyMark,
+      layerChange: this.materialization?.layerChange,
       node: this.node,
       operation: this.operation,
       stroke: this.stroke,

@@ -74,6 +74,12 @@ export class BrushTool extends Tool {
     return true;
   }
 
+  onHistoryChanged() {
+    if (this.editor.tools.active === this.toolId) return false;
+    this.editor.tools.setActive(this.toolId);
+    return true;
+  }
+
   get toolId() {
     return this.operation === "erase" ? "eraser" : "brush";
   }
