@@ -53,7 +53,8 @@ vector). Every mask/clipping command is one undo step.
 - **Linking:** Linked masks move/scale with the layer (following Crop, Resize,
   and stroke-driven Frame growth). Unlinked masks stay pinned in document space
   and move independently when targeted; relinking resamples once. Duplicate/copy/
-  paste preserve unsaved mask strokes and relative mask placement.
+  paste preserve unsaved mask strokes and relative mask placement. Each copy
+  keeps its own mask edits when you save and reopen the design.
 
 ### Vector Masks & Clipping
 

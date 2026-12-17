@@ -1,4 +1,5 @@
 import {
+  getSnapshotNodes,
   type NodeDocument,
   type PunchRecord,
   type PunchSnapshot,
@@ -137,7 +138,7 @@ export const getExportDocumentAsync = async (editor: Editor) => {
   return {
     commentRecords: getCommentRecords(snapshot),
     contents: "",
-    nodes,
+    nodes: getSnapshotNodes(snapshot),
     snapshot,
   };
 };

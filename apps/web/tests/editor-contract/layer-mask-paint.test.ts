@@ -342,6 +342,24 @@ test("a shape's first mask stroke allocates its ink plus a 64-unit margin", asyn
 });
 
 describe("copies keep unsaved mask strokes", () => {
+  test("painting a duplicate's mask survives a native save without changing the original", async () => {
+    const editor = createPhotoEditor();
+    editor.appearance.masks.add("transparency");
+    editor.nodes.duplicateForDrag("photo");
+    const [copyId] = editor.selection.ids;
+    editor.appearance.masks.edit("mask", copyId);
+    await paint(editor, "#000000", [{ x: 50, y: 50 }]);
+    expect(maskValueOf(editor, copyId, 50, 50)).toBe(0);
+
+    const reopened = new Editor();
+    await reopened.document.design.load(
+      await editor.document.design.save("Copy")
+    );
+
+    expect(maskValueOf(reopened, "photo", 50, 50)).toBe(255);
+    expect(maskValueOf(reopened, copyId, 50, 50)).toBe(0);
+  });
+
   test("a duplicate paints with the strokes and keeps its own pixels", async () => {
     const editor = createPhotoEditor();
     editor.appearance.masks.add("hide");
