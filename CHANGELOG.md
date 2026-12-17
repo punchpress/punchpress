@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.24.3 - 2026-12-17
+
+- Zoomed-out overview panning and pinch-zoom on large multi-artboard canvases (up to 100 artboards and 10,000 layers) now paint resting artboards from a cached 2D surface, running up to 16x faster in overview and up to 9x faster during pinch-zoom while keeping picking, layer stacking, crops, paint and Undo in sync.
+- Small selections stay draggable from their center at low zoom, Option-dragging an artboard label constrains cleanly and carries locked children on drop, and boolean actions on Shift-selected layer ranges count each vector shape once.
+- Duplicating, Option-dragging and pasting raster layers preserve your painted edits as independent copies, live group resizes keep raster crispness and saved bounds intact, and interrupted or empty brush strokes cancel without consuming Undo steps.
+- Artboard and pasteboard stacking order now survives save and reopen, and Undo or Redo shortcuts keep your selection intact when triggered from fill, stroke or effect popovers.
+
 ## v0.24.2 - 2026-12-17
 
 - Panning, dragging and snapping on large multi-artboard canvases (50 artboards and 2,500+ layers) is dramatically faster, loading over 2x faster with 10x fewer live canvas nodes, up to 14x faster panning, up to 23x faster dragging and up to 5x faster zoomed-out overview panning.
