@@ -37,6 +37,9 @@ const prepareMove = async (page, testInfo) => {
   );
   await page.mouse.move(center.x + 120, center.y + 80, { steps: 8 });
   await page.screenshot({ path: testInfo.outputPath("mid-gesture.png") });
+  const moved = await getNodeSnapshot(page, "shape-node");
+  expect(moved?.elementRect?.x).toBeCloseTo(before.elementRect.x + 120, 1);
+  expect(moved?.elementRect?.y).toBeCloseTo(before.elementRect.y + 80, 1);
 
   return { before, pointerId };
 };
@@ -44,15 +47,22 @@ const prepareMove = async (page, testInfo) => {
 const expectMoveRolledBack = async (page, before, testInfo) => {
   await page.mouse.up();
   const after = await getNodeSnapshot(page, "shape-node");
-  await page.screenshot({ path: testInfo.outputPath("after-cancel.png") });
-
   expect(after?.x).toBe(before.x);
   expect(after?.y).toBe(before.y);
-  expect(after?.elementRect?.x).toBeCloseTo(before.elementRect.x, 1);
-  expect(after?.elementRect?.y).toBeCloseTo(before.elementRect.y, 1);
   expect(
     await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.canUndo)
   ).toBe(false);
+
+  const painted = await page
+    .locator('[data-node-id="shape-node"]')
+    .evaluate(async (element) => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const { x, y } = element.getBoundingClientRect();
+      return { x, y };
+    });
+  await page.screenshot({ path: testInfo.outputPath("after-cancel.png") });
+  expect(painted.x).toBeCloseTo(before.elementRect.x, 1);
+  expect(painted.y).toBeCloseTo(before.elementRect.y, 1);
 };
 
 test(
