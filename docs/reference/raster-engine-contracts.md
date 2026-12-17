@@ -18,8 +18,9 @@ behind `RasterSurface`; engine code does not import DOM or Canvas types.
   Dab radius before smoothing and spacing.
 - `RasterTarget` locks one id, finite bounds, exact pixel dimensions, optional
   writable bounds, and optional transformed Frame polygon for the whole Stroke.
-- Frame children use the complete Frame-local writable plane. Standalone
-  Rasters use their finite saved writable rectangle or image rectangle.
+- Frame children use the Frame-local plane. A deliberate crop limits Brush
+  and Eraser to its intersection with the Frame. Standalone Rasters use
+  their finite saved writable rectangle or image rectangle.
 - Viewport zoom and Workspace size are absent from this API.
 
 ## Stroke Lifecycle
