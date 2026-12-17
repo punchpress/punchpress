@@ -152,20 +152,24 @@ export const commitMoveSelection = (
   }
 
   editor.run(() => {
-    editor.nodes.updateMany(session.nodeIds, (node: NodeDocument) => {
-      const baseTransform = session.baseTransforms.get(node.id);
+    editor.getState().updateNodesById(
+      session.nodeIds,
+      (node: NodeDocument) => {
+        const baseTransform = session.baseTransforms.get(node.id);
 
-      if (!baseTransform) {
-        return node;
-      }
+        if (!baseTransform) {
+          return node;
+        }
 
-      return {
-        transform: {
-          x: round(baseTransform.x + previewDelta.x, 2),
-          y: round(baseTransform.y + previewDelta.y, 2),
-        },
-      };
-    });
+        return {
+          transform: {
+            x: round(baseTransform.x + previewDelta.x, 2),
+            y: round(baseTransform.y + previewDelta.y, 2),
+          },
+        };
+      },
+      { includeLocked: true }
+    );
     carryMasks(
       editor,
       session.previewNodeIds,
@@ -250,14 +254,15 @@ export const moveSelectionBy = (
     }
 
     editor.run(() => {
-      editor.nodes.updateMany(
+      editor.getState().updateNodesById(
         effectiveSelectedNodeIds,
         (node: NodeDocument) => ({
           transform: {
             x: round(getNodeX(node) + x, 2),
             y: round(getNodeY(node) + y, 2),
           },
-        })
+        }),
+        { includeLocked: true }
       );
       carryMasks(editor, editor.selection.ids, translation(x, y));
     });
@@ -268,7 +273,7 @@ export const moveSelectionBy = (
 
 const movableIds = (editor: Editor, ids: string[]) => {
   const expanded = editor.nodes
-    .getEffectiveSelectionIds(ids)
+    .getEffectiveSelectionIds(ids.filter((id) => !editor.nodes.isLocked(id)))
     .flatMap((id: string) =>
       isArtboardNode(editor.nodes.get(id))
         ? [id, ...editor.nodes.getDescendantLeafIds(id)]

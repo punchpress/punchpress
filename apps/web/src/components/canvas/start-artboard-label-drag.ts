@@ -41,10 +41,6 @@ export const startArtboardLabelDrag = ({
     null;
 
   const handlePointerMove = (moveEvent: GesturePointer) => {
-    if (isAdditiveSelection) {
-      return;
-    }
-
     if (!(
       dragSession ||
       hasPointerMovedAtLeast(
@@ -57,6 +53,9 @@ export const startArtboardLabelDrag = ({
     }
 
     if (!dragSession) {
+      if (isAdditiveSelection) {
+        editor.selection.ensure(nodeId);
+      }
       dragSession = editor.selection.transform.beginDrag({
         duplicate: shouldDuplicate,
         nodeId,
