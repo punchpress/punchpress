@@ -21,15 +21,13 @@ import {
   startCanvasNodeDragSession,
 } from "./node-interactions";
 
-export const handleCanvasNodePointerDown = ({
-  editor,
-  event,
-  nodeId,
-}: {
+type NodePress = {
   editor: Editor;
-  event: ReactPointerEvent<HTMLButtonElement>;
-  nodeId: string;
-}) => {
+  event: ReactPointerEvent<HTMLElement>;
+} & ({ nodeId: string } | { hitId: string });
+
+export const handleCanvasNodePointerDown = (press: NodePress) => {
+  const { editor, event } = press;
   const { activeTool, spacePressed } = editor.getState();
   const pointerHandleStartedAt = performance.now();
 
@@ -46,16 +44,28 @@ export const handleCanvasNodePointerDown = ({
       return;
     }
 
+    if (
+      event.detail < 2 &&
+      "nodeId" in press &&
+      shouldDeferNodeToolIdleSelection(editor, activeTool)
+    ) {
+      handleNodeToolIdlePointerDown({
+        activeTool,
+        editor,
+        event,
+        nodeId: press.nodeId,
+        spacePressed,
+      });
+      return;
+    }
+
+    const interactionNodeId =
+      "hitId" in press
+        ? press.hitId
+        : getCanvasInteractionNodeId(editor, activeTool, press.nodeId, event);
     if (event.detail >= 2) {
       event.preventDefault();
       event.stopPropagation();
-      const interactionNodeId = getCanvasInteractionNodeId(
-        editor,
-        activeTool,
-        nodeId,
-        event
-      );
-
       openCanvasNodeEditingMode(editor, interactionNodeId, {
         clientPoint: {
           x: event.clientX,
@@ -65,23 +75,6 @@ export const handleCanvasNodePointerDown = ({
       return;
     }
 
-    if (shouldDeferNodeToolIdleSelection(editor, activeTool)) {
-      handleNodeToolIdlePointerDown({
-        activeTool,
-        editor,
-        event,
-        nodeId,
-        spacePressed,
-      });
-      return;
-    }
-
-    const interactionNodeId = getCanvasInteractionNodeId(
-      editor,
-      activeTool,
-      nodeId,
-      event
-    );
     const node = interactionNodeId ? editor.nodes.get(interactionNodeId) : null;
 
     if (!(interactionNodeId && node)) {
@@ -94,7 +87,7 @@ export const handleCanvasNodePointerDown = ({
         "canvas.nodePointerDown.unpaintedClear",
         timingStartedAt,
         {
-          nodeId,
+          nodeId: "nodeId" in press ? press.nodeId : press.hitId,
           selectedNodeCount: editor.selection.ids.length,
         }
       );

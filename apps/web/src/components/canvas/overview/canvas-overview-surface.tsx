@@ -2,13 +2,9 @@ import type { Editor } from "@punchpress/engine";
 import { useLayoutEffect, useRef } from "react";
 import { subscribeEditorSession } from "../../../editor-react/subscribe-editor-session";
 import { useEditor } from "../../../editor-react/use-editor";
-import { useEditorValue } from "../../../editor-react/use-editor-value";
-import { selectArtboardIds } from "../canvas-artboard-selectors";
 import { getArtboardBitmapCache } from "./artboard-bitmap-cache";
 import {
   getCanvasSurfaceModeController,
-  SURFACE_ARTBOARD_THRESHOLD,
-  SURFACE_NODE_THRESHOLD,
   useCanvasSurfaceMode,
 } from "./canvas-surface-mode";
 
@@ -45,17 +41,8 @@ export const CanvasOverviewSurface = ({
 }) => {
   const editor = useEditor();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const artboardCount = useEditorValue(
-    (activeEditor) => selectArtboardIds(activeEditor).length
-  );
-  const placedCount = useEditorValue(
-    (activeEditor) => activeEditor.nodes.getRenderTree().placedNodeIds.length
-  );
-  const enabled =
-    artboardCount > SURFACE_ARTBOARD_THRESHOLD ||
-    (artboardCount > 0 && placedCount > SURFACE_NODE_THRESHOLD);
-  const mode = useCanvasSurfaceMode(enabled);
-  const active = enabled && mode !== "dom";
+  const mode = useCanvasSurfaceMode();
+  const active = mode !== "dom";
 
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
@@ -220,6 +207,7 @@ export const CanvasOverviewSurface = ({
     }
 
     paint();
+    const unsubscribeMounts = controller.subscribe(scheduleFrame);
     const unsubscribeViewport = editor.viewport.subscribePresentation(paint);
     const unsubscribeSession = subscribeEditorSession(editor, scheduleFrame);
     const unsubscribePlacement =
@@ -229,6 +217,7 @@ export const CanvasOverviewSurface = ({
       disposed = true;
       window.cancelAnimationFrame(pendingFrameId);
       resizeObserver?.disconnect();
+      unsubscribeMounts();
       unsubscribeViewport();
       unsubscribeSession();
       unsubscribePlacement();

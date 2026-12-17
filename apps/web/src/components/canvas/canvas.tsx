@@ -8,7 +8,6 @@ import {
 } from "react";
 import InfiniteViewer from "react-infinite-viewer";
 import { round } from "@/lib/math";
-import { measurePerf, PERF_SPANS } from "@/performance/telemetry";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useComponents } from "../../embed/components-context";
@@ -25,11 +24,9 @@ import { CanvasDotGrid } from "./canvas-dot-grid";
 import { CanvasNodes } from "./canvas-nodes";
 import { CanvasHostOverlays } from "./canvas-overlay/host-overlays";
 import { CanvasStageOverlays } from "./canvas-overlay/stage-overlays";
-import { getCanvasDeepLeafNodeIdAtPoint } from "./canvas-overlay/vector-path/canvas-node-hit-target";
 import { CanvasPixelGrid } from "./canvas-pixel-grid";
 import {
   commitCropFromOutsidePress,
-  getTopmostVisibleArtboardIdAtPoint,
   isPanOrMenuPress,
   isPixelSelectionPress,
   isVectorPaperPress,
@@ -37,7 +34,7 @@ import {
   logCanvasPointerDownDispatched,
   recordCanvasReactRender,
   shouldIgnoreCanvasPointerTarget,
-  startCanvasArtboardBodyPress,
+  startCanvasPointerPress,
   startPixelSelectionPress,
   stopPathEditingFromCanvasPress,
 } from "./canvas-pointer-helpers";
@@ -45,6 +42,7 @@ import { CanvasTextEditor } from "./canvas-text-editor";
 import { startCanvasToolPlacementSession } from "./canvas-tool-placement-session";
 import { CanvasCollaborators } from "./collaborators/canvas-collaborators";
 import { CanvasOverviewSurface } from "./overview/canvas-overview-surface";
+import { hoverOverviewNode } from "./overview/hover-overview-node";
 import { useCanvasDrop } from "./use-canvas-drop";
 import { useCanvasLassoTracking } from "./use-canvas-lasso-tracking";
 import {
@@ -154,25 +152,10 @@ export const Canvas = () => {
         return;
       }
 
-      const hitNodeId =
-        activeTool === "pointer"
-          ? measurePerf(PERF_SPANS.pointerDownHitTestDeep, () =>
-              getCanvasDeepLeafNodeIdAtPoint(
-                editor,
-                event.clientX,
-                event.clientY
-              )
-            )
-          : null;
-      const artboardBodyNodeId =
-        activeTool === "pointer" && !hitNodeId
-          ? measurePerf(PERF_SPANS.pointerDownHitTestArtboard, () =>
-              getTopmostVisibleArtboardIdAtPoint(editor, point)
-            )
-          : null;
-
-      if (artboardBodyNodeId) {
-        startCanvasArtboardBodyPress(editor, event, artboardBodyNodeId);
+      if (
+        activeTool === "pointer" &&
+        startCanvasPointerPress(editor, event, point)
+      ) {
         return;
       }
 
@@ -234,9 +217,13 @@ export const Canvas = () => {
           onPointerMoveCapture={(event) => {
             penHover.handlePointerMove(event);
             trackLasso(event);
-            editor.collaboration.setPointer(
-              getCanvasClientPoint(editor, event.clientX, event.clientY)
+            const point = getCanvasClientPoint(
+              editor,
+              event.clientX,
+              event.clientY
             );
+            hoverOverviewNode(editor, event, point);
+            editor.collaboration.setPointer(point);
           }}
           onWheelCapture={handleWheel}
           ref={handleHostRef}

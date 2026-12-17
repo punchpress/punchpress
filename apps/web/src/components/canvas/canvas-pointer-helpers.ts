@@ -4,13 +4,20 @@ import type {
   ProfilerOnRenderCallback,
 } from "react";
 import { round } from "@/lib/math";
-import { PERF_SPANS, recordPerfSpan } from "@/performance/telemetry";
+import {
+  measurePerf,
+  PERF_SPANS,
+  recordPerfSpan,
+} from "@/performance/telemetry";
 import {
   logInteractionCheckpoint,
   logInteractionNextPaint,
 } from "../../performance/interaction-timing-log";
 import { getCanvasClientPoint } from "./canvas-client-point";
+import { handleCanvasNodePointerDown } from "./canvas-node/canvas-node-pointer-down";
+import { getCanvasDeepLeafNodeIdAtPoint } from "./canvas-overlay/vector-path/canvas-node-hit-target";
 import { startCanvasToolPlacementSession } from "./canvas-tool-placement-session";
+import { isCanvasOverview } from "./overview/canvas-surface-mode";
 
 export const recordCanvasReactRender: ProfilerOnRenderCallback = (
   _id,
@@ -35,7 +42,31 @@ export const recordCanvasReactRender: ProfilerOnRenderCallback = (
   });
 };
 
-export const getTopmostVisibleArtboardIdAtPoint = (
+export const startCanvasPointerPress = (
+  editor: Editor,
+  event: ReactPointerEvent<HTMLDivElement>,
+  point: { x: number; y: number }
+) => {
+  const overview = isCanvasOverview(editor);
+  const hit = measurePerf(PERF_SPANS.pointerDownHitTestDeep, () =>
+    overview
+      ? editor.selection.getNodeIdAtPoint(point)
+      : getCanvasDeepLeafNodeIdAtPoint(editor, event.clientX, event.clientY)
+  );
+  if (hit) {
+    if (!overview) return false;
+    handleCanvasNodePointerDown({ editor, event, hitId: hit });
+    return true;
+  }
+  const frame = measurePerf(PERF_SPANS.pointerDownHitTestArtboard, () =>
+    getTopmostVisibleArtboardIdAtPoint(editor, point)
+  );
+  if (!frame) return false;
+  startCanvasArtboardBodyPress(editor, event, frame);
+  return true;
+};
+
+const getTopmostVisibleArtboardIdAtPoint = (
   editor: Editor,
   point: { x: number; y: number }
 ) => {
@@ -51,7 +82,7 @@ export const getTopmostVisibleArtboardIdAtPoint = (
   return candidates.length > 0 ? (candidates.at(-1) ?? null) : null;
 };
 
-export const startCanvasArtboardBodyPress = (
+const startCanvasArtboardBodyPress = (
   editor: Editor,
   event: ReactPointerEvent<HTMLDivElement>,
   nodeId: string

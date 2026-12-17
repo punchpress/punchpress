@@ -31,6 +31,9 @@ Artboards are the production surfaces inside the open PunchPress canvas.
 - An artboard is a container node.
 - Save and reopen preserve stacking between artboards and loose layers, so
   overlapping artwork stays visible and clickable in the same order.
+- Zooming out preserves layer order and picking across overlapping artboards
+  and loose artwork. Hovering, selecting, or dragging one layer keeps the
+  rest of its artboard visible.
 - Nodes may live inside an artboard or directly on the pasteboard.
 - Content inside an artboard is clipped to artboard bounds.
 - Rotating a selection inside an artboard keeps its pivot on the canvas,

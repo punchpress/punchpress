@@ -1,14 +1,16 @@
-import type { Bounds, RenderItem, RenderTree } from "@punchpress/engine";
+import type { Bounds, RenderTree } from "@punchpress/engine";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { CanvasRenderItems } from "./canvas-render-layer";
 import {
   getCanvasSurfaceModeController,
-  SURFACE_ARTBOARD_THRESHOLD,
-  SURFACE_NODE_THRESHOLD,
   useCanvasSurfaceMode,
 } from "./overview/canvas-surface-mode";
+import {
+  getOverviewDomRoots,
+  pinOverviewRoots,
+} from "./overview/pin-overview-roots";
 import { useCanvasNodePlacement } from "./placement/use-canvas-node-placement";
 import { useCanvasCullBounds } from "./use-canvas-cull-bounds";
 
@@ -22,18 +24,6 @@ const EMPTY_OVERVIEW_BOUNDS: Bounds = {
   minX: -1e12,
   minY: -1e12,
   width: 0,
-};
-
-const containsComposite = (items: readonly RenderItem[]): boolean => {
-  for (const item of items) {
-    if (item.kind === "composite") {
-      return true;
-    }
-    if (item.kind === "layer" && containsComposite(item.children)) {
-      return true;
-    }
-  }
-  return false;
 };
 
 export const CanvasNodes = () => {
@@ -50,23 +40,20 @@ export const CanvasNodes = () => {
   );
   const focusedGroupId = useEditorValue((_, state) => state.focusedGroupId);
 
-  const artboardLayerCount = useMemo(() => {
-    let count = 0;
-    for (const item of fullTree.items) {
-      if (item.kind === "layer" && item.clip) {
-        count += 1;
-      }
-    }
-    return count;
-  }, [fullTree]);
-
   const shouldCull = fullTree.placedNodeIds.length > CULL_NODE_THRESHOLD;
-  const overviewCapable =
-    artboardLayerCount > SURFACE_ARTBOARD_THRESHOLD ||
-    (artboardLayerCount > 0 &&
-      fullTree.placedNodeIds.length > SURFACE_NODE_THRESHOLD);
-  const surfaceMode = useCanvasSurfaceMode(overviewCapable);
-  const cullBounds = useCanvasCullBounds(shouldCull);
+  const surfaceMode = useCanvasSurfaceMode();
+  const cullBounds = useCanvasCullBounds(
+    shouldCull || surfaceMode === "overview"
+  );
+  const overviewIndex = useEditorValue((editor) =>
+    surfaceMode === "overview" ? editor.nodes.getSpatialIndex() : null
+  );
+  const domRoots = useMemo(
+    () =>
+      overviewIndex &&
+      getOverviewDomRoots(overviewIndex, fullTree.items, cullBounds),
+    [overviewIndex, fullTree, cullBounds]
+  );
   const previousCulledRef = useRef<RenderTree | null>(null);
 
   useLayoutEffect(() => {
@@ -101,7 +88,7 @@ export const CanvasNodes = () => {
   }, [editor, shouldCull]);
 
   const tree = useMemo(() => {
-    const isOverviewSurface = overviewCapable && surfaceMode === "overview";
+    const isOverviewSurface = surfaceMode === "overview";
     const activeBounds = isOverviewSurface ? EMPTY_OVERVIEW_BOUNDS : cullBounds;
 
     if (!((shouldCull || isOverviewSurface) && activeBounds)) {
@@ -129,17 +116,7 @@ export const CanvasNodes = () => {
       }
     }
 
-    if (isOverviewSurface) {
-      for (const item of fullTree.items) {
-        if (
-          item.kind === "layer" &&
-          item.clip &&
-          containsComposite(item.children)
-        ) {
-          pinnedIds.add(item.nodeId);
-        }
-      }
-    }
+    if (domRoots) pinOverviewRoots(editor, pinnedIds, domRoots);
 
     const nextTree = editor.nodes.getCulledRenderTree(
       activeBounds,
@@ -150,12 +127,12 @@ export const CanvasNodes = () => {
     return nextTree;
   }, [
     cullBounds,
+    domRoots,
     editingNodeId,
     editor,
     focusedGroupId,
     fullTree,
     hoveredNodeId,
-    overviewCapable,
     pathEditingNodeId,
     selectedNodeIds,
     shouldCull,
@@ -172,9 +149,11 @@ export const CanvasNodes = () => {
     return ids;
   }, [tree]);
 
-  getCanvasSurfaceModeController(editor).setDomMountedArtboardIds(
-    mountedArtboardIds
-  );
+  useLayoutEffect(() => {
+    getCanvasSurfaceModeController(editor).setDomMountedArtboardIds(
+      mountedArtboardIds
+    );
+  }, [editor, mountedArtboardIds]);
 
   useCanvasNodePlacement(tree.placedNodeIds);
 

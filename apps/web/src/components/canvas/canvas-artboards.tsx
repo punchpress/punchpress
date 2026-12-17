@@ -8,6 +8,7 @@ import { OVERVIEW_LOD_ZOOM_THRESHOLD } from "./canvas-nodes";
 import {
   SURFACE_ARTBOARD_THRESHOLD,
   useCanvasSurfaceMode,
+  useDomArtboards,
 } from "./overview/canvas-surface-mode";
 import { startArtboardLabelDrag } from "./start-artboard-label-drag";
 import { useCanvasCullBounds } from "./use-canvas-cull-bounds";
@@ -29,28 +30,17 @@ export const CanvasArtboards = ({ workingIds }: { workingIds: string[] }) => {
   const allArtboardIds = useEditorValue(selectArtboardIds);
   const selectedNodeIds = useEditorValue((_, state) => state.selectedNodeIds);
   const shouldCull = allArtboardIds.length > CULL_ARTBOARD_THRESHOLD;
-  const surfaceMode = useCanvasSurfaceMode(shouldCull);
+  const surfaceMode = useCanvasSurfaceMode();
+  const domIds = useDomArtboards(surfaceMode);
   const cullBounds = useCanvasCullBounds(shouldCull);
   const bodiesRef = useRef<HTMLDivElement | null>(null);
   const labelsRef = useRef<HTMLDivElement | null>(null);
 
   const artboardIds = useMemo(() => {
-    if (!shouldCull) {
-      return allArtboardIds;
-    }
-
     if (surfaceMode === "overview") {
-      const pinned = new Set<string>(selectedNodeIds);
-      for (const nodeId of workingIds) {
-        pinned.add(nodeId);
-      }
-      const dragNodeIds = editor.selection.preview.drag?.nodeIds;
-      if (dragNodeIds) {
-        for (const nodeId of dragNodeIds) {
-          pinned.add(nodeId);
-        }
-      }
-      return allArtboardIds.filter((nodeId) => pinned.has(nodeId));
+      return allArtboardIds.filter(
+        (id) => domIds.has(id) || workingIds.includes(id)
+      );
     }
 
     if (!cullBounds) {
@@ -79,7 +69,7 @@ export const CanvasArtboards = ({ workingIds }: { workingIds: string[] }) => {
     cullBounds,
     editor,
     selectedNodeIds,
-    shouldCull,
+    domIds,
     surfaceMode,
     workingIds,
   ]);

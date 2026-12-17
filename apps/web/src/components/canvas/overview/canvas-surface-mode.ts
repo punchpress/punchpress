@@ -1,12 +1,14 @@
 import type { Editor } from "@punchpress/engine";
 import { useCallback, useSyncExternalStore } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
+import { useEditorValue } from "../../../editor-react/use-editor-value";
+import { selectArtboardIds } from "../canvas-artboard-selectors";
 
-export const OVERVIEW_SURFACE_ZOOM = 0.42;
-export const SURFACE_NODE_THRESHOLD = 64;
+const OVERVIEW_SURFACE_ZOOM = 0.42;
+const SURFACE_NODE_THRESHOLD = 64;
 export const SURFACE_ARTBOARD_THRESHOLD = 4;
 
-export type CanvasSurfaceMode = "dom" | "overview" | "zoom-hybrid";
+type CanvasSurfaceMode = "dom" | "overview" | "zoom-hybrid";
 
 interface SurfaceModeController {
   getDomMountedArtboardIds(): ReadonlySet<string>;
@@ -79,7 +81,13 @@ const createSurfaceModeController = (editor: Editor): SurfaceModeController => {
     },
 
     setDomMountedArtboardIds(ids) {
+      if (
+        ids.size === domMountedArtboardIds.size &&
+        [...ids].every((id) => domMountedArtboardIds.has(id))
+      )
+        return;
       domMountedArtboardIds = ids;
+      for (const listener of listeners) listener();
     },
 
     subscribe(listener) {
@@ -110,7 +118,30 @@ export const getCanvasSurfaceModeController = (
 const subscribeNoop = () => () => undefined;
 const getDomMode = (): CanvasSurfaceMode => "dom";
 
-export const useCanvasSurfaceMode = (enabled: boolean): CanvasSurfaceMode => {
+const canUseOverview = (editor: Editor) => {
+  const count = selectArtboardIds(editor).length;
+  return (
+    count > SURFACE_ARTBOARD_THRESHOLD ||
+    (count > 0 &&
+      editor.nodes.getRenderTree().placedNodeIds.length >
+        SURFACE_NODE_THRESHOLD)
+  );
+};
+
+export const isCanvasOverview = (editor: Editor) =>
+  computeMode(editor) === "overview" && canUseOverview(editor);
+
+export const useDomArtboards = (mode: CanvasSurfaceMode) => {
+  const controller = getCanvasSurfaceModeController(useEditor());
+  return useSyncExternalStore(
+    mode === "overview" ? controller.subscribe : subscribeNoop,
+    controller.getDomMountedArtboardIds,
+    controller.getDomMountedArtboardIds
+  );
+};
+
+export const useCanvasSurfaceMode = (): CanvasSurfaceMode => {
+  const enabled = useEditorValue(canUseOverview);
   const editor = useEditor();
   const controller = getCanvasSurfaceModeController(editor);
   const subscribe = useCallback(
