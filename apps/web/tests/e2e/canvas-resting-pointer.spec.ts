@@ -80,7 +80,7 @@ test(
 );
 
 test(
-  "switching to Brush over a resting pointer shows the brush cursor",
+  "the Brush cursor appears over a resting pointer and follows a stroke by the next frame",
   { tag: ["@selection", "@vector", "@raster"] },
   async ({ page }) => {
     await gotoEditor(page);
@@ -103,6 +103,30 @@ test(
 
     expect((box?.x ?? 0) + (box?.width ?? 0) / 2).toBeCloseTo(center.x + 1, 0);
     expect((box?.y ?? 0) + (box?.height ?? 0) / 2).toBeCloseTo(center.y + 1, 0);
+
+    await page.mouse.down();
+    await cursor.evaluate((ring) => {
+      window.addEventListener(
+        "pointermove",
+        (event) => {
+          requestAnimationFrame(() => {
+            const { x, y, width, height } = ring.getBoundingClientRect();
+            const distance = Math.hypot(
+              x + width / 2 - event.clientX,
+              y + height / 2 - event.clientY
+            );
+            ring.setAttribute(
+              "data-first-frame-distance",
+              String(Math.round(distance))
+            );
+          });
+        },
+        { capture: true, once: true }
+      );
+    });
+    await page.mouse.move(center.x + 60, center.y + 30);
+    await expect(cursor).toHaveAttribute("data-first-frame-distance", "0");
+    await page.mouse.up();
   }
 );
 

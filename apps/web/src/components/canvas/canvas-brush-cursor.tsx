@@ -1,11 +1,10 @@
 import type { Editor, ToolId } from "@punchpress/engine";
-import { useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useEditorSurfaceValue } from "@/editor-react/use-editor-surface-value";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useLiveViewportPresentation } from "../../editor-react/use-editor-viewport-presentation";
 import { useTargetEvent } from "../../platform/use-target-event";
-import { useThrottledHostPointer } from "../../platform/use-throttled-host-pointer";
 import { getCachedHostRect } from "./canvas-client-point";
 
 interface BrushCursorPosition {
@@ -80,14 +79,9 @@ const getActiveTargetRevision = (
   return parts.join("|");
 };
 
-interface RestingPointer {
-  event: PointerEvent;
-  target: EventTarget | null;
-}
-
 interface BrushCursorProps {
   hostElement: HTMLDivElement | null;
-  restingPointerRef: { current: RestingPointer | null };
+  restingPointerRef: { current: PointerEvent | null };
 }
 
 export const CanvasBrushCursor = ({
@@ -101,13 +95,13 @@ export const CanvasBrushCursor = ({
       !e.pixelSelection.edit.active &&
       hasBrushCursor(state.activeTool)
   );
-  const restingPointerRef = useRef<RestingPointer | null>(null);
+  const restingPointerRef = useRef<PointerEvent | null>(null);
 
   useTargetEvent(
     hostElement,
     "pointermove",
     (event) => {
-      restingPointerRef.current = { event, target: event.target };
+      restingPointerRef.current = event;
     },
     true
   );
@@ -142,65 +136,94 @@ const ActiveBrushCursor = ({
         targetRevision: getActiveTargetRevision(editor, state),
       };
     });
-  const [position, setPosition] = useThrottledHostPointer(
-    hostElement,
-    (currentHost, event) =>
-      getBrushCursorPosition(
-        currentHost,
-        event,
-        isBrushCursorTarget(event.target)
-          ? event.target
-          : document.elementFromPoint(event.clientX, event.clientY)
-      )
+  const cursor = useRef<HTMLDivElement>(null);
+  const [mode, setMode] = useState<"hidden" | "disabled" | "enabled">("hidden");
+
+  const updateCursor = useCallback(
+    (position: BrushCursorPosition | null) => {
+      if (!position || !brushSize || !hasBrushCursor(activeTool)) {
+        setMode("hidden");
+        return;
+      }
+      if (
+        targetRevision &&
+        editor.viewerRef &&
+        isRasterTool(activeTool) &&
+        !resizeAnchor &&
+        !editor.tools.current.hasActiveSession?.() &&
+        !editor.raster.canPaintAt(
+          {
+            x: viewportX + position.x / zoom,
+            y: viewportY + position.y / zoom,
+          },
+          activeTool
+        )
+      ) {
+        setMode("disabled");
+        return;
+      }
+      const center = resizeAnchor
+        ? {
+            x: (resizeAnchor.x - viewportX) * zoom,
+            y: (resizeAnchor.y - viewportY) * zoom,
+          }
+        : position;
+      if (cursor.current) {
+        cursor.current.style.transform = `translate(${center.x}px, ${center.y}px) translate(-50%, -50%)`;
+      }
+      setMode("enabled");
+    },
+    [
+      activeTool,
+      brushSize,
+      editor,
+      resizeAnchor,
+      targetRevision,
+      viewportX,
+      viewportY,
+      zoom,
+    ]
   );
+
+  useTargetEvent(
+    hostElement,
+    "pointermove",
+    (event) => {
+      if (!hostElement) return;
+      const target = isBrushCursorTarget(event.target)
+        ? event.target
+        : document.elementFromPoint(event.clientX, event.clientY);
+      updateCursor(getBrushCursorPosition(hostElement, event, target));
+    },
+    true
+  );
+  useTargetEvent(hostElement, "pointerleave", () => updateCursor(null));
 
   useLayoutEffect(() => {
-    const resting = restingPointerRef.current;
-
-    if (!(resting && hostElement)) {
-      return;
-    }
-
-    setPosition(
-      getBrushCursorPosition(
-        hostElement,
-        resting.event,
-        document.elementFromPoint(resting.event.clientX, resting.event.clientY)
-      )
+    const event = restingPointerRef.current;
+    updateCursor(
+      event && hostElement
+        ? getBrushCursorPosition(
+            hostElement,
+            event,
+            document.elementFromPoint(event.clientX, event.clientY)
+          )
+        : null
     );
-  }, [hostElement, restingPointerRef, setPosition]);
-
-  const point =
-    position && editor.viewerRef
-      ? {
-          x: viewportX + position.x / zoom,
-          y: viewportY + position.y / zoom,
-        }
-      : null;
-  const disabled = Boolean(
-    targetRevision &&
-    point &&
-    isRasterTool(activeTool) &&
-    !resizeAnchor &&
-    !editor.tools.current.hasActiveSession?.() &&
-    !editor.raster.canPaintAt(point, activeTool)
-  );
-  const enabled = Boolean(
-    position && brushSize && hasBrushCursor(activeTool) && !disabled
-  );
+  }, [hostElement, restingPointerRef, updateCursor]);
 
   useLayoutEffect(() => {
     if (!hostElement) {
       return;
     }
 
-    if (disabled) {
+    if (mode === "disabled") {
       hostElement.dataset.rasterCursorDisabled = "true";
     } else {
       delete hostElement.dataset.rasterCursorDisabled;
     }
 
-    if (enabled) {
+    if (mode === "enabled") {
       hostElement.dataset.rasterCursorEnabled = "true";
     } else {
       delete hostElement.dataset.rasterCursorEnabled;
@@ -210,33 +233,19 @@ const ActiveBrushCursor = ({
       delete hostElement.dataset.rasterCursorDisabled;
       delete hostElement.dataset.rasterCursorEnabled;
     };
-  }, [disabled, enabled, hostElement]);
-
-  if (!enabled) {
-    return null;
-  }
+  }, [hostElement, mode]);
 
   const size = Math.max(2, (brushSize ?? 0) * zoom);
-  const center = resizeAnchor
-    ? {
-        x: (resizeAnchor.x - viewportX) * zoom,
-        y: (resizeAnchor.y - viewportY) * zoom,
-      }
-    : position;
-
-  if (!center) {
-    return null;
-  }
-
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute top-0 left-0 z-40 rounded-full border border-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.75),0_0_3px_rgba(0,0,0,0.35)]"
-      data-raster-target="enabled"
+      ref={cursor}
+      hidden={mode !== "enabled"}
+      data-raster-target={mode}
       data-testid="brush-cursor"
       style={{
         height: size,
-        transform: `translate(${center.x}px, ${center.y}px) translate(-50%, -50%)`,
         width: size,
       }}
     />
