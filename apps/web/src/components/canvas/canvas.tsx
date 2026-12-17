@@ -44,6 +44,7 @@ import {
 import { CanvasTextEditor } from "./canvas-text-editor";
 import { startCanvasToolPlacementSession } from "./canvas-tool-placement-session";
 import { CanvasCollaborators } from "./collaborators/canvas-collaborators";
+import { CanvasOverviewSurface } from "./overview/canvas-overview-surface";
 import { useCanvasDrop } from "./use-canvas-drop";
 import { useCanvasLassoTracking } from "./use-canvas-lasso-tracking";
 import {
@@ -276,6 +277,8 @@ export const Canvas = () => {
               </Profiler>
             </div>
           </InfiniteViewer>
+
+          <CanvasOverviewSurface hostElement={hostElement} />
 
           {Toolbar ? (
             <DesignerFloatingToolbar>

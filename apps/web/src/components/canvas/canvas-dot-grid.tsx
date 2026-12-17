@@ -28,10 +28,18 @@ const CanvasDotGridComponent = ({
     Math.max(0.98, 1.18 - activeStepIndex * 0.035 - activeProgress * 0.14) /
     Math.max(zoom, 0.001);
 
-  const visibleSteps = DOT_GRID_STEPS.flatMap(({ step }, index) => {
+  const allVisibleSteps = DOT_GRID_STEPS.flatMap(({ step }, index) => {
     const opacity = getCanvasDotGridStepOpacity(zoom, index);
     return step > 0 && opacity > 0 ? [{ opacity, step }] : [];
   });
+  let firstNeededIndex = 0;
+  for (let index = allVisibleSteps.length - 1; index >= 0; index -= 1) {
+    if (allVisibleSteps[index].opacity >= 1) {
+      firstNeededIndex = index;
+      break;
+    }
+  }
+  const visibleSteps = allVisibleSteps.slice(firstNeededIndex);
 
   return (
     <svg

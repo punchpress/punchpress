@@ -185,6 +185,10 @@ const createCullController = (editor: Editor): CullController => {
     }
 
     const isContinuousZoom = Boolean(editor.viewport.continuousZoom);
+    if (isContinuousZoom && snapshot.bounds !== null) {
+      return;
+    }
+
     if (isWithinHysteresis(snapshot, live, isContinuousZoom)) {
       return;
     }
