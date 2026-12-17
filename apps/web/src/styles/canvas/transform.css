@@ -8,21 +8,23 @@
     @apply rounded-full;
   }
 
-  .canvas-single-selection .canvas-single-node-control {
-    position: relative;
-    width: 26px !important;
-    height: 26px !important;
-    margin-top: 0 !important;
-    margin-left: 0 !important;
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
+  .canvas-single-selection,
+  .canvas-multi-selection {
+    --control-hit-size: 26px;
   }
 
+  .canvas-single-selection::after,
+  .canvas-multi-selection::after {
+    position: absolute;
+    inset: min(25%, calc(var(--control-hit-size) / 2));
+    content: "";
+  }
+
+  .canvas-single-selection .canvas-single-node-control,
   .canvas-multi-selection .canvas-multi-node-control {
     position: relative;
-    width: 26px !important;
-    height: 26px !important;
+    width: var(--control-hit-size) !important;
+    height: var(--control-hit-size) !important;
     margin-top: 0 !important;
     margin-left: 0 !important;
     background: transparent !important;

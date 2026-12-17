@@ -39,7 +39,8 @@ read_when:
 - **Pressing inside a selection:** Pressing anywhere inside existing selection
   bounds and dragging moves the whole selection; releasing without moving acts
   as a click on visible artwork under the pointer; `Shift`-click toggles
-  membership; `Shift`-drag moves.
+  membership; `Shift`-drag moves. Even on a narrow or zoomed-out selection,
+  the center stays available for dragging when resize handles overlap.
 
 ## Transforms, Snapping & Flip
 
