@@ -1,14 +1,17 @@
 import type { Editor } from "@punchpress/engine";
-import { type CSSProperties, useLayoutEffect, useRef } from "react";
+import { type CSSProperties, useLayoutEffect, useMemo, useRef } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorSelectionDragSurfaceValue } from "../../editor-react/use-editor-selection-drag-surface-value";
+import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
 import { startArtboardLabelDrag } from "./start-artboard-label-drag";
+import { useCanvasCullBounds } from "./use-canvas-cull-bounds";
 
 const CHECKER_SCREEN_PX = 16;
 
 const ARTBOARD_LABEL_GAP_PX = 28;
 const MIN_LABEL_ZOOM = 0.01;
+const CULL_ARTBOARD_THRESHOLD = 4;
 
 const artboardIdsByNodes = new WeakMap<readonly unknown[], string[]>();
 
@@ -59,9 +62,43 @@ const useArtboard = (nodeId: string) => {
 
 export const CanvasArtboards = ({ workingIds }: { workingIds: string[] }) => {
   const editor = useEditor();
-  const artboardIds = useEditorSelectionDragSurfaceValue(selectArtboardIds);
+  const allArtboardIds = useEditorValue(selectArtboardIds);
+  const selectedNodeIds = useEditorValue((_, state) => state.selectedNodeIds);
+  const shouldCull = allArtboardIds.length > CULL_ARTBOARD_THRESHOLD;
+  const cullBounds = useCanvasCullBounds(shouldCull);
   const bodiesRef = useRef<HTMLDivElement | null>(null);
   const labelsRef = useRef<HTMLDivElement | null>(null);
+
+  const artboardIds = useMemo(() => {
+    if (!(shouldCull && cullBounds)) {
+      return allArtboardIds;
+    }
+
+    const visibleSet = new Set(
+      editor.nodes.getSpatialIndex().queryArtboardIds(cullBounds)
+    );
+    for (const nodeId of selectedNodeIds) {
+      visibleSet.add(nodeId);
+    }
+    for (const nodeId of workingIds) {
+      visibleSet.add(nodeId);
+    }
+    const dragNodeIds = editor.selection.preview.drag?.nodeIds;
+    if (dragNodeIds) {
+      for (const nodeId of dragNodeIds) {
+        visibleSet.add(nodeId);
+      }
+    }
+
+    return allArtboardIds.filter((nodeId) => visibleSet.has(nodeId));
+  }, [
+    allArtboardIds,
+    cullBounds,
+    editor,
+    selectedNodeIds,
+    shouldCull,
+    workingIds,
+  ]);
 
   useLayoutEffect(() => {
     let lastAppliedZoom = Number.NaN;

@@ -159,20 +159,15 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
       syncPreviewRef.current();
     }
 
-    const frameId = window.requestAnimationFrame(() => {
-      measurePerf(PERF_SPANS.renderPlacementDurable, () => {
-        syncDurableNodeShells(
-          editor,
-          placedNodeIds,
-          placementStateRef.current,
-          sessionRef.current
-        );
-      });
+    measurePerf(PERF_SPANS.renderPlacementDurable, () => {
+      syncDurableNodeShells(
+        editor,
+        placedNodeIds,
+        placementStateRef.current,
+        sessionRef.current
+      );
     });
-
-    return () => {
-      window.cancelAnimationFrame(frameId);
-    };
+    editor.nodes.notifyPlacementSurfaceApplied();
   }, [editor, placedNodeIds]);
 };
 

@@ -6,6 +6,7 @@ import { buildNodeCapabilityGeometry } from "./node-capabilities";
 import type { NodeRenderGeometry } from "./node-capabilities-types";
 import { isArtboardNode, isGroupNode } from "./node-tree";
 import type { Bounds } from "./primitives/geometry-types";
+import { cullRenderTree as cullEditorRenderTree } from "./render-tree/cull-render-tree";
 import {
   getLayerPreviewClip as getEditorLayerPreviewClip,
   getLayerPreviewEffects as getEditorLayerPreviewEffects,
@@ -18,6 +19,10 @@ import {
   getRenderTree as getEditorRenderTree,
   type RenderTree,
 } from "./render-tree/render-tree";
+import {
+  getSpatialIndex as getEditorSpatialIndex,
+  type SpatialIndex,
+} from "./spatial-index";
 
 export interface EditorNodeTreeApi {
   readonly activeLayer: NodeDocument | null;
@@ -39,7 +44,13 @@ export interface EditorNodeTreeApi {
   getPreviewPresentationPlan(
     preview?: EditorSelectionDragPreview | null
   ): PreviewPresentationPlan;
+  getCulledRenderTree(
+    cullBounds: Bounds | null,
+    pinnedNodeIds?: ReadonlySet<string>,
+    previousCulled?: RenderTree | null
+  ): RenderTree;
   getRenderTree(): RenderTree;
+  getSpatialIndex(): SpatialIndex;
   getSelectionTargetId(nodeId: string | null | undefined): string | null;
   getTransformElement(nodeId: string): HTMLElement | null;
   isActiveLayer(nodeId: string | null | undefined): boolean;
@@ -155,8 +166,22 @@ export const createEditorNodeTreeApi = (editor: Editor): EditorNodeTreeApi => {
       return api.isEffectivelyVisible(node.parentId);
     },
 
+    getCulledRenderTree(cullBounds, pinnedNodeIds, previousCulled) {
+      return cullEditorRenderTree(
+        editor,
+        getEditorRenderTree(editor),
+        cullBounds,
+        pinnedNodeIds,
+        previousCulled
+      );
+    },
+
     getRenderTree() {
       return getEditorRenderTree(editor);
+    },
+
+    getSpatialIndex() {
+      return getEditorSpatialIndex(editor);
     },
 
     getLayerPreviewEffects(layerId, effects) {

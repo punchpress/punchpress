@@ -1,9 +1,73 @@
+import type { RenderTree } from "@punchpress/engine";
+import { useMemo, useRef } from "react";
+import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { CanvasRenderItems } from "./canvas-render-layer";
 import { useCanvasNodePlacement } from "./placement/use-canvas-node-placement";
+import { useCanvasCullBounds } from "./use-canvas-cull-bounds";
+
+const CULL_NODE_THRESHOLD = 64;
 
 export const CanvasNodes = () => {
-  const tree = useEditorValue((editor) => editor.nodes.getRenderTree());
+  const editor = useEditor();
+  const fullTree = useEditorValue((activeEditor) =>
+    activeEditor.nodes.getRenderTree()
+  );
+  const selectedNodeIds = useEditorValue((_, state) => state.selectedNodeIds);
+  const hoveredNodeId = useEditorValue((_, state) => state.hoveredNodeId);
+  const editingNodeId = useEditorValue((_, state) => state.editingNodeId);
+  const pathEditingNodeId = useEditorValue(
+    (_, state) => state.pathEditingNodeId
+  );
+  const focusedGroupId = useEditorValue((_, state) => state.focusedGroupId);
+  const shouldCull = fullTree.placedNodeIds.length > CULL_NODE_THRESHOLD;
+  const cullBounds = useCanvasCullBounds(shouldCull);
+  const previousCulledRef = useRef<RenderTree | null>(null);
+
+  const tree = useMemo(() => {
+    if (!(shouldCull && cullBounds)) {
+      previousCulledRef.current = null;
+      return fullTree;
+    }
+
+    const pinnedIds = new Set<string>(selectedNodeIds);
+    if (hoveredNodeId) {
+      pinnedIds.add(hoveredNodeId);
+    }
+    if (editingNodeId) {
+      pinnedIds.add(editingNodeId);
+    }
+    if (pathEditingNodeId) {
+      pinnedIds.add(pathEditingNodeId);
+    }
+    if (focusedGroupId) {
+      pinnedIds.add(focusedGroupId);
+    }
+    const dragNodeIds = editor.selection.preview.drag?.nodeIds;
+    if (dragNodeIds) {
+      for (const nodeId of dragNodeIds) {
+        pinnedIds.add(nodeId);
+      }
+    }
+
+    const nextTree = editor.nodes.getCulledRenderTree(
+      cullBounds,
+      pinnedIds,
+      previousCulledRef.current
+    );
+    previousCulledRef.current = nextTree;
+    return nextTree;
+  }, [
+    cullBounds,
+    editingNodeId,
+    editor,
+    focusedGroupId,
+    fullTree,
+    hoveredNodeId,
+    pathEditingNodeId,
+    selectedNodeIds,
+    shouldCull,
+  ]);
 
   useCanvasNodePlacement(tree.placedNodeIds);
 

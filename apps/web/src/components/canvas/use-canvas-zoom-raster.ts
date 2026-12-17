@@ -15,7 +15,28 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
 
   useLayoutEffect(() => {
     let hinted: HintedRoot[] = [];
+    const hintedElements = new Set<HTMLElement>();
     let active = false;
+
+    const promoteMountedRoots = () => {
+      let added = 0;
+
+      for (const element of getArtRoots(editor)) {
+        if (hintedElements.has(element)) {
+          continue;
+        }
+
+        const previousWillChange = element.style.willChange;
+        element.style.willChange = "transform";
+        hinted.push({ element, previousWillChange });
+        hintedElements.add(element);
+        added += 1;
+      }
+
+      if (added > 0) {
+        incrementPerfCounter(PERF_COUNTERS.renderZoomReuseRoots, added);
+      }
+    };
 
     const release = () => {
       if (!active) {
@@ -29,6 +50,7 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
       }
 
       hinted = [];
+      hintedElements.clear();
       if (hostElement) {
         delete hostElement.dataset.zoomRasterMode;
       }
@@ -46,19 +68,11 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
       }
 
       active = true;
-      hinted = getArtRoots(editor).map((element) => {
-        const previousWillChange = element.style.willChange;
-
-        element.style.willChange = "transform";
-
-        return { element, previousWillChange };
-      });
+      promoteMountedRoots();
 
       if (hostElement) {
         hostElement.dataset.zoomRasterMode = "reuse";
       }
-
-      incrementPerfCounter(PERF_COUNTERS.renderZoomReuseRoots, hinted.length);
     };
 
     const interrupt = (reason: ContinuousZoomEndReason) => () => {
@@ -72,6 +86,11 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
       }
     };
     const unsubscribe = editor.viewport.subscribeContinuousZoom(sync);
+    const unsubscribePlacement = editor.nodes.subscribePlacementSurface(() => {
+      if (active) {
+        promoteMountedRoots();
+      }
+    });
 
     sync();
     window.addEventListener("blur", interruptOnBlur);
@@ -80,6 +99,7 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
 
     return () => {
       unsubscribe();
+      unsubscribePlacement();
       window.removeEventListener("blur", interruptOnBlur);
       window.removeEventListener("pointerdown", interruptOnPointerDown, true);
       document.removeEventListener("visibilitychange", interruptWhenHidden);
