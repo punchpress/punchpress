@@ -80,6 +80,7 @@ export type RasterStrokeContext = {
 };
 
 export type RasterDirtyRegion = RasterRect;
+export type RasterPresentationListener = (dirty?: RasterDirtyRegion) => void;
 
 export type RasterCommit = {
   dirtyRegion: RasterDirtyRegion | null;

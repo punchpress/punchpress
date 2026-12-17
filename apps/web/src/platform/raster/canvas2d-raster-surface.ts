@@ -4,6 +4,7 @@ import {
   PERF_COUNTERS,
   PERF_SPANS,
   type RasterDirtyRegion,
+  type RasterPresentationListener,
   type RasterStrokeContext,
   type RasterSurface,
   type RasterSurfaceSession,
@@ -46,7 +47,7 @@ export interface Canvas2dRasterSurface extends RasterSurface {
 export const createCanvas2dRasterSurface = (
   canvas: HTMLCanvasElement,
   capabilities: Canvas2dRasterCapabilities,
-  notifyPresentationChanged: () => void = () => undefined,
+  notifyPresentationChanged: RasterPresentationListener = () => undefined,
   brushTipCache: Canvas2dBrushTipCache = createCanvas2dBrushTipCache(
     capabilities
   ),
@@ -78,7 +79,7 @@ const createCanvas2dRasterSurfaceSession = (
   canvas: HTMLCanvasElement,
   strokeContext: Readonly<RasterStrokeContext>,
   capabilities: Canvas2dRasterCapabilities,
-  notifyPresentationChanged: () => void,
+  notifyPresentationChanged: RasterPresentationListener,
   brushTipCache: Canvas2dBrushTipCache,
   setUncommittedPatches: (patches: readonly Canvas2dRasterPatch[]) => void,
   onPixelsMutated: (region: RasterDirtyRegion) => void
@@ -162,7 +163,7 @@ const createCanvas2dRasterSurfaceSession = (
         } else {
           paint(context);
         }
-        notifyPresentationChanged();
+        notifyPresentationChanged(nextDirtyRegion);
         incrementPerfCounter(PERF_COUNTERS.rasterStrokeDabs, dabs.length);
         incrementPerfCounter(PERF_COUNTERS.rasterStrokeDirectPresentation);
       };

@@ -84,6 +84,11 @@ off-plane distance; outside-only gestures allocate nothing):
 - Pointer release is a visual no-op: the same Canvas stays mounted. At high
   zoom, React draws viewport-clipped exact windows offscreen then blits in one
   draw so panning never flashes cleared frames.
+- Below half a device pixel per source pixel, filter the visible source into a
+  screen-sized Canvas. At a visible Crop boundary, isolate the cropped samples
+  before filtering so hidden colors cannot bleed into the edge. The Crop tool
+  itself can still show the full source. During input, merge changed rectangles
+  per animation frame and include a two-pixel margin for the filter.
 - Zoomed-out Frame previews clip the same source rectangle as the full canvas.
   Repaint the affected preview when its image loads, the resident canvas changes,
   or a stroke or history step changes pixels in place.

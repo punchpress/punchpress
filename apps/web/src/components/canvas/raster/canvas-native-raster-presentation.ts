@@ -41,26 +41,38 @@ export const getExactRasterCanvasLayout = ({
 
 export const getNativeRasterViewportPresentation = ({
   backingLimit,
+  crop,
   devicePixelRatio,
   display,
   sampleSize,
   screenScale,
+  smooth = false,
   visibleBounds,
 }: {
   backingLimit: Size;
+  crop?: Size;
   devicePixelRatio: number;
   display: DisplayPlane;
   sampleSize: Size;
   screenScale: Scale;
+  smooth?: boolean;
   visibleBounds: Bounds;
 }) => {
   const cellWidth = display.width / sampleSize.width;
   const cellHeight = display.height / sampleSize.height;
   const bounds = {
-    maxX: Math.min(display.x + display.width, visibleBounds.maxX),
-    maxY: Math.min(display.y + display.height, visibleBounds.maxY),
-    minX: Math.max(display.x, visibleBounds.minX),
-    minY: Math.max(display.y, visibleBounds.minY),
+    maxX: Math.min(
+      display.x + display.width,
+      visibleBounds.maxX,
+      crop?.width ?? Infinity
+    ),
+    maxY: Math.min(
+      display.y + display.height,
+      visibleBounds.maxY,
+      crop?.height ?? Infinity
+    ),
+    minX: Math.max(display.x, visibleBounds.minX, crop ? 0 : -Infinity),
+    minY: Math.max(display.y, visibleBounds.minY, crop ? 0 : -Infinity),
   };
 
   if (!(bounds.maxX > bounds.minX && bounds.maxY > bounds.minY)) {
@@ -105,6 +117,42 @@ export const getNativeRasterViewportPresentation = ({
     Math.max(1, Math.round(backingLimit.width)),
     Math.max(1, Math.round((bounds.maxX - bounds.minX) * physicalScaleX))
   );
+  if (smooth) {
+    const touchesCrop =
+      crop &&
+      ((bounds.minX === 0 && display.x < 0) ||
+        (bounds.minY === 0 && display.y < 0) ||
+        (bounds.maxX === crop.width &&
+          display.x + display.width > crop.width) ||
+        (bounds.maxY === crop.height &&
+          display.y + display.height > crop.height));
+    if (
+      !touchesCrop &&
+      Math.min(physicalScaleX * cellWidth, physicalScaleY * cellHeight) >= 0.5
+    ) {
+      return null;
+    }
+
+    const width = Math.min(backingWidth, sourceWidth);
+    const height = Math.min(backingHeight, sourceHeight);
+    return {
+      backingHeight: height,
+      backingWidth: width,
+      bounds: {
+        x: display.x + sourceX * cellWidth,
+        y: display.y + sourceY * cellHeight,
+        width: sourceWidth * cellWidth,
+        height: sourceHeight * cellHeight,
+      },
+      destination: { x: 0, y: 0, width, height },
+      smooth: true,
+      touchesCrop: Boolean(touchesCrop),
+      sourceHeight,
+      sourceWidth,
+      sourceX,
+      sourceY,
+    };
+  }
   const presentationBounds = {
     height: backingHeight / physicalScaleY,
     width: backingWidth / physicalScaleX,
@@ -116,6 +164,8 @@ export const getNativeRasterViewportPresentation = ({
     backingHeight,
     backingWidth,
     bounds: presentationBounds,
+    smooth: false,
+    touchesCrop: false,
     destination: {
       height: sourceHeight * cellHeight * physicalScaleY,
       width: sourceWidth * cellWidth * physicalScaleX,

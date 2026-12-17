@@ -1,4 +1,8 @@
-import { measurePerf, PERF_SPANS } from "@punchpress/engine";
+import {
+  measurePerf,
+  PERF_SPANS,
+  type RasterPresentationListener,
+} from "@punchpress/engine";
 import { createCanvas2dBrushTipCache } from "./brush-tip-cache";
 import { pixelPreview } from "./canvas2d-pixel-preview";
 import { createCanvas2dPlanePixels } from "./canvas2d-plane-pixels";
@@ -35,7 +39,10 @@ export const createCanvas2dRasterRuntime = (
   const records = new Map<string, SurfaceRecord>();
   const pending = new Map<string, PendingSurface>();
   const listeners = new Set<() => void>();
-  const presentationListeners = new Map<string, Set<() => void>>();
+  const presentationListeners = new Map<
+    string,
+    Set<RasterPresentationListener>
+  >();
   const resampleVersions = new Map<string, number>();
 
   const notify = () => {
@@ -43,9 +50,9 @@ export const createCanvas2dRasterRuntime = (
       listener();
     }
   };
-  const notifyPresentation = (targetId: string) => {
+  const notifyPresentation = (targetId: string, dirty?: RasterBox) => {
     for (const listener of presentationListeners.get(targetId) ?? []) {
-      listener();
+      listener(dirty);
     }
   };
   const markPixelsMutated = (targetId: string, region: RasterBox) => {
@@ -65,7 +72,7 @@ export const createCanvas2dRasterRuntime = (
     createCanvas2dRasterSurface(
       canvas,
       capabilities,
-      () => notifyPresentation(targetId),
+      (dirty) => notifyPresentation(targetId, dirty),
       brushTipCache,
       (region) => markPixelsMutated(targetId, region)
     );
@@ -167,7 +174,7 @@ export const createCanvas2dRasterRuntime = (
         input,
         capabilities,
         brushTipCache,
-        () => notifyPresentation(input.id),
+        (dirty) => notifyPresentation(input.id, dirty),
         (region) => markPixelsMutated(input.id, region)
       ).then((record) => {
         if (pending.get(input.id)?.key === key) {
@@ -267,7 +274,8 @@ export const createCanvas2dRasterRuntime = (
     },
     subscribePresentation: (targetId, listener) => {
       const targetListeners =
-        presentationListeners.get(targetId) ?? new Set<() => void>();
+        presentationListeners.get(targetId) ??
+        new Set<RasterPresentationListener>();
 
       targetListeners.add(listener);
       presentationListeners.set(targetId, targetListeners);

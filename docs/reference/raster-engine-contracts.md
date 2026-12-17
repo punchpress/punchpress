@@ -49,8 +49,10 @@ after dirty rectangles as Canvas copies, and notifies the renderer. Commit does
 not call `getImageData`, `putImageData`, PNG encoding, or a presentation
 handoff. Undo and Redo mutate the same Canvas with the returned patch.
 
-The renderer may derive disposable low-zoom projections, but they do not
-implement `RasterSurface` and are never editing or persistence authority.
+Presentation listeners receive the changed rectangle in surface pixels during
+a Stroke. An omitted rectangle invalidates the whole view, including any
+pending partial redraw. The renderer can derive disposable previews from the
+surface. Edits and persistence always use the full-resolution surface.
 
 Raster resize is a separate surface-resolver operation. The engine supplies
 integer target pixels and source geometry; the browser prepares one detached

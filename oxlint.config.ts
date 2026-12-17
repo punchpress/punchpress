@@ -41,7 +41,7 @@ export default defineConfig({
     },
     {
       files: [
-        "apps/web/src/components/canvas/raster/canvas-exact-raster.tsx",
+        "apps/web/src/components/canvas/raster/canvas-raster-viewport.tsx",
         "apps/web/src/components/canvas/use-canvas-viewer.ts",
         "apps/web/src/components/performance/performance-result-frame-strip.tsx",
       ],

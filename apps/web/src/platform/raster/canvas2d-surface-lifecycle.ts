@@ -2,6 +2,7 @@ import {
   incrementPerfCounter,
   PERF_COUNTERS,
   PERF_SPANS,
+  type RasterPresentationListener,
   recordPerfSpan,
 } from "@punchpress/engine";
 import type { Canvas2dBrushTipCache } from "./brush-tip-cache";
@@ -86,7 +87,7 @@ export const prepareSurface = async (
   input: EnsureCanvas2dRasterSurfaceInput,
   capabilities: Canvas2dRasterCapabilities,
   brushTipCache: Canvas2dBrushTipCache,
-  notifyPresentationChanged: () => void,
+  notifyPresentationChanged: RasterPresentationListener,
   onPixelsMutated: (region: RasterBox) => void
 ): Promise<SurfaceRecord> => {
   const canvas = capabilities.createCanvas(input.width, input.height);

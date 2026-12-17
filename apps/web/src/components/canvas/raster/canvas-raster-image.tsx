@@ -1,15 +1,18 @@
-import type { RasterSampling } from "@punchpress/engine";
+import type {
+  RasterPresentationListener,
+  RasterSampling,
+} from "@punchpress/engine";
 import { useCallback, useId, useLayoutEffect, useMemo, useRef } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
 import { useResidentRasterSurface } from "../../../editor-react/use-resident-raster-surface";
 import { getCanvas2dRasterDisplay } from "../../../platform/raster/canvas2d-raster-display";
-import {
-  CanvasExactRaster,
-  useExactRasterPresentation,
-} from "./canvas-exact-raster";
 import { CanvasNativeRasterImage } from "./canvas-native-raster-image";
 import { CanvasRasterPixelGrid } from "./canvas-raster-pixel-grid";
+import {
+  CanvasRasterViewport,
+  useRasterViewport,
+} from "./canvas-raster-viewport";
 import { useCachedRasterSampling } from "./use-cached-raster-sampling";
 
 export interface CanvasRasterImageProps {
@@ -44,8 +47,8 @@ interface RasterCanvasProps {
   canvas: HTMLCanvasElement;
   height: number;
   pixelGridProps: RasterPixelGridBaseProps;
-  sampling: RasterSampling;
-  subscribeToSource: (listener: () => void) => () => void;
+  sampling: RasterSampling | null;
+  subscribeToSource: (listener: RasterPresentationListener) => () => void;
   testId: string;
   width: number;
   x: number;
@@ -107,7 +110,7 @@ export const CanvasRasterImage = (props: CanvasRasterImageProps) => {
     width: props.width,
   };
   const subscribeToResidentSource = useCallback(
-    (listener: () => void) =>
+    (listener: RasterPresentationListener) =>
       editor.rasterSurface?.subscribePresentation?.(props.nodeId, listener) ??
       (() => undefined),
     [editor, props.nodeId]
@@ -145,7 +148,7 @@ export const CanvasRasterImage = (props: CanvasRasterImageProps) => {
           <g
             clipPath={`url(#${activeClipId})`}
             data-raster-resident-surface="canvas2d"
-            data-raster-sampling={sampling}
+            data-raster-sampling={sampling ?? "smooth"}
           >
             <RasterCanvas
               artworkOpacity={props.opacity ?? 1}
@@ -195,14 +198,13 @@ const RasterCanvas = ({
     () => ({ height: canvas.height, width: canvas.width }),
     [canvas]
   );
-  const { presentation, surfaceRef } = useExactRasterPresentation({
+  const { presentation, surfaceRef } = useRasterViewport({
     display,
-    enabled: sampling === "exact" && artworkOpacity > 0,
+    layer: pixelGridProps,
+    sampling: artworkOpacity > 0 ? sampling : null,
     sampleSize,
   });
-  const showsExactPresentation = Boolean(
-    sampling === "exact" && artworkOpacity > 0 && presentation
-  );
+  const showsPresentation = Boolean(artworkOpacity > 0 && presentation);
 
   useLayoutEffect(() => {
     const host = hostRef.current;
@@ -211,7 +213,7 @@ const RasterCanvas = ({
       return;
     }
 
-    canvas.style.display = showsExactPresentation ? "none" : "block";
+    canvas.style.display = showsPresentation ? "none" : "block";
     canvas.style.height = "100%";
     canvas.style.pointerEvents = "none";
     canvas.style.width = "100%";
@@ -236,7 +238,7 @@ const RasterCanvas = ({
         );
       }
     };
-  }, [canvas, showsExactPresentation]);
+  }, [canvas, showsPresentation]);
 
   const visibleBounds = presentation?.bounds ?? display;
 
@@ -268,8 +270,8 @@ const RasterCanvas = ({
                 width: "100%",
               }}
             />
-            {showsExactPresentation && presentation ? (
-              <CanvasExactRaster
+            {showsPresentation && presentation ? (
+              <CanvasRasterViewport
                 opacity={artworkOpacity}
                 presentation={presentation}
                 source={canvas}

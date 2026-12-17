@@ -23,9 +23,10 @@ read_when:
   by default; resize previews live then resamples destructively once to integer
   pixels on commit (Undo is the exact recovery path; `Resizing…` appears only
   after ~150 ms; `Shift` handle drag preserves aspect ratio even when unlocked).
-- **Sampling & pixel grid:** Smooth interpolation while minified; switches to
-  pixel-preserving sampling at ≥2 logical screen pixels per source pixel; pixel
-  grid appears above 5 logical screen pixels per source pixel.
+- **Sampling & pixel grid** — At low zoom, fine strokes fade with their size
+  and stay in place when you release. Hidden pixels outside a crop do not
+  tint its edges. Sampling switches from smooth to pixel-preserving at 2
+  logical screen pixels per source pixel. The pixel grid appears above 5.
 
 ## Vectorize image
 

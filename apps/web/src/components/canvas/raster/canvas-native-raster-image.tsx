@@ -1,10 +1,10 @@
 import type { RasterSampling } from "@punchpress/engine";
 import { useLayoutEffect, useMemo, useState } from "react";
-import {
-  CanvasExactRaster,
-  useExactRasterPresentation,
-} from "./canvas-exact-raster";
 import { CanvasRasterPixelGrid } from "./canvas-raster-pixel-grid";
+import {
+  CanvasRasterViewport,
+  useRasterViewport,
+} from "./canvas-raster-viewport";
 
 interface CanvasNativeRasterImageProps {
   artworkOpacity?: number;
@@ -26,7 +26,7 @@ interface CanvasNativeRasterImageProps {
     width: number;
   };
   renderRootNodeId?: string;
-  sampling: RasterSampling;
+  sampling: RasterSampling | null;
   src: string;
   width: number;
 }
@@ -65,24 +65,24 @@ export const CanvasNativeRasterImage = ({
         : null,
     [loadedImage]
   );
-  const { presentation, surfaceRef } = useExactRasterPresentation({
+  const { presentation, surfaceRef } = useRasterViewport({
     display,
-    enabled: sampling === "exact" && artworkOpacity > 0,
+    layer: pixelGridProps,
+    sampling: artworkOpacity > 0 ? sampling : null,
     sampleSize,
   });
-  const showsExactPresentation =
-    artworkOpacity > 0 && loadedImage && presentation;
+  const showsPresentation = artworkOpacity > 0 && loadedImage && presentation;
 
   return (
     <g
       data-raster-native-sample-height={sampleSize?.height}
       data-raster-native-sample-width={sampleSize?.width}
       data-raster-native-sampling={
-        showsExactPresentation ? "nearest" : undefined
+        showsPresentation && !presentation.smooth ? "nearest" : undefined
       }
       ref={surfaceRef}
     >
-      {showsExactPresentation ? (
+      {showsPresentation ? (
         <g
           transform={`translate(${presentation.bounds.x} ${presentation.bounds.y})`}
         >
@@ -96,7 +96,7 @@ export const CanvasNativeRasterImage = ({
             x={0}
             y={0}
           >
-            <CanvasExactRaster
+            <CanvasRasterViewport
               opacity={artworkOpacity}
               presentation={presentation}
               source={loadedImage.image}

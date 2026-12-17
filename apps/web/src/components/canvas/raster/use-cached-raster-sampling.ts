@@ -20,7 +20,7 @@ interface RasterSamplingCacheEntry {
   renderRootNodeId: string;
   sampleHeight: number;
   sampleWidth: number;
-  sampling: RasterSampling;
+  sampling: RasterSampling | null;
   zoom: number;
 }
 
@@ -31,7 +31,7 @@ export const useCachedRasterSampling = ({
   renderRootNodeId,
   sampleHeight,
   sampleWidth,
-}: CachedRasterSamplingInput): RasterSampling => {
+}: CachedRasterSamplingInput): RasterSampling | null => {
   const samplingCacheRef = useRef<RasterSamplingCacheEntry | null>(null);
 
   const activeEditor = useEditor();
@@ -70,17 +70,21 @@ export const useCachedRasterSampling = ({
       return cached.sampling;
     }
 
-    const nextSampling = activeEditor.raster.getSampling(
-      getRasterPresentationFootprint(activeEditor, {
-        displayedHeight,
-        displayedWidth,
-        nodeId,
-        renderRootNodeId,
-        sampleHeight,
-        sampleWidth,
-        zoom,
-      })
-    );
+    const footprint = getRasterPresentationFootprint(activeEditor, {
+      displayedHeight,
+      displayedWidth,
+      nodeId,
+      renderRootNodeId,
+      sampleHeight,
+      sampleWidth,
+      zoom,
+    });
+    const sampling = activeEditor.raster.getSampling(footprint);
+    const direct =
+      sampling === "smooth" &&
+      Math.min(footprint.width, footprint.height) >= 0.5 &&
+      !activeEditor.raster.hasCrop(nodeId);
+    const nextSampling = direct ? null : sampling;
 
     samplingCacheRef.current = {
       displayedHeight,

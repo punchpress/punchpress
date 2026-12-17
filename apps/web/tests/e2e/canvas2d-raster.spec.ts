@@ -1,12 +1,13 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
+import { centerOn, toScreen } from "./helpers/appearance-sweep";
 import {
   gotoEditor,
   loadDocument,
   resetViewport,
   setViewport,
 } from "./helpers/editor";
-import { decodePng } from "./helpers/png";
+import { decodePng, encodePngDataUrl } from "./helpers/png";
 
 const createImageDocument = (src: string) =>
   createPunchFileFromNodes([
@@ -301,6 +302,101 @@ test(
       transform: { x: 320, y: 220 },
       width: 64,
     });
+  }
+);
+
+test(
+  "a fine Brush line stays visible while drawing and on release at print zoom",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    const src = encodePngDataUrl(256, 256, () => [255, 255, 255, 255]);
+    await loadDocument(page, createImageDocument(src));
+    const center = { x: 448, y: 348 };
+    await centerOn(page, center, 0.15);
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      editor.selection.select("canvas2d-raster");
+      editor.tools.setActive("brush");
+      editor.tools.setBrushSettings(
+        {
+          color: "#000000",
+          size: 4,
+          hardness: 1,
+          smoothing: 0,
+          spacing: 0,
+        },
+        "brush"
+      );
+    });
+    const { x, y } = await toScreen(page, center);
+    const line = async () => {
+      const row = decodePng(
+        await page.screenshot({
+          clip: {
+            x: Math.round(x) - 9,
+            y: Math.round(y),
+            width: 18,
+            height: 1,
+          },
+          scale: "css",
+        })
+      );
+      return Array.from({ length: row.width }, (_, i) => row.data[4 * i + 1]);
+    };
+    await page.mouse.move(x - 14, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 14, y, { steps: 6 });
+    expect(Math.max(...(await line()))).toBeLessThan(230);
+    await page.mouse.up();
+    expect(Math.max(...(await line()))).toBeLessThan(230);
+    await page.keyboard.press("ControlOrMeta+z");
+    expect(Math.min(...(await line()))).toBe(255);
+  }
+);
+
+test(
+  "hidden pixels do not tint the edges of a crop at fractional zoom",
+  { tag: ["@raster"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    const src = encodePngDataUrl(256, 256, (x) => {
+      if (x < 47 || x >= 209) return [150, 18, 214, 255];
+      if (x >= 104 && x < 152) return [20, 170, 80, 255];
+      return [0, 0, 0, 0];
+    });
+    await loadDocument(page, createImageDocument(src));
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      editor.selection.select("canvas2d-raster");
+      editor.raster.startCrop();
+      editor.raster.updateCrop({ x: 47, y: 0, width: 162, height: 256 });
+      editor.raster.commitCrop();
+      editor.tools.setActive("eraser");
+    });
+    const center = { x: 448, y: 348 };
+    for (const zoom of [0.33, 1.5, 2]) {
+      await centerOn(page, center, zoom);
+      const { x, y } = await toScreen(page, center);
+      const halfWidth = Math.ceil(81 * zoom) + 2;
+      const row = decodePng(
+        await page.screenshot({
+          clip: {
+            x: Math.round(x) - halfWidth,
+            y: Math.round(y),
+            width: 2 * halfWidth,
+            height: 1,
+          },
+          scale: "css",
+        })
+      );
+      expect(row.data[halfWidth * 4 + 1]).toBe(170);
+      const tint = Array.from(
+        { length: row.width },
+        (_, i) => row.data[4 * i + 2] - row.data[4 * i + 1]
+      );
+      expect(Math.max(...tint)).toBeLessThan(10);
+    }
   }
 );
 

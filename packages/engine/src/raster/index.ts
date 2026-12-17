@@ -39,6 +39,7 @@ export type {
   RasterPlaneMaskOperation,
   RasterPlanePixels,
   RasterPoint,
+  RasterPresentationListener,
   RasterRect,
   RasterStrokeContext,
   RasterStrokeSelection,

@@ -1,4 +1,7 @@
-import type { RasterSurfaceResolver } from "@punchpress/engine";
+import type {
+  RasterPresentationListener,
+  RasterSurfaceResolver,
+} from "@punchpress/engine";
 import type { Canvas2dRasterPresentation } from "./canvas2d-raster-display";
 import type { Canvas2dRasterSurface } from "./canvas2d-raster-surface";
 
@@ -57,7 +60,10 @@ export interface Canvas2dRasterRuntime extends Omit<
     width: number;
   } | null>;
   subscribe: (listener: () => void) => () => void;
-  subscribePresentation: (targetId: string, listener: () => void) => () => void;
+  subscribePresentation: (
+    targetId: string,
+    listener: RasterPresentationListener
+  ) => () => void;
 }
 
 export interface CachedSurfaceSnapshot {

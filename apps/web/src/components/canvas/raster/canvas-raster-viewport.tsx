@@ -1,3 +1,8 @@
+import type {
+  RasterDirtyRegion,
+  RasterPresentationListener,
+  RasterSampling,
+} from "@punchpress/engine";
 import {
   useCallback,
   useLayoutEffect,
@@ -9,44 +14,48 @@ import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSelectionDragPreviewValue } from "../../../editor-react/use-editor-selection-drag-preview-value";
 import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
 import { useContainer } from "../../../embed/container-context";
-import {
-  drawExactRaster,
-  type ExactRasterPresentation,
-  getPresentationKey,
-} from "./canvas-exact-raster-draw";
+import { unionRects } from "../../../platform/raster/canvas2d-raster-patches";
 import {
   getExactRasterCanvasLayout,
   getNativeRasterViewportPresentation,
 } from "./canvas-native-raster-presentation";
+import {
+  drawRasterViewport,
+  type RasterViewportPresentation,
+  getPresentationKey,
+} from "./canvas-raster-viewport-draw";
 
-export const CanvasExactRaster = ({
+export const CanvasRasterViewport = ({
   opacity = 1,
   presentation,
   source,
   subscribeToSource,
 }: {
   opacity?: number;
-  presentation: ExactRasterPresentation;
+  presentation: RasterViewportPresentation;
   source: CanvasImageSource;
-  subscribeToSource?: (listener: () => void) => () => void;
+  subscribeToSource?: (listener: RasterPresentationListener) => () => void;
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useLayoutEffect(() => {
-    drawExactRaster(canvasRef.current, presentation, source);
-  });
-  useLayoutEffect(() => {
+    drawRasterViewport(canvasRef.current, presentation, source);
+
     if (!subscribeToSource) {
       return;
     }
 
     let frameId = 0;
+    let pending: RasterDirtyRegion | undefined;
     const redraw = () => {
       frameId = 0;
-      drawExactRaster(canvasRef.current, presentation, source);
+      drawRasterViewport(canvasRef.current, presentation, source, pending);
     };
-    const unsubscribe = subscribeToSource(() => {
-      if (!frameId) {
+    const unsubscribe = subscribeToSource((dirty) => {
+      if (frameId) {
+        pending = dirty && pending ? unionRects(pending, dirty) : undefined;
+      } else {
+        pending = dirty;
         frameId = requestAnimationFrame(redraw);
       }
     });
@@ -59,7 +68,7 @@ export const CanvasExactRaster = ({
 
   return (
     <canvas
-      data-raster-exact-backing="true"
+      data-raster-exact-backing={presentation.smooth ? undefined : "true"}
       data-raster-native-destination-height={presentation.destination.height}
       data-raster-native-destination-width={presentation.destination.width}
       data-raster-native-destination-x={presentation.destination.x}
@@ -82,13 +91,20 @@ export const CanvasExactRaster = ({
   );
 };
 
-export const useExactRasterPresentation = ({
+export const useRasterViewport = ({
   display,
-  enabled,
+  layer,
+  sampling,
   sampleSize,
 }: {
   display: { height: number; width: number; x: number; y: number };
-  enabled: boolean;
+  layer: {
+    nodeId: string;
+    width: number;
+    height: number;
+    surface?: "crop" | "node";
+  };
+  sampling: RasterSampling | null;
   sampleSize: { height: number; width: number } | null;
 }) => {
   const editor = useEditor();
@@ -104,6 +120,11 @@ export const useExactRasterPresentation = ({
     viewport: state.viewport,
   }));
   useEditorSelectionDragPreviewValue((editor) => editor.selection.preview.drag);
+  const crop =
+    layer.surface !== "crop" && editor.raster.hasCrop(layer.nodeId)
+      ? layer
+      : undefined;
+  const enabled = sampling !== null;
   useSyncExternalStore(
     useCallback(
       (listener) =>
@@ -163,6 +184,8 @@ export const useExactRasterPresentation = ({
         height: backingLimit,
         width: backingLimit,
       },
+      crop,
+      smooth: sampling === "smooth",
       devicePixelRatio: window.devicePixelRatio,
       display,
       sampleSize,

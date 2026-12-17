@@ -30,7 +30,11 @@ import type { NodeTreeManager } from "./nodes/managers/node-tree-manager";
 import type { VectorRenderSurfaceManager } from "./nodes/managers/vector-render-surface-manager";
 import type { NodeFrame } from "./nodes/node-capabilities-types";
 import type { Bounds, Point } from "./nodes/primitives/geometry-types";
-import type { RasterRect, RasterSurfaceResolver } from "./raster/contracts";
+import type {
+  RasterPresentationListener,
+  RasterRect,
+  RasterSurfaceResolver,
+} from "./raster/contracts";
 import type { PixelSelectionHost } from "./raster/pixel-selection/pixel-selection-host";
 import type { PixelSelectionManager } from "./raster/pixel-selection/pixel-selection-manager";
 import type { getSelectionProperties } from "./selection/inspection/selection-properties";
@@ -79,7 +83,7 @@ export interface EditorRasterSurfaceRuntime extends Omit<
   subscribe?: (listener: () => void) => () => void;
   subscribePresentation?: (
     targetId: string,
-    listener: () => void
+    listener: RasterPresentationListener
   ) => () => void;
 }
 

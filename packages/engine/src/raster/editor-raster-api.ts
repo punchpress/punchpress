@@ -14,6 +14,7 @@ import {
   getRasterWritableBounds as getEditorRasterWritableBounds,
   type RasterTargetState,
 } from "./brush-target";
+import { hasRasterCrop } from "./brush-target-bounds";
 import type { RasterRect } from "./contracts";
 import {
   cancelRasterCrop as cancelEditorRasterCrop,
@@ -55,6 +56,7 @@ export interface EditorRasterApi {
   ): Promise<boolean>;
   readonly cropSession: RasterCropSession | null;
   getCropPreviewNode(): ImageNodeDocument | null;
+  hasCrop(nodeId: string): boolean;
   getPixelFootprint(options: RasterPixelFootprintOptions): RasterPixelFootprint;
   getResizeState(nodeId: string): EditorRasterResizeState | null;
   getSampling(footprint: RasterPixelFootprint): RasterSampling;
@@ -93,6 +95,11 @@ export const createEditorRasterApi = (editor: Editor): EditorRasterApi => {
 
     get cropSession() {
       return editor.getState().rasterCropSession;
+    },
+
+    hasCrop(nodeId) {
+      const node = editor.nodes.get(nodeId);
+      return node?.type === "image" && hasRasterCrop(node);
     },
 
     getPixelFootprint(options) {
