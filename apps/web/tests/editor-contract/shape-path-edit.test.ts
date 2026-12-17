@@ -62,6 +62,31 @@ const createEllipseShapeNode = () => {
 };
 
 describe("Shape path editing", () => {
+  test("moving anchors keeps the opposite polygon edge fixed after rotation", () => {
+    const editor = new Editor();
+    const polygon = createPolygonShapeNode();
+    const node = {
+      ...polygon,
+      transform: { ...polygon.transform, rotation: 90 },
+    };
+    editor.getState().loadNodes([node]);
+    editor.selection.select(node.id);
+    editor.tools.pathEditing.start(node.id);
+    editor.tools.pathEditing.setPoints([
+      { contourIndex: 0, segmentIndex: 0 },
+      { contourIndex: 0, segmentIndex: 1 },
+    ]);
+    const before = editor.nodes.getWorldBounds(node.id);
+
+    editor.document.paths.points.moveSelectedBy({ x: 10, y: 0 });
+
+    const after = editor.nodes.getWorldBounds(node.id);
+    expect(after.maxX).toBeCloseTo(before.maxX + 10);
+    expect(after.minX).toBeCloseTo(before.minX);
+    expect(after.minY).toBeCloseTo(before.minY);
+    expect(after.maxY).toBeCloseTo(before.maxY);
+  });
+
   test("polygon shapes expose an editable path session", () => {
     const editor = new Editor();
     const node = createPolygonShapeNode();

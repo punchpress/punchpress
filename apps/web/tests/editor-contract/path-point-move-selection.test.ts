@@ -145,6 +145,29 @@ describe("path point move selection", () => {
     ]);
   });
 
+  test("nudging a rotated and scaled path moves only the selected edge in canvas units", () => {
+    const editor = new Editor();
+    const [container, path] = createVectorNodes();
+    path.transform.rotation = 90;
+    path.transform.scaleY = 2;
+    editor.getState().loadNodes([container, path]);
+    editor.selection.select(container.id);
+    editor.tools.pathEditing.start(container.id);
+    editor.tools.pathEditing.setPoints([
+      { contourIndex: 0, segmentIndex: 0 },
+      { contourIndex: 0, segmentIndex: 1 },
+    ]);
+    const before = editor.nodes.getWorldBounds(path.id);
+
+    pressCanvasKey(editor, "ArrowRight", { shiftKey: true });
+
+    const after = editor.nodes.getWorldBounds(path.id);
+    expect(after.maxX).toBeCloseTo(before.maxX + 10);
+    expect(after.minX).toBeCloseTo(before.minX);
+    expect(after.minY).toBeCloseTo(before.minY);
+    expect(after.maxY).toBeCloseTo(before.maxY);
+  });
+
   test("arrow keys nudge all selected path anchors by one unit", () => {
     const editor = new Editor();
     const [containerNode, pathNode] = createVectorNodes();

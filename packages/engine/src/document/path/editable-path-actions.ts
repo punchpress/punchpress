@@ -4,13 +4,16 @@ import type {
 } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import {
+  buildNodeCapabilityGeometry,
   buildPathNodeGeometry,
   buildVectorNodeGeometry,
   getNodeTransformForPinnedWorldPoint,
+  getNodeWorldTransform,
   getShapePathEditResult,
   type LegacyVectorNodeWithContours,
   type PathEditingPointRef,
   type Point,
+  rotateVector,
 } from "../../nodes";
 import { measurePerf } from "../../perf-hooks";
 import { PERF_SPANS } from "../../perf-labels";
@@ -151,24 +154,34 @@ export const updateEditablePath = (
     case "vector-path":
       if (session.nodeType === "shape") {
         const node = editor.nodes.get(nodeId);
-        const shapeEditResult =
-          node?.type === "shape"
-            ? getShapePathEditResult(node, contours, "replace")
-            : null;
+        if (node?.type !== "shape") return false;
+        const result = getShapePathEditResult(node, contours, "replace");
+        if (!result) return false;
 
-        if (!shapeEditResult) {
-          return false;
+        const patch = result.kind === "shape" ? result.patch : result.node;
+        const { pinnedLocalPoint, pinnedWorldPoint } = options ?? {};
+        let update = patch;
+        if (pinnedLocalPoint && pinnedWorldPoint) {
+          const geometry =
+            result.kind === "shape"
+              ? buildNodeCapabilityGeometry({ ...node, ...result.patch })
+              : buildVectorNodeGeometry(result.node);
+          if (geometry?.bbox) {
+            const position = getNodeTransformForPinnedWorldPoint(
+              node,
+              geometry.bbox,
+              pinnedLocalPoint,
+              pinnedWorldPoint
+            );
+            update = {
+              ...patch,
+              transform: { ...node.transform, ...position },
+            };
+          }
         }
 
         editor.run(() => {
-          editor
-            .getState()
-            .updateNodeById(
-              nodeId,
-              shapeEditResult.kind === "shape"
-                ? shapeEditResult.patch
-                : shapeEditResult.node
-            );
+          editor.getState().updateNodeById(nodeId, update);
         });
 
         return true;
@@ -216,26 +229,32 @@ export const offsetEditablePathPoints = (
 export const moveSelectedPathPointsBy = (
   editor: Editor,
   nodeId: string,
-  delta: Partial<Point>
+  delta: Point
 ) => {
   return measurePerf(PERF_SPANS.pathPointMove, () => {
     const session = editor.nodes.getEditablePathSession(nodeId);
     const points = editor.tools.pathEditing.points;
+    const node = editor.nodes.get(nodeId);
+    const bounds = editor.nodes.getTransformBounds(nodeId);
 
-    if (!(session?.contours && points.length > 0)) {
+    if (!(session?.contours && points.length > 0 && node && bounds)) {
       return false;
     }
 
-    const nextContours = offsetEditablePathPoints(
-      session.contours,
-      points,
-      delta
-    );
+    const frame = getNodeWorldTransform(node, bounds);
+    const offset = rotateVector(delta, -frame.rotation);
+    const nextContours = offsetEditablePathPoints(session.contours, points, {
+      x: offset.x / (frame.scaleX || 1),
+      y: offset.y / (frame.scaleY || 1),
+    });
 
     if (!nextContours) {
       return false;
     }
 
-    return updateEditablePath(editor, nodeId, nextContours);
+    return updateEditablePath(editor, nodeId, nextContours, {
+      pinnedLocalPoint: frame.localCenter,
+      pinnedWorldPoint: frame.worldCenter,
+    });
   });
 };

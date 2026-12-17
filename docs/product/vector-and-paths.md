@@ -29,7 +29,9 @@ read_when:
 - **Anchors & handles:** Follow Illustrator conventions (`corner` with 0–2
   independent handles; `smooth` preserving tangent continuity). Click,
   Shift-click, and rectangular marquee select anchors; drag or nudge moves the
-  selected set together (no anchor scale/rotate box). `Esc` clears inner
+  selected set together (no anchor scale/rotate box). Arrow keys move path
+  anchors by one canvas unit, or ten with Shift, along the screen axes even
+  after rotation or scaling. `Esc` clears inner
   point/corner selection before exiting direct editing.
 - **Topology commands** (act on focused path-edit scope, else selected
   vector-capable objects):
@@ -73,9 +75,10 @@ read_when:
   in one undo step.
 - **Non-destructive compounds** (`Make Compound Path` / `Release Compound Path`):
   Vector container with one live operation (default `Unite`) controlled by
-  durable child layer order; renders as one combined result without overlapping
-  internal strokes; releasing restores original child paths. Path fill rules
-  stay separate from compound operations.
+  child layer order, regardless of selection order. The result has no
+  overlapping internal strokes. Ordinary clicks pass through cutouts, while
+  direct editing can still target the source paths. Releasing restores those
+  paths in layer order. Path fill rules stay separate from compound operations.
 
 ## SVG Import
 
