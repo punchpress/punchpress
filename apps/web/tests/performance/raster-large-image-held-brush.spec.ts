@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
+import { centerOn, readPixel, toScreen } from "../e2e/helpers/appearance-sweep";
 import { gotoEditor, loadDocument, setViewport } from "../e2e/helpers/editor";
 
 const IMAGE_EDGE = 5000;
@@ -679,88 +680,58 @@ test("leaving a large Frame keeps its held Raster stroke responsive and stationa
   expect(result.during, JSON.stringify(result)).toEqual(result.before);
 });
 
-test("the canvas placement boundary retains coalesced brush samples", async ({
+test("a single pointer move paints the coalesced brush samples in order", async ({
   page,
 }) => {
-  await gotoEditor(page);
-
-  const result = await page.evaluate(async (moduleUrl) => {
-    const { startCanvasToolPlacementSession } = await import(moduleUrl);
-    const target = document.createElement("div");
-    const updates: Array<{ x: number; y: number }> = [];
-    let completed = false;
-
-    document.body.append(target);
-    target.addEventListener(
-      "mousedown",
-      (event) => {
-        startCanvasToolPlacementSession({
-          editor: {
-            getState: () => ({ spacePressed: false }),
-            notifyPlacementSurfaceApplied: () => false,
-          },
-          event,
-          getCanvasPoint: (x: number, y: number) => ({ x, y }),
-          session: {
-            cancel: () => false,
-            complete: () => {
-              completed = true;
-            },
-            preservePointerSamples: true,
-            update: ({ point }) => updates.push(point),
-          },
-        });
-      },
-      { once: true }
+  await loadLargeRaster(page);
+  const center = { x: IMAGE_EDGE / 2, y: IMAGE_EDGE / 2 };
+  await centerOn(page, center, 0.15);
+  const { x, y } = await toScreen(page, center);
+  await page.evaluate(() => {
+    const editor = window.__PUNCHPRESS_EDITOR__;
+    editor.selection.select("large-raster");
+    editor.tools.setActive("brush");
+    editor.tools.setBrushSettings(
+      { color: "#ff0000", hardness: 1, size: 120, smoothing: 0, spacing: 0 },
+      "brush"
     );
-    target.dispatchEvent(
-      new MouseEvent("mousedown", {
-        bubbles: true,
-        button: 0,
-        buttons: 1,
-        clientX: 0,
-        clientY: 0,
-      })
-    );
-
-    const moveEvent = new MouseEvent("mousemove", {
-      bubbles: true,
-      button: 0,
-      buttons: 1,
-      clientX: 6,
-      clientY: 8,
-    });
-    Object.defineProperty(moveEvent, "getCoalescedEvents", {
-      value: () => [
-        new MouseEvent("mousemove", { clientX: 1, clientY: 2 }),
-        new MouseEvent("mousemove", { clientX: 3, clientY: 5 }),
-        new MouseEvent("mousemove", { clientX: 6, clientY: 8 }),
-      ],
-    });
-    window.dispatchEvent(moveEvent);
-    await new Promise<void>((resolve) =>
-      requestAnimationFrame(() => resolve())
-    );
-    window.dispatchEvent(
-      new MouseEvent("mouseup", {
-        bubbles: true,
-        button: 0,
-        buttons: 0,
-        clientX: 6,
-        clientY: 8,
-      })
-    );
-    target.remove();
-
-    return { completed, updates };
-  }, "/src/components/canvas/canvas-tool-placement-session.ts");
-
-  expect(result).toEqual({
-    completed: true,
-    updates: [
-      { x: 1, y: 2 },
-      { x: 3, y: 5 },
-      { x: 6, y: 8 },
-    ],
   });
+  await page.mouse.move(x - 90, y + 60);
+  await page.mouse.down();
+  await page.evaluate(
+    ({ x, y }) => {
+      window.addEventListener(
+        "pointermove",
+        (event) => {
+          Object.defineProperty(event, "getCoalescedEvents", {
+            value: () => [
+              new PointerEvent("pointermove", {
+                clientX: x - 90,
+                clientY: y - 60,
+              }),
+              new PointerEvent("pointermove", {
+                clientX: x + 90,
+                clientY: y - 60,
+              }),
+              event,
+            ],
+          });
+        },
+        { capture: true, once: true }
+      );
+    },
+    { x, y }
+  );
+  await page.mouse.move(x + 90, y + 60);
+  expect(await readPixel(page, { x: x + 90, y })).toEqual([255, 0, 0]);
+  await page.mouse.up();
+
+  for (const dx of [-90, 0, 90]) {
+    expect(await readPixel(page, { x: x + dx, y: y - 60 })).toEqual([
+      255, 0, 0,
+    ]);
+  }
+  expect(await readPixel(page, { x, y: y + 60 })).toEqual([0, 0, 0]);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await readPixel(page, { x, y: y - 60 })).toEqual([0, 0, 0]);
 });
