@@ -10,7 +10,7 @@ import {
 } from "./stress-fixture-helpers";
 import { STRESS_IDS } from "./stress-fixture-ids";
 
-export const createDetailNodes = (): NodeDocument[] => [
+export const createDetailNodes = (frameX: number): NodeDocument[] => [
   makeGroup("detail-root", "Detail Study", STRESS_IDS.artboards[1]),
   {
     ...createDefaultVectorContainerNode(),
@@ -18,7 +18,7 @@ export const createDetailNodes = (): NodeDocument[] => [
     name: "Detail Constellation",
     parentId: "detail-root",
     pathComposition: "unite" as const,
-    transform: transform(500, 420, 7),
+    transform: transform(frameX + 500, 420, 7),
   },
   ...makeOrbitPaths("detail-constellation", 64, 150),
   {
@@ -30,7 +30,7 @@ export const createDetailNodes = (): NodeDocument[] => [
       parentId: "detail-root",
       shape: "ellipse",
       width: 260,
-      x: 500,
+      x: frameX + 500,
       y: 420,
     }),
     vectorMask: {
@@ -51,7 +51,7 @@ export const createDetailNodes = (): NodeDocument[] => [
     parentId: "detail-root",
     text: "ORBITAL STUDY",
     warp: { kind: "slant", rise: -90 },
-    x: 500,
+    x: frameX + 500,
     y: 150,
   }),
   makeText({
@@ -67,12 +67,12 @@ export const createDetailNodes = (): NodeDocument[] => [
       radius: 180,
       sweepDeg: 100,
     },
-    x: 500,
+    x: frameX + 500,
     y: 420,
   }),
 ];
 
-export const createBackNodes = (): NodeDocument[] => [
+export const createBackNodes = (frameY: number): NodeDocument[] => [
   makeGroup("back-root", "Back Label Artwork", STRESS_IDS.artboards[2]),
   makeShape({
     color: "#264653",
@@ -82,7 +82,7 @@ export const createBackNodes = (): NodeDocument[] => [
     shape: "star",
     width: 400,
     x: 300,
-    y: 325,
+    y: frameY + 325,
   }),
   makeText({
     color: "#e7e5e4",
@@ -92,7 +92,7 @@ export const createBackNodes = (): NodeDocument[] => [
     text: "KEEP LOOKING UP",
     warp: { kind: "none" },
     x: 900,
-    y: 260,
+    y: frameY + 260,
     rotation: -6,
   }),
   makeText({
@@ -103,6 +103,6 @@ export const createBackNodes = (): NodeDocument[] => [
     text: "LIMITED FIELD EDITION / 03",
     warp: { kind: "none" },
     x: 900,
-    y: 470,
+    y: frameY + 470,
   }),
 ];

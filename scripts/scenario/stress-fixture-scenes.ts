@@ -16,6 +16,9 @@ import { STRESS_IDS } from "./stress-fixture-ids";
 
 export { STRESS_IDS };
 
+const detailX = 1700;
+const backY = 1150;
+
 export const createStressDocumentNodes = (): NodeDocument[] => [
   makeArtboard(
     STRESS_IDS.artboards[0],
@@ -31,7 +34,7 @@ export const createStressDocumentNodes = (): NodeDocument[] => [
     "Color Study",
     1000,
     900,
-    1700,
+    detailX,
     0,
     "#111827"
   ),
@@ -41,13 +44,13 @@ export const createStressDocumentNodes = (): NodeDocument[] => [
     1400,
     650,
     0,
-    1150,
+    backY,
     "#e7e5e4",
     true
   ),
   ...createHeroNodes(),
-  ...createDetailNodes(),
-  ...createBackNodes(),
+  ...createDetailNodes(detailX),
+  ...createBackNodes(backY),
   makeGroup(
     "offboard-group",
     "Off Board Notes",

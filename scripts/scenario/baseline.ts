@@ -20,6 +20,25 @@ export const verifyStressFixture = async (
     STRESS_IDS.save,
   ];
   const nodeIds = new Set(state.nodes.map((node) => node.id));
+  const samples = [STRESS_IDS.save, "detail-mask-shape", "back-badge"];
+  const artwork = await page.evaluate(
+    ({ artboards, samples }) => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      return samples.filter((id, index) => {
+        const frame = editor?.nodes.getWorldBounds(artboards[index]);
+        const bounds = editor?.nodes.getWorldBounds(id);
+        return (
+          frame &&
+          bounds &&
+          bounds.minX < frame.maxX &&
+          bounds.maxX > frame.minX &&
+          bounds.minY < frame.maxY &&
+          bounds.maxY > frame.minY
+        );
+      });
+    },
+    { artboards: STRESS_IDS.artboards, samples }
+  );
   const features = await page.evaluate(() => {
     const editor = window.__PUNCHPRESS_EDITOR__;
     return {
@@ -50,6 +69,12 @@ export const verifyStressFixture = async (
     "fixture contains three artboards",
     state.nodes.filter((node) => node.type === "artboard").length,
     3
+  );
+  expectCheck(
+    checks,
+    "fixture artwork intersects each of its three artboards",
+    artwork,
+    samples
   );
   expectCheck(
     checks,
