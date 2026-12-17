@@ -3,7 +3,6 @@ import type { Editor } from "../editor";
 import { placeNodesInArtboardAt, type Point } from "../nodes";
 import { measurePerf } from "../perf-hooks";
 import { PERF_SPANS } from "../perf-labels";
-import { getImageLocalClipBounds } from "../raster";
 import { isSelected } from "../selection";
 import { duplicateClipboardContent } from "./clipboard/clipboard-actions";
 import type { NodeUpdater } from "./state/store/editor-store-types";
@@ -113,35 +112,32 @@ export const moveNodeToParent = (
     editor.tools.textEditing.finishIfNeeded();
     editor.run(() => {
       const node = editor.nodes.get(nodeId);
-      const previousFrameBounds =
-        node?.type === "image" ? getImageLocalClipBounds(editor, node) : null;
+      const writable =
+        node?.type === "image" && editor.nodes.getOwningFrame(node.id)
+          ? editor.raster.getWritableBounds(node.id)
+          : null;
 
       editor.getState().moveNodeToParent(nodeId, parentId, beforeNodeId);
 
-      const movedNode = editor.nodes.get(nodeId);
-      const remainsFrameOwned =
-        movedNode?.type === "image"
-          ? getImageLocalClipBounds(editor, movedNode)
-          : null;
-
-      if (!(
-        movedNode?.type === "image" &&
-        previousFrameBounds &&
-        !remainsFrameOwned
-      )) {
+      if (!writable || editor.nodes.getOwningFrame(nodeId)) return;
+      const detached = editor.raster.getWritableBounds(nodeId);
+      if (
+        detached &&
+        detached.x === writable.x &&
+        detached.y === writable.y &&
+        detached.width === writable.width &&
+        detached.height === writable.height
+      )
         return;
-      }
 
       editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) =>
         currentNode.type === "image"
           ? {
               ...currentNode,
-              writableHeight:
-                previousFrameBounds.maxY - previousFrameBounds.minY,
-              writableWidth:
-                previousFrameBounds.maxX - previousFrameBounds.minX,
-              writableX: previousFrameBounds.minX,
-              writableY: previousFrameBounds.minY,
+              writableHeight: writable.height,
+              writableWidth: writable.width,
+              writableX: writable.x,
+              writableY: writable.y,
             }
           : currentNode
       );

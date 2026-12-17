@@ -37,10 +37,10 @@ read_when:
   Esc or switching tools cancels a stroke or brush-size drag. The next
   Shift-click still joins the last completed stroke. Canceling a stroke or
   missing the Pixel Selection leaves the original layer active and preserves Redo.
-- **Writable planes:** Frame-owned Rasters paint anywhere inside their Frame
-  (off-Frame segments clip before Dab generation); detached Rasters keep their
-  former Frame-sized writable plane. Standalone Rasters paint within their
-  canvas. Resizing scales the writable area with the pixels, including after Crop.
+- **Writable planes:** Frame-owned Rasters paint anywhere inside their Frame.
+  Crop confines Brush and Eraser to the cropped area inside the Frame. Expand
+  the crop to reveal the untouched pixels or add a new layer to paint beyond
+  it. Detaching keeps the writable area. Resizing scales it with the pixels.
 - **Options:** Built-in presets (`Hard Round`, `Soft Round`, `Ink`, `Pencil`,
   `Marker`, `Chalk`, `Grain`, `Pixel`) load into independent per-tool working
   copies. `[` / `]` step brush size (overriding layer reorder while raster tool

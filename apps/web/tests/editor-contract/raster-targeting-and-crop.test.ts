@@ -437,6 +437,21 @@ describe("Raster targeting", () => {
     expect(recorder.commits).toHaveLength(1);
   });
 
+  test("an uncropped Raster can grow again after moving to a larger Frame", () => {
+    const editor = new Editor();
+    const small = createFrame("small", { width: 100, height: 100 });
+    const large = createFrame("large");
+    const image = createImage("image", {
+      parentId: small.id,
+      transform: small.transform,
+    });
+    editor.nodes.insert([small, large, image]);
+    editor.nodes.moveToParent(image.id, "root");
+    expect(editor.raster.getWritableBounds(image.id)?.width).toBe(small.width);
+    editor.nodes.moveToParent(image.id, large.id);
+    expect(editor.raster.getWritableBounds(image.id)?.width).toBe(large.width);
+  });
+
   test("detaching a Frame Raster retains a finite Frame-sized writable canvas", async () => {
     const recorder = createRasterOperationRecorder();
     const targets: RasterTarget[] = [];
@@ -1080,6 +1095,51 @@ describe("Raster Crop", () => {
       writableX: 0,
       writableY: 0,
       width: 120,
+    });
+  });
+
+  test("Brush and Eraser leave pixels outside a Frame layer's crop untouched", async () => {
+    const recorder = createRasterOperationRecorder();
+    const editor = new Editor({
+      rasterSurface: { resolveSurface: () => recorder },
+    });
+    const frame = createFrame("frame");
+    const image = createImage("image", {
+      parentId: frame.id,
+      pixelWidth: 101,
+      pixelHeight: 101,
+    });
+    editor.nodes.insert([frame, image]);
+    editor.selection.select(image.id);
+    editor.raster.startCrop();
+    editor.raster.updateCrop({ x: 50, y: 0, width: 50, height: 100 });
+    editor.raster.commitCrop();
+    editor.history.reset();
+
+    for (const tool of ["brush", "eraser"] as const) {
+      editor.tools.setActive(tool);
+      editor.tools.setBrushSettings({ size: 8 }, tool);
+      await editor.tools
+        .dispatchCanvasPointerDown({ point: { x: 110, y: 125 } })
+        ?.complete({ point: { x: 130, y: 175 } });
+      expect(recorder.commits).toHaveLength(0);
+      expect(editor.history.canUndo).toBe(false);
+    }
+
+    const cropped = editor.nodes.get(image.id);
+    editor.tools.setActive("brush");
+    await editor.tools
+      .dispatchCanvasPointerDown({ point: { x: 170, y: 150 } })
+      ?.complete({ point: { x: 120, y: 150 } });
+    expect(recorder.commits).toHaveLength(1);
+    expect(editor.nodes.get(image.id)).toEqual(cropped);
+
+    editor.nodes.moveToParent(image.id, "root");
+    expect(editor.raster.getWritableBounds(image.id)).toEqual({
+      x: 0,
+      y: 0,
+      width: 50,
+      height: 100,
     });
   });
 

@@ -7,6 +7,7 @@ import {
   getNodeTransformForPinnedWorldPoint,
   getNodeWorldPoint,
 } from "../nodes";
+import { hasRasterCrop } from "./brush-target-bounds";
 import type {
   RasterDirtyRegion,
   RasterHistoryPatch,
@@ -45,7 +46,7 @@ export const expandFrameRasterToDirtyRegion = (
   target: RasterTarget,
   dirtyRegion: RasterDirtyRegion | null | undefined
 ): RasterHistoryPatch | null => {
-  if (!dirtyRegion) {
+  if (!dirtyRegion || hasRasterCrop(node)) {
     return null;
   }
 

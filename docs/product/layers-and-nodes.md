@@ -25,8 +25,8 @@ until export and expose a `sourceKind` through `NodeCapabilities`:
 - New Layer adds an empty layer at the top of the active layer’s Frame. If
   there is no visible, unlocked Frame in that path, it adds the layer at root.
   The first brush stroke inside the Frame turns the empty layer into a Raster.
-- Detaching a Frame-owned Raster to root snapshots its former Frame-sized
-  writable canvas so it stays finite without shrinking to painted bounds.
+- Detaching a Frame-owned Raster keeps its writable area, either the crop or
+  the former Frame bounds.
 
 ## Groups
 

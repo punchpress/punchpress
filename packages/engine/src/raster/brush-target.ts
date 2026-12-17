@@ -9,7 +9,6 @@ import { createBrushImageNode } from "./brush-target-materialize";
 
 export {
   getArtboardClipSourceRect,
-  getImageLocalClipBounds,
   getImageLocalClipPolygon,
   getImageLocalPoint,
   getImageNodeCroppedToSourceRect,

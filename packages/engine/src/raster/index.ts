@@ -13,7 +13,6 @@ export {
   normalizeBrushSettings,
 } from "./brush-settings";
 export {
-  getImageLocalClipBounds,
   getImageLocalPoint,
   getRasterTargetState,
   materializeBrushTarget,

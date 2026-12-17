@@ -8,8 +8,6 @@ import {
 } from "./helpers/editor";
 import { decodePng } from "./helpers/png";
 
-const CLIP_PATH_REFERENCE = /url\(#.+\)/;
-
 const createImageDocument = (src: string) =>
   createPunchFileFromNodes([
     {
@@ -488,48 +486,26 @@ test(
       );
     });
     const strokeStart = await getRasterScreenPoint(page, "crop-render", {
-      x: 20,
-      y: 25,
+      x: 50,
+      y: 20,
     });
     const strokeEnd = await getRasterScreenPoint(page, "crop-render", {
-      x: 150,
-      y: 25,
+      x: 50,
+      y: 135,
     });
 
     await page.mouse.move(strokeStart.x, strokeStart.y);
     await page.mouse.down();
     await page.mouse.move(strokeEnd.x, strokeEnd.y, { steps: 12 });
 
-    const activeViewport = page
-      .locator(
-        '[data-raster-node-id="crop-render"] [data-raster-visible-viewport="true"]'
-      )
-      .first();
-    const committedVisibleClip = activeViewport
-      .locator("clipPath rect")
-      .first();
-    const activeResidentGroup = activeViewport.locator(
-      '[data-raster-resident-surface="canvas2d"]'
-    );
-
-    await expect(activeViewport).toHaveAttribute("height", "200");
-    await expect(activeViewport).toHaveAttribute("width", "200");
-    await expect(committedVisibleClip).toHaveAttribute("height", "50");
-    await expect(committedVisibleClip).toHaveAttribute("width", "100");
-    await expect(committedVisibleClip).toHaveAttribute("x", "0");
-    await expect(committedVisibleClip).toHaveAttribute("y", "0");
-    await expect(activeResidentGroup).toHaveAttribute(
-      "clip-path",
-      CLIP_PATH_REFERENCE
-    );
-    expect(await sampleScreenshotPixel(page, retainedPoint)).not.toEqual({
-      blue: 51,
-      green: 0,
-      red: 255,
-    });
-    await page.evaluate(() => {
-      window.dispatchEvent(new PointerEvent("pointercancel"));
-    });
+    const black = { blue: 0, green: 0, red: 0 };
+    const white = { blue: 255, green: 255, red: 255 };
+    expect(await sampleScreenshotPixel(page, strokeStart)).toEqual(black);
+    expect(await sampleScreenshotPixel(page, retainedPoint)).toEqual(white);
+    await page.mouse.up();
+    expect(await sampleScreenshotPixel(page, strokeStart)).toEqual(black);
+    expect(await sampleScreenshotPixel(page, retainedPoint)).toEqual(white);
+    await page.evaluate(() => window.__PUNCHPRESS_EDITOR__?.history.undo());
     const cropStateBeforeDone = await page.evaluate(() => {
       const editor = window.__PUNCHPRESS_EDITOR__;
       const node = editor?.nodes.get("crop-render");

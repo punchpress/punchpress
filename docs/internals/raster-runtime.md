@@ -42,10 +42,10 @@ off-plane distance; outside-only gestures allocate nothing):
   File output tracks the source and committed dirty rectangles in pixel
   coordinates to omit unused editing space without reading back the canvas.
   Collaboration checkpoints keep the full surface for in-place adoption.
-- A Frame child derives its writable plane and clip polygon from the owning
-  Frame even when visible content bounds are tight; imported Frame children
-  also retain source pixels outside the Frame so live transforms can reveal
-  them.
+- A Frame child uses its Frame as the writable plane even when painted bounds
+  are tight. Crop stores a writable rectangle matching the local image bounds.
+  Brush and Eraser respect both that rectangle and the Frame clip polygon.
+  The source plane retains hidden pixels for later Crop and transform edits.
 - `resolveSurface` returns the same Canvas-backed surface while resident; React
   never replaces an authoritative surface with a content-only decode. Inactive
   surfaces may encode and evict once no history entry depends on them; document

@@ -47,7 +47,7 @@ export const getImageLocalClipPolygon = (
   ];
 };
 
-export const getImageLocalClipBounds = (
+const getImageLocalClipBounds = (
   editor: Editor,
   node: ImageNodeDocument
 ): BoundsEdges | null => {
@@ -148,6 +148,12 @@ export const getImageNodeCroppedToSourceRect = <
   } as TNode;
 };
 
+export const hasRasterCrop = (node: ImageNodeDocument) =>
+  node.writableX === 0 &&
+  node.writableY === 0 &&
+  node.writableWidth === node.width &&
+  node.writableHeight === node.height;
+
 export const getRasterWritableBounds = (
   editor: Editor,
   node: NodeDocument | null | undefined
@@ -156,7 +162,9 @@ export const getRasterWritableBounds = (
     return null;
   }
 
-  const clipBounds = getImageLocalClipBounds(editor, node);
+  const clipBounds = hasRasterCrop(node)
+    ? null
+    : getImageLocalClipBounds(editor, node);
 
   if (clipBounds) {
     return {
