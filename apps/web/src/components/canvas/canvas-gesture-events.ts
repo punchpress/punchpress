@@ -1,3 +1,5 @@
+import { onCanvasInterruption } from "@/editor-react/canvas-interruption";
+
 export interface GesturePointer {
   altKey: boolean;
   clientX: number;
@@ -26,7 +28,7 @@ export const attachCanvasGestureEvents = ({
   let lastPointer: GesturePointer | null = null;
 
   const cleanup = () => {
-    window.removeEventListener("blur", cancel);
+    unsubscribe();
     window.removeEventListener("pointermove", handlePointerMove);
     window.removeEventListener("pointerup", handlePointerUp);
     window.removeEventListener("pointercancel", handlePointerCancel);
@@ -81,7 +83,7 @@ export const attachCanvasGestureEvents = ({
     handleModifierChange(event);
   };
 
-  window.addEventListener("blur", cancel);
+  const unsubscribe = onCanvasInterruption(cancel);
   window.addEventListener("pointermove", handlePointerMove);
   window.addEventListener("pointerup", handlePointerUp);
   window.addEventListener("pointercancel", handlePointerCancel);

@@ -9,6 +9,23 @@ const ARIAL_FONT = {
 } as const;
 
 describe("Editor history", () => {
+  test("a partial Redo reports only the steps that can be undone", () => {
+    const editor = createEditor();
+    editor.nodes.addShape({ x: 300, y: 300 });
+    const id = editor.selection.id!;
+    editor.history.reset();
+    for (const width of [200, 220, 260]) editor.nodes.update(id, { width });
+
+    editor.history.undo();
+    editor.history.undo();
+    editor.history.redo();
+    expect(editor.nodes.get(id)?.width).toBe(220);
+    expect(editor.history.getNumUndos()).toBe(2);
+    editor.history.redo();
+    expect(editor.history.getNumUndos()).toBe(3);
+    expect(editor.nodes.get(id)?.width).toBe(260);
+  });
+
   test("a completed save marks its serialized snapshot through undo and redo", () => {
     const editor = createEditor();
 

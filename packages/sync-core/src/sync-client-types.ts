@@ -60,6 +60,7 @@ export interface SyncClientConfig<R extends UnknownRecord> {
   fps?: number;
   isBusy?: () => boolean;
   onAfterConnect?: (client: SyncClient<R>) => void;
+  onRemoteUpdate?: (change: [R, R], hasLocalPush: boolean) => void;
   onLoad: (client: SyncClient<R>) => void;
   onSyncError: (reason: string) => void;
   presence?: Observable<R | null>;

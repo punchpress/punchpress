@@ -189,6 +189,7 @@ export class SyncClient<R extends UnknownRecord> {
       onConnected: () => {
         this.isConnectedToRoom = true;
       },
+      onRemoteUpdate: this.config.onRemoteUpdate,
       onSpeculativeChanges: (changes) => this.push(changes),
       presenceType: this.presenceType,
       stashedChanges: this.pushQueue.takeSpeculativeChanges(),
@@ -276,6 +277,7 @@ export class SyncClient<R extends UnknownRecord> {
     try {
       this.pushQueue.speculativeChanges = rebaseStoreWithEvents({
         diffs,
+        onRemoteUpdate: this.config.onRemoteUpdate,
         pendingPushRequests: this.pushQueue.pendingPushRequests,
         speculativeChanges: this.pushQueue.speculativeChanges,
         store: this.store,

@@ -72,7 +72,14 @@ const installLocalFontMocks = (page) => {
 export const gotoEditor = async (page, path = "/") => {
   await installLocalFontMocks(page);
   await page.goto(path);
-  await page.getByRole("button", { name: "Scratchpad", exact: true }).click();
+  const room = new URL(page.url()).searchParams.get("room");
+  if (room) {
+    await expect(
+      page.locator("[data-slot=tab-trigger][aria-current=page]")
+    ).toHaveAccessibleName(room);
+  } else {
+    await page.getByRole("button", { name: "Scratchpad", exact: true }).click();
+  }
   await page.evaluate(() => {
     return window.__PUNCHPRESS_EDITOR__?.nodes.fonts.requestLocal();
   });

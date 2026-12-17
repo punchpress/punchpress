@@ -1,4 +1,5 @@
 import type { Editor } from "@punchpress/engine";
+import { onCanvasInterruption } from "@/editor-react/canvas-interruption";
 import { getPointerDistancePx } from "@/editor-react/pointer-gesture";
 
 interface PlacementSessionUpdate {
@@ -159,6 +160,7 @@ export const startCanvasToolPlacementSession = ({
   };
 
   const cleanup = () => {
+    unsubscribe();
     window.removeEventListener(eventNames.move, handlePointerMove);
     window.removeEventListener(eventNames.up, handlePointerUp);
 
@@ -234,6 +236,8 @@ export const startCanvasToolPlacementSession = ({
     cleanup();
     session.cancel();
   };
+
+  const unsubscribe = onCanvasInterruption(handlePointerCancel);
 
   const handleKeyDown = (keyEvent: KeyboardEvent) => {
     if (!(shouldCancelOnEscape && keyEvent.key === "Escape")) {

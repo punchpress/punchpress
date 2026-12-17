@@ -63,6 +63,7 @@ export const applyNetworkDiffToStore = <R extends UnknownRecord>(
   if (hasChanges) {
     store.applyDiff(changes, { runCallbacks, strict });
   }
+  return changes;
 };
 
 export const applyBufferedPresenceToStore = <R extends UnknownRecord>(

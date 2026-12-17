@@ -7,6 +7,7 @@ import {
   squashRecordDiffsMutable,
   type UnknownRecord,
 } from "@punchpress/store";
+import { prepareReplay } from "./history-conflicts";
 import type { HistoryEffect } from "./history-manager";
 
 export type HistoryEntry<R extends UnknownRecord> =
@@ -14,7 +15,7 @@ export type HistoryEntry<R extends UnknownRecord> =
   | { effect: HistoryEffect; type: "effect" }
   | { id: string; type: "stop" };
 
-export const applyHistoryDiff = <R extends UnknownRecord>(
+const applyHistoryDiff = <R extends UnknownRecord>(
   store: Store<R>,
   diff: RecordsDiff<R>
 ) => {
@@ -52,11 +53,14 @@ export const replayUndoEntries = <R extends UnknownRecord>({
   toMark?: string;
   undos: HistoryEntry<R>[];
 }) => {
-  const toApply = reverseRecordsDiff(pending);
-
-  if (pushToRedo && !isRecordsDiffEmpty(pending)) {
-    redos.push({ diff: pending, type: "diff" });
-  }
+  const toApply = createEmptyRecordsDiff<R>();
+  const stage = (diff: RecordsDiff<R>) => {
+    const actual = prepareReplay(store, toApply, reverseRecordsDiff(diff));
+    if (pushToRedo)
+      redos.push({ diff: reverseRecordsDiff(actual), type: "diff" });
+    squashRecordDiffsMutable(toApply, [actual]);
+  };
+  if (!isRecordsDiffEmpty(pending)) stage(pending);
 
   if (isRecordsDiffEmpty(pending)) {
     while (undos.at(-1)?.type === "stop") {
@@ -77,14 +81,11 @@ export const replayUndoEntries = <R extends UnknownRecord>({
   while (undos.length > 0) {
     const entry = undos.pop() as HistoryEntry<R>;
 
-    if (pushToRedo) {
-      redos.push(entry);
-    }
-
     if (entry.type === "diff") {
-      squashRecordDiffsMutable(toApply, [reverseRecordsDiff(entry.diff)]);
+      stage(entry.diff);
       continue;
     }
+    if (pushToRedo) redos.push(entry);
 
     if (entry.type === "effect") {
       applyHistoryDiff(store, toApply);
@@ -118,17 +119,16 @@ export const replayRedoEntries = <R extends UnknownRecord>({
   const toApply = createEmptyRecordsDiff<R>();
 
   while (redos.length > 0) {
-    const entry = redos.pop() as HistoryEntry<R>;
-    undos.push(entry);
-
-    if (entry.type === "stop") {
-      break;
-    }
-
+    const entry = redos.at(-1)!;
+    if (entry.type === "stop") break;
+    redos.pop();
     if (entry.type === "diff") {
-      squashRecordDiffsMutable(toApply, [entry.diff]);
+      const actual = prepareReplay(store, toApply, entry.diff);
+      undos.push({ diff: actual, type: "diff" });
+      squashRecordDiffsMutable(toApply, [actual]);
       continue;
     }
+    undos.push(entry);
 
     applyHistoryDiff(store, toApply);
     entry.effect.redo();

@@ -24,16 +24,24 @@ export const createLocalAgentSession = (
 
   const presenceId = InstancePresenceRecordType.createId(agent.id);
   const color = agent.color ?? getCollaboratorColor(agent.id);
-  const commit = (write: () => void) => editor.store.mergeRemoteChanges(write);
 
   const session: AgentSession = {
-    commit,
+    commit: (write) => {
+      editor.store.mergeRemoteChanges(() => {
+        const { updated } = editor.store.extractingChanges(write);
+        for (const change of Object.values(updated)) {
+          editor.history.rebaseChange(change, false);
+        }
+      });
+    },
     editor,
     getPersonSelection: () => editor.selection.ids,
     setPresence: (presence) => {
       if (!presence) {
         if (editor.store.has(presenceId)) {
-          commit(() => editor.store.remove([presenceId]));
+          editor.store.mergeRemoteChanges(() =>
+            editor.store.remove([presenceId])
+          );
         }
         return;
       }
@@ -47,7 +55,7 @@ export const createLocalAgentSession = (
         userId: agent.id,
         userName: agent.name,
       });
-      commit(() => editor.store.put([record]));
+      editor.store.mergeRemoteChanges(() => editor.store.put([record]));
     },
   };
 

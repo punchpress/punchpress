@@ -148,6 +148,27 @@ describe("agent edit", () => {
     expect(editor.nodes.get(personShapeId)).toBeTruthy();
   });
 
+  test("Undo preserves a local agent edit matching an earlier layer name", async () => {
+    const { call, editor } = setup();
+    editor.nodes.addShape({ x: 100, y: 140 }, "ellipse");
+    const id = editor.selection.id!;
+    const originalWidth = editor.nodes.get(id)?.width;
+    editor.nodes.update(id, { name: "Sky", width: 301 });
+    editor.nodes.update(id, { name: "Clouds" });
+    const { error } = await call("edit", {
+      ops: [{ op: "update", id, name: "Sky" }],
+    });
+    expect(error).toBeUndefined();
+    expect(editor.nodes.get(id)?.name).toBe("Sky");
+    editor.history.undo();
+    editor.history.undo();
+    expect(editor.nodes.get(id)?.name).toBe("Sky");
+    expect(editor.nodes.get(id)?.width).toBe(originalWidth);
+    editor.history.redo();
+    editor.history.redo();
+    expect(editor.nodes.get(id)).toMatchObject({ name: "Sky", width: 301 });
+  });
+
   test("a failing op applies nothing and names its index", async () => {
     const { call, editor } = setup();
     const before = editor.store.getRecords();

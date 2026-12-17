@@ -24,9 +24,12 @@ MCP:
   Reduced motion keeps the halo still and places cursors directly at each
   update. These indicators are canvas overlays and never appear in exports.
 - **Undo & gesture safety:** Undo is strictly per person (remote human/agent
-  edits never enter your undo stack). Active drags, scrubs, or strokes are never
-  interrupted; remote edits apply once the gesture finishes. Agent edit tools
-  return only after room acceptance.
+  edits never enter your undo stack). Undo and Redo preserve other people's
+  changes to the same layer, including later changes to the same property.
+  Undoing a competing edit restores the value the room accepted just before it.
+  Redoing layer creation retains a teammate’s edits and respects their deletion,
+  including after reconnecting. Remote edits wait until active drags, scrubs,
+  or strokes finish. Agent edit tools return only after room acceptance.
 - Images and painted pixels sync by URL through the sync server (painting
   publishes ~1.5 s after the last stroke). Version mismatches or disconnects
   halt editing with `"Reload to keep editing"`.

@@ -1,3 +1,4 @@
+import type { PunchRecord } from "@punchpress/punch-schema";
 import { commitOpenOptionScrub } from "../document";
 import type { Editor } from "../editor";
 import { measurePerf } from "../perf-hooks";
@@ -12,6 +13,7 @@ export interface EditorHistoryApi {
   getNumUndos(): number;
   readonly hasOpenStep: boolean;
   mark(name?: string): string;
+  rebaseChange(change: [PunchRecord, PunchRecord], hasLocalPush: boolean): void;
   redo(): boolean;
   reset(): void;
   revertToMark(mark: string | null): boolean;
@@ -100,6 +102,10 @@ export const createEditorHistoryApi = (editor: Editor): EditorHistoryApi => ({
 
   run(fn, options) {
     return editor.run(fn, options);
+  },
+
+  rebaseChange(change, hasLocalPush) {
+    editor.historyManager.rebaseChange(change, hasLocalPush);
   },
 
   redo() {

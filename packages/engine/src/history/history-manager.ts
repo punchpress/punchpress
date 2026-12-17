@@ -9,6 +9,7 @@ import {
   squashRecordDiffsMutable,
   type UnknownRecord,
 } from "@punchpress/store";
+import { rebaseHistoryChange } from "./history-conflicts";
 import {
   type HistoryEntry,
   replayRedoEntries,
@@ -60,6 +61,11 @@ export class HistoryManager<R extends UnknownRecord> {
     this.dispose = store.addHistoryInterceptor((entry, source) =>
       this.intercept(entry.changes, source)
     );
+  }
+
+  rebaseChange(change: [R, R], hasLocalPush: boolean) {
+    const { pending, redos, undos } = this;
+    rebaseHistoryChange({ change, hasLocalPush, pending, redos, undos });
   }
 
   get canRedo() {

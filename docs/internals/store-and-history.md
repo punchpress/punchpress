@@ -63,6 +63,10 @@ entries bound undo steps, and undo/redo replay reversed diffs.
   `ignore`. An outer `ignore` wins.
 - Only writes inside `run` or an open mark are recorded. Remote changes and
   undo/redo replays are never recorded.
+- Rebase both sides of older history entries when a peer changes a field,
+  even if the new value matches an earlier local one. Replay any pending
+  local edits on top of that accepted value. Undo and Redo transfer only
+  the changes they actually applied to the opposite stack.
 - Gestures use `editor.history.mark` → `editor.history.commit(mark, effect?)`,
   or `editor.history.cancelGesture`/`editor.history.revertToMark` (tldraw
   `bailToMark`, not redoable). A mark that recorded nothing leaves no step.

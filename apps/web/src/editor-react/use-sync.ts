@@ -54,6 +54,7 @@ export const useSync = ({
     };
     const unsubscribe = socket.onStatusChange(onConnection);
     const client = new SyncClient({
+      onRemoteUpdate: editor.history.rebaseChange,
       isBusy: () =>
         editor.history.hasOpenStep && !editor.tools.textEditing.nodeId,
       onAfterConnect: () => {

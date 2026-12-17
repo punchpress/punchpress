@@ -38,7 +38,10 @@ mapping: `pp-sync.md` in the canvas program handoff folder.
 Person edit: `editor.run` → store (source user) → `SyncClient` push → room
 validates (record validators, then parent chain) → `push_result` to the
 sender, patch to everyone else → each client rebases inside
-`mergeRemoteChanges`, so remote changes never reach undo.
+`mergeRemoteChanges`. Accepted updates and reconnects also tell
+`editor.history.rebaseChange` which fields a peer changed and whether a
+local push is still pending. A local desktop agent supplies the same update
+directly. Neither path adds an Undo step for the remote edit.
 
 Agent edit: `handleToolCall` → `applyAgentEdit` uploads new image pixels
 through the peer's asset store, commits on the peer editor, awaits
