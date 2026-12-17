@@ -82,9 +82,10 @@ export const getBooleanSourceSelection = (
   editor: Editor,
   nodeIds: readonly string[] = editor.selection.ids
 ): BooleanSourceSelection | null => {
-  const selectedNodes = (editor.nodes.all as NodeDocument[]).filter((node) => {
-    return nodeIds.includes(node.id);
-  });
+  const selected = new Set(nodeIds);
+  const selectedNodes = editor.nodes.all.filter(
+    (node) => selected.has(node.id) && !selected.has(node.parentId)
+  );
 
   if (selectedNodes.length < 2) {
     return null;

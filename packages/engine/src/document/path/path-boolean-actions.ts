@@ -93,7 +93,8 @@ export const applyBooleanOperation = (
       editor.nodes.all,
       getOperandLabelReplacements(selection, resultNodes)
     );
-    editor.getState().replaceNodeBlocks([...nodeIds], resultNodes);
+    const operandIds = selection.sources.map(({ node }) => node.id);
+    editor.getState().replaceNodeBlocks(operandIds, resultNodes);
 
     if (
       selection.parentId &&

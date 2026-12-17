@@ -297,6 +297,32 @@ describe("boolean selection", () => {
     ).toBe(true);
   });
 
+  test("a Layers range counts a selected vector and its paths once for subtraction", () => {
+    const editor = new Editor();
+    editor
+      .getState()
+      .loadNodes([
+        ...createRectangleVectorNodes("back", "back-path", 180, "#3366FF"),
+        ...createRectangleVectorNodes("front", "front-path", 240, "#FF3366"),
+      ]);
+
+    editor.nodes.selectLayerRows(["front-path", "back"]);
+    expect(editor.document.paths.getBooleanOperations().hasAny).toBe(false);
+    editor.nodes.selectLayerRows(["front", "front-path", "back"]);
+    expect(editor.document.paths.subtract()).toBe(true);
+
+    const vector = getSingleResultVector(editor);
+    const paths = getResultPathNodes(editor, vector.id);
+    expect(paths).toHaveLength(1);
+    expect(getFillColor(paths[0])).toBe("#ff3366");
+    expect(paths[0]?.transform.x).toBeLessThan(200);
+    expect(editor.selection.ids).toEqual([vector.id]);
+    expect(editor.history.undo()).toBe(true);
+    expect(editor.nodes.getChildIds("root")).toEqual(["back", "front"]);
+    expect(editor.nodes.getChildIds("front")).toEqual(["front-path"]);
+    expect(editor.nodes.getChildIds("back")).toEqual(["back-path"]);
+  });
+
   test("unite supports two top-level vectors and keeps a transform frame on the result selection", () => {
     const editor = new Editor();
 

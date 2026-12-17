@@ -76,7 +76,8 @@ read_when:
 - **Destructive booleans** (`Unite`, `Subtract`, `Intersect`, `Exclude`): Combine
   closed same-parent shapes, paths, or vectors into one selected vector (reusing
   an existing parent vector for sibling paths), inheriting frontmost appearance
-  in one undo step.
+  in one undo step. When a Layers range includes a vector and its child
+  paths, the vector counts as one operand.
 - **Non-destructive compounds** (`Make Compound Path` / `Release Compound Path`):
   Vector container with one live operation (default `Unite`) controlled by
   child layer order, regardless of selection order. The result has no
