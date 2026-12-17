@@ -65,25 +65,25 @@ export interface ScenarioNodeInspection {
 export const getScenarioState = (page: Page): Promise<ScenarioEditorState> =>
   page.evaluate(() => {
     const editor = window.__PUNCHPRESS_EDITOR__;
-    const dump = editor?.getDebugDump();
+    if (!editor) throw new Error("Cannot inspect a missing editor");
+    const dump = editor.getDebugDump();
     return {
-      activeTool: dump?.tool || "pointer",
-      canUndo: Boolean(editor?.history.canUndo),
-      editingNodeId: dump?.editing?.nodeId || null,
-      nodes:
-        editor?.nodes.all.map((node) => ({
-          id: node.id,
-          parentId: node.parentId || "",
-          rotation: node.transform?.rotation || 0,
-          type: node.type,
-          visible: node.visible !== false,
-          x: node.transform?.x || 0,
-          y: node.transform?.y || 0,
-        })) || [],
-      pathEditingNodeId: dump?.editing?.pathNodeId || null,
-      selectedNodeId: dump?.selection?.primaryId || null,
-      selectedNodeIds: dump?.selection?.ids || [],
-      zoom: dump?.viewport?.zoom || 1,
+      activeTool: dump.tool,
+      canUndo: editor.history.canUndo,
+      editingNodeId: dump.editing?.nodeId || null,
+      nodes: editor.nodes.all.map((node) => ({
+        id: node.id,
+        parentId: node.parentId,
+        rotation: node.type === "empty" ? 0 : node.transform.rotation,
+        type: node.type,
+        visible: node.visible,
+        x: node.type === "empty" ? 0 : node.transform.x,
+        y: node.type === "empty" ? 0 : node.transform.y,
+      })),
+      pathEditingNodeId: dump.editing?.pathNodeId || null,
+      selectedNodeId: dump.selection.primaryId,
+      selectedNodeIds: dump.selection.ids,
+      zoom: dump.viewport.zoom,
     };
   });
 
@@ -92,7 +92,9 @@ export const getNodeInspection = (
   nodeId: string
 ): Promise<ScenarioNodeInspection | null> =>
   page.evaluate((id) => {
-    const node = window.__PUNCHPRESS_EDITOR__?.nodes.get(id);
+    const editor = window.__PUNCHPRESS_EDITOR__;
+    if (!editor) throw new Error("Cannot inspect a missing editor");
+    const node = editor.nodes.get(id);
     if (!node) {
       return null;
     }
@@ -103,15 +105,15 @@ export const getNodeInspection = (
         height: "height" in node ? node.height : null,
         opacity: node.opacity,
         parentId: node.parentId,
-        rotation: node.transform?.rotation || 0,
+        rotation: node.type === "empty" ? 0 : node.transform.rotation,
         shape: node.type === "shape" ? node.shape : null,
         type: node.type,
-        visible: node.visible !== false,
+        visible: node.visible,
         width: "width" in node ? node.width : null,
       },
       position: {
-        x: node.transform?.x || 0,
-        y: node.transform?.y || 0,
+        x: node.type === "empty" ? 0 : node.transform.x,
+        y: node.type === "empty" ? 0 : node.transform.y,
       },
     };
   }, nodeId);
@@ -123,6 +125,9 @@ export const expectCheck = (
   expected: unknown,
   compare: (received: unknown, wanted: unknown) => boolean = isDeepStrictEqual
 ) => {
+  if (!validObservation(actual) || !validObservation(expected)) {
+    throw new Error(`${label}: missing or invalid observation`);
+  }
   const check = {
     actual,
     expected,
@@ -142,6 +147,9 @@ export const expectClose = (
   expected: number,
   tolerance = 3
 ) => {
+  if (!Number.isFinite(tolerance) || tolerance < 0) {
+    throw new Error(`${label}: invalid tolerance`);
+  }
   expectCheck(
     checks,
     label,
@@ -170,3 +178,11 @@ export const nodeIdsByType = (state: ScenarioEditorState, type: string) =>
   state.nodes.filter((node) => node.type === type).map((node) => node.id);
 
 export { findEmptyCanvasPoint };
+
+const validObservation = (value: unknown): boolean => {
+  if (typeof value === "number") return Number.isFinite(value);
+  if (value && typeof value === "object") {
+    return Object.values(value).every(validObservation);
+  }
+  return value !== undefined;
+};

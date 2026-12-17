@@ -59,12 +59,18 @@ share the whole run folder including its fixture. Read `index.md` and each scena
 
 ## Reading results
 
-The report separates direct observations from the verdict:
+Each scenario writes `report.json` and `report.md` with the revision and
+observations. Both include the replay command. A `-dirty`
+revision includes local tracked changes, so save the diff for exact replay.
+
+A mismatch is `failed`. Missing evidence, an interrupted run or a journey
+with only fixture checks is `inconclusive`. Both exit nonzero. Inspect the
+last checkpoint and trace before attributing a failure to the editor.
 
 - `Actual vs expected` lists every objective check and its pass/fail result.
 - Checkpoint PNGs show the clean product surface; the pointer overlay is hidden
   for these stills and remains visible in recordings.
-- A failed journey keeps `failure.png` and `failure-trace.zip` when Playwright
+- An unsuccessful journey keeps `failure.png` and `failure-trace.zip` when Playwright
   can produce them. The trace is for inspecting the last browser state, not a
   substitute for the failed check.
 - A passed scenario is a verdict only after the native fixture opened, the

@@ -8,7 +8,8 @@ export interface ScenarioReport {
   error: string | null;
   id: string;
   screenshots: string[];
-  status: "failed" | "passed";
+  revision: string;
+  status: "failed" | "inconclusive" | "passed";
   trace: string | null;
   video: string | null;
 }
@@ -24,12 +25,15 @@ export const writeScenarioReport = async (
   fixturePath: string
 ) => {
   const reportPath = path.join(reportDirectory, "report.md");
+  const replayCommand = `bun run scenario ${report.id}`;
   const lines = [
     `# ${report.id}`,
     "",
     report.description,
     "",
     `Status: **${report.status}**`,
+    `Revision: ${report.revision}`,
+    `Replay: \`${replayCommand}\``,
     "",
     "## Evidence",
     "",
@@ -63,7 +67,7 @@ export const writeScenarioReport = async (
   await writeFile(reportPath, `${lines.join("\n")}\n`);
   await writeFile(
     path.join(reportDirectory, "report.json"),
-    `${JSON.stringify({ ...report, fixturePath }, null, 2)}\n`
+    `${JSON.stringify({ ...report, fixturePath, replayCommand }, null, 2)}\n`
   );
   return reportPath;
 };

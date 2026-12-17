@@ -137,13 +137,20 @@ export const saveReopen = async ({
     .getByTestId("canvas-stage")
     .waitFor({ state: "visible", timeout: 60_000 });
   await waitFor(page, () =>
-    Boolean(window.__PUNCHPRESS_EDITOR__?.nodes.get("save-target"))
+    Boolean(window.__PUNCHPRESS_EDITOR__?.nodes.get("stress-hero"))
   );
   const reopened = await getBridgeSnapshot(page);
   const reopenedState = await getScenarioState(page);
   const reopenedNode = reopenedState.nodes.find(
     (node) => node.id === STRESS_IDS.save
   );
+  expectCheck(
+    checks,
+    "reopen restores the saved layer",
+    reopenedNode?.id ?? null,
+    STRESS_IDS.save
+  );
+  if (!reopenedNode) return;
   expectCheck(
     checks,
     "Open reads the saved design through the native bridge",
@@ -153,27 +160,27 @@ export const saveReopen = async ({
   expectClose(
     checks,
     "reopened node keeps saved x",
-    reopenedNode?.x || 0,
+    reopenedNode.x,
     moved.after.x,
     1
   );
   expectClose(
     checks,
     "reopened node keeps saved y",
-    reopenedNode?.y || 0,
+    reopenedNode.y,
     moved.after.y,
     1
   );
   expectCheck(
     checks,
     "reopened node x remains changed",
-    Math.abs((reopenedNode?.x || 0) - before.x) > 1,
+    Math.abs(reopenedNode.x - before.x) > 1,
     true
   );
   expectCheck(
     checks,
     "reopened node y remains changed",
-    Math.abs((reopenedNode?.y || 0) - before.y) > 1,
+    Math.abs(reopenedNode.y - before.y) > 1,
     true
   );
   expectCheck(

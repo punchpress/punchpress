@@ -50,17 +50,18 @@ export const selectionModifiers = async ({
   await page.mouse.up();
   await page.keyboard.up("Shift");
   const moved = await getNodeSnapshot(page, STRESS_IDS.selection);
+  if (!moved) throw new Error("Selection target missing after drag");
   const zoom = (await getScenarioState(page)).zoom;
   expectClose(
     checks,
     "Shift drag moves on one screen axis",
-    (moved?.x || 0) - before.x,
+    moved.x - before.x,
     120 / zoom
   );
   expectClose(
     checks,
     "Shift drag locks the world y coordinate",
-    moved?.y || 0,
+    moved.y,
     before.y,
     1
   );
@@ -69,8 +70,9 @@ export const selectionModifiers = async ({
   await page.keyboard.press("ControlOrMeta+z");
   await waitFor(page, () => !window.__PUNCHPRESS_EDITOR__?.history.canUndo);
   const undone = await getNodeSnapshot(page, STRESS_IDS.selection);
-  expectClose(checks, "keyboard undo restores x", undone?.x || 0, before.x, 1);
-  expectClose(checks, "keyboard undo restores y", undone?.y || 0, before.y, 1);
+  if (!undone) throw new Error("Selection target missing after undo");
+  expectClose(checks, "keyboard undo restores x", undone.x, before.x, 1);
+  expectClose(checks, "keyboard undo restores y", undone.y, before.y, 1);
 
   await disableSnapping(page);
   const beforeAltState = await getScenarioState(page);

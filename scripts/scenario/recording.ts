@@ -159,20 +159,13 @@ export const installScenarioRecording = async (
 
 export const getBridgeSnapshot = (page: Page) =>
   page.evaluate(() => {
-    return (
-      (
-        window as typeof window & {
-          __PUNCHPRESS_SCENARIO__?: {
-            snapshot: () => ScenarioBridgeSnapshot;
-          };
-        }
-      ).__PUNCHPRESS_SCENARIO__?.snapshot() ?? {
-        openCalls: 0,
-        saveCalls: 0,
-        savedBytes: 0,
-        savedFileName: null,
+    const bridge = (
+      window as typeof window & {
+        __PUNCHPRESS_SCENARIO__?: { snapshot: () => ScenarioBridgeSnapshot };
       }
-    );
+    ).__PUNCHPRESS_SCENARIO__;
+    if (!bridge) throw new Error("Missing scenario file bridge");
+    return bridge.snapshot();
   });
 
 export const setOverlayVisible = (page: Page, visible: boolean) =>

@@ -3,7 +3,8 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "@playwright/test";
-import type { CheckRecord } from "./actions";
+import { verificationRevision } from "../verification-revision";
+import { type CheckRecord, ScenarioCheckError } from "./actions";
 import { verifyStressFixture } from "./baseline";
 import {
   captureCheckpoint,
@@ -93,7 +94,9 @@ const runScenario = async (
   const scenarioDirectory = path.join(artifactDirectory, scenario.id);
   const screenshotDirectory = path.join(scenarioDirectory, "screenshots");
   await mkdir(screenshotDirectory, { recursive: true });
+  const revision = verificationRevision();
   const checks: CheckRecord[] = [];
+  let status: ScenarioReport["status"] = "inconclusive";
   const screenshots: string[] = [];
   const context = await browser.newContext({
     baseURL,
@@ -122,8 +125,13 @@ const runScenario = async (
     await openStressDocument(page);
     await checkpoint("00-open");
     await verifyStressFixture(page, checks);
+    const baselineChecks = checks.length;
     await scenario.run({ checkpoint, checks, page });
+    if (checks.length === baselineChecks)
+      throw new Error("No scenario checks ran");
+    status = "passed";
   } catch (caught) {
+    if (caught instanceof ScenarioCheckError) status = "failed";
     error = caught instanceof Error ? caught.message : String(caught);
     try {
       await checkpoint("failure");
@@ -158,7 +166,8 @@ const runScenario = async (
     error,
     id: scenario.id,
     screenshots,
-    status: error ? "failed" : "passed",
+    revision,
+    status,
     trace,
     video,
   };
@@ -221,7 +230,7 @@ const main = async () => {
     reports,
     evidenceFixture(artifactDirectory)
   );
-  const failed = reports.some((report) => report.status === "failed");
+  const failed = reports.some((report) => report.status !== "passed");
   console.log(
     `[scenario] evidence: ${path.join(artifactDirectory, "index.html")}`
   );
