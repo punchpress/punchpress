@@ -17,7 +17,6 @@ import { getNow } from "./brush-runtime";
 import {
   buildPresentationViewport,
   commitPreparedRasterStroke,
-  includePresentationPointBounds,
   type RasterStrokeSessionHost,
   resolveImmediateRasterSurface,
   startPreparedRasterStroke,
@@ -46,7 +45,6 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
   private node: ImageNodeDocument;
   private operation: RasterOperation;
   private pendingPoints: RasterPoint[];
-  private presentationDirtyBounds: RasterTarget["bounds"] | null = null;
   private settings: RasterStrokeSettings;
   private startedAt: number;
   private stroke: ReturnType<typeof createRasterStroke> | null = null;
@@ -80,7 +78,6 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
     const materialized = tool.editor.nodes.get(node.id);
     this.node = materialized?.type === "image" ? materialized : node;
     this.target = getRasterStrokeTarget(tool.editor, this.node);
-    this.includePresentationPoint(point);
 
     const immediate = resolveImmediateRasterSurface({
       editor: this.tool.editor,
@@ -114,7 +111,6 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
       return;
     }
 
-    this.includePresentationPoint(point);
     if (this.stroke) {
       this.stroke.append([getImageLocalPoint(this.node, point)]);
       return;
@@ -130,9 +126,6 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
 
     const points = inputs.map(({ point }) => point);
 
-    for (const point of points) {
-      this.includePresentationPoint(point);
-    }
     if (this.stroke) {
       this.stroke.append(
         points.map((point) => getImageLocalPoint(this.node, point))
@@ -173,11 +166,7 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
   }
 
   getPresentationViewport() {
-    return buildPresentationViewport(
-      this.node,
-      this.target,
-      this.presentationDirtyBounds
-    );
+    return buildPresentationViewport(this.node, this.target);
   }
 
   getCommittedDocumentNodes() {
@@ -251,23 +240,6 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
 
     this.stroke = stroke;
     this.pendingPoints = [];
-  }
-
-  private includePresentationPoint(point: RasterPoint) {
-    const nextBounds = includePresentationPointBounds({
-      currentBounds: this.presentationDirtyBounds,
-      node: this.node,
-      point,
-      settings: this.settings,
-      target: this.target,
-    });
-
-    if (!nextBounds) {
-      return;
-    }
-
-    this.presentationDirtyBounds = nextBounds;
-    this.tool.editor.selection.preview.notifyInteractionChanged();
   }
 
   private commitPreparedStroke() {

@@ -907,7 +907,7 @@ test(
 );
 
 test(
-  "held Frame Brush stroke is visible beyond committed tight Raster bounds",
+  "a single Brush move past a Frame edge paints up to the edge before release",
   { tag: ["@raster"] },
   async ({ page }) => {
     await gotoEditor(page);
@@ -1000,11 +1000,11 @@ test(
       y: 20,
     });
     const end = await getRasterScreenPoint(page, "live-frame-raster", {
-      x: 100,
+      x: 240,
       y: 20,
     });
     const sample = await getRasterScreenPoint(page, "live-frame-raster", {
-      x: 90,
+      x: 190,
       y: 20,
     });
 
@@ -1014,7 +1014,7 @@ test(
     await residentCanvas.evaluate((canvas) => {
       canvas.dataset.surfaceIdentity = "live-frame-stable-canvas";
     });
-    await page.mouse.move(end.x, end.y, { steps: 12 });
+    await page.mouse.move(end.x, end.y);
     await page.evaluate(
       () =>
         new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
@@ -1054,15 +1054,14 @@ test(
       await image.decode();
       return { width: image.naturalWidth, height: image.naturalHeight };
     });
-    expect(saved.width).toBeGreaterThan(100);
-    expect(saved.width).toBeLessThan(120);
+    expect(saved.width).toBe(200);
     expect(saved.height).toBe(40);
     await expect(residentCanvas).toHaveAttribute("width", String(saved.width));
     const colors = await residentCanvas.evaluate(
       (canvas: HTMLCanvasElement) => {
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("Missing canvas");
-        return [5, 90].map((x) =>
+        return [5, 190].map((x) =>
           Array.from(ctx.getImageData(x, 20, 1, 1).data)
         );
       }

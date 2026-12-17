@@ -46,6 +46,9 @@ off-plane distance; outside-only gestures allocate nothing):
   are tight. Crop stores a writable rectangle matching the local image bounds.
   Brush and Eraser respect both that rectangle and the Frame clip polygon.
   The source plane retains hidden pixels for later Crop and transform edits.
+- During a stroke the renderer shows the visible and writable areas of the
+  resident Canvas. This keeps thin strokes and segments crossing a Frame edge
+  visible between input samples. Only committed paint expands layer bounds.
 - `resolveSurface` returns the same Canvas-backed surface while resident; React
   never replaces an authoritative surface with a content-only decode. Inactive
   surfaces may encode and evict once no history entry depends on them; document

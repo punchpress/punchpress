@@ -12,7 +12,6 @@ import {
   expandFrameRasterToDirtyRegion,
   extendResidentSurface,
   getImageLocalPoint,
-  getRasterStrokeReach,
   getRasterStrokeTarget,
   type ManagedRasterStrokeSession,
   type RasterHistoryPatch,
@@ -96,54 +95,6 @@ export const resolveImmediateRasterSurface = ({
     surfaceExtension,
     target: nextTarget,
   };
-};
-
-export const includePresentationPointBounds = ({
-  currentBounds,
-  node,
-  point,
-  settings,
-  target,
-}: {
-  currentBounds: RasterTarget["bounds"] | null;
-  node: ImageNodeDocument;
-  point: RasterPoint;
-  settings: RasterStrokeSettings;
-  target: RasterTarget;
-}): RasterTarget["bounds"] | null => {
-  const localPoint = getImageLocalPoint(node, point);
-  const radius = getRasterStrokeReach(settings);
-  const bounds = target.writableBounds ?? target.bounds;
-  const minX = Math.max(bounds.x, localPoint.x - radius);
-  const minY = Math.max(bounds.y, localPoint.y - radius);
-  const maxX = Math.min(bounds.x + bounds.width, localPoint.x + radius);
-  const maxY = Math.min(bounds.y + bounds.height, localPoint.y + radius);
-
-  if (maxX <= minX || maxY <= minY) {
-    return null;
-  }
-
-  const pointBounds = {
-    height: maxY - minY,
-    width: maxX - minX,
-    x: minX,
-    y: minY,
-  };
-  const nextBounds = currentBounds
-    ? unionRasterBounds(currentBounds, pointBounds)
-    : pointBounds;
-
-  if (
-    currentBounds &&
-    nextBounds.x === currentBounds.x &&
-    nextBounds.y === currentBounds.y &&
-    nextBounds.width === currentBounds.width &&
-    nextBounds.height === currentBounds.height
-  ) {
-    return null;
-  }
-
-  return nextBounds;
 };
 
 export const startPreparedRasterStroke = ({
@@ -263,13 +214,13 @@ export const commitPreparedRasterStroke = ({
 
 export const buildPresentationViewport = (
   node: ImageNodeDocument,
-  target: RasterTarget,
-  presentationDirtyBounds: RasterTarget["bounds"] | null
-) => ({
-  bounds: target.bounds,
-  clipBounds: [
-    { height: node.height, width: node.width, x: 0, y: 0 },
-    ...(presentationDirtyBounds ? [presentationDirtyBounds] : []),
-  ],
-  targetId: node.id,
-});
+  target: RasterTarget
+) => {
+  const visible = { height: node.height, width: node.width, x: 0, y: 0 };
+  const writable = target.writableBounds ?? visible;
+  return {
+    bounds: target.bounds,
+    clipBounds: [unionRasterBounds(visible, writable)],
+    targetId: node.id,
+  };
+};
