@@ -1,4 +1,5 @@
 import type { Editor } from "../../packages/engine/src/index";
+import { predictHit } from "./layer-checks";
 import type { RandomSource } from "./random";
 import type { FuzzAction } from "./types";
 
@@ -33,7 +34,9 @@ export const makeSelectionAction = (
       ? [first, random.pick(candidates)]
       : [first];
   const roll = random.next();
-  if (roll < 0.2) return { op: "probe-hit", index: first };
+  if (roll < 0.2) {
+    return { op: "probe-hit", index: pickHitTarget(editor, shapes, first) };
+  }
   if (roll < 0.45 && siblings.length) {
     const over = random.pick(siblings);
     const moving = [
@@ -83,4 +86,17 @@ export const makeSelectionAction = (
           angle: random.pick([90, -90, 45]),
         }),
   };
+};
+
+const pickHitTarget = (editor: Editor, shapes: number[], first: number) => {
+  const start = shapes.indexOf(first);
+  let center: number | undefined;
+  for (let offset = 0; offset < shapes.length; offset++) {
+    const index = shapes[(start + offset) % shapes.length];
+    const prediction = predictHit(editor, index);
+    if ("skipped" in prediction) continue;
+    if (index === first || prediction.hits.length > 1) return index;
+    center ??= index;
+  }
+  return center ?? first;
 };

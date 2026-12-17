@@ -86,10 +86,28 @@ export const probeHit = (
   action: FuzzAction,
   checked: Checked
 ) => {
-  const target = resolveNodeIndex(editor, action.index);
-  if (target.type !== "shape" || target.parentId !== "root") {
-    checked({ skipped: "target is not a root shape" });
+  const prediction = predictHit(editor, action.index);
+  if ("skipped" in prediction) {
+    checked(prediction);
     return;
+  }
+  verify(
+    editor.selection.getNodeIdAtPoint(prediction.point) ===
+      prediction.hits.at(-1),
+    "Hit test missed the frontmost shape center."
+  );
+  checked(prediction.hits.length > 1 ? "overlap-hit" : "center-hit");
+};
+
+export const predictHit = (
+  editor: Editor,
+  index: unknown
+):
+  | { point: { x: number; y: number }; hits: string[] }
+  | { skipped: string } => {
+  const target = resolveNodeIndex(editor, index);
+  if (target.type !== "shape" || target.parentId !== "root") {
+    return { skipped: "target is not a root shape" };
   }
   const { x, y } = target.transform;
   const hits = [];
@@ -112,18 +130,10 @@ export const probeHit = (
       b.width < 5 ||
       b.height < 5
     ) {
-      checked({ skipped: "cannot predict the top layer at this point" });
-      return;
+      return { skipped: "cannot predict the top layer at this point" };
     }
     hits.push(id);
   }
-  if (!hits.length) {
-    checked({ skipped: "no visible shape at the target" });
-    return;
-  }
-  verify(
-    editor.selection.getNodeIdAtPoint({ x, y }) === hits.at(-1),
-    "Hit test missed the frontmost shape center."
-  );
-  checked(hits.length > 1 ? "overlap-hit" : "center-hit");
+  if (!hits.length) return { skipped: "no visible shape at the target" };
+  return { point: { x, y }, hits };
 };

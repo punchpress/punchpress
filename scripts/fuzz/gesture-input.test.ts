@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 import { applyAction } from "./apply";
+import { makeSelectionAction } from "./generate-selection";
+import { RandomSource } from "./random";
 import { createSeededEditor } from "./scene";
 
 test("a Node press edits the pressed curve and a Pointer press exits editing", () => {
@@ -62,6 +64,30 @@ test("a hit probe distinguishes overlapping shapes from an unsupported target", 
       "overlap-hit",
       { skipped: "target is not a root shape" },
     ]);
+  } finally {
+    editor.dispose();
+  }
+});
+
+test("generated hit probes use a predictable overlap when other shapes are nested or obscured", () => {
+  const editor = createSeededEditor(5, "varied");
+  try {
+    editor.selection.set(editor.nodes.all.slice(2).map((node) => node.id));
+    editor.nodes.group();
+    const point = { x: 500, y: 500 };
+    editor.nodes.addShape(point, "ellipse");
+    editor.nodes.addText(point);
+    editor.tools.textEditing.finalize();
+
+    const random = new RandomSource(13);
+    const checks = new Set<unknown>();
+    for (let i = 0; i < 80; i++) {
+      const action = makeSelectionAction(editor, random);
+      if (action?.op === "probe-hit") {
+        applyAction(editor, action, (check) => checks.add(check));
+      }
+    }
+    expect(checks).toEqual(new Set(["overlap-hit"]));
   } finally {
     editor.dispose();
   }
