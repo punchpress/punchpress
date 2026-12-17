@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { parsePunchFile } from "../../packages/punch-schema/src/index";
+import { verificationRevision } from "../verification-revision";
 import { applyAction } from "./apply";
 import { makeFailure, FuzzError } from "./errors";
 import { generateAction } from "./generate";
@@ -33,6 +34,8 @@ export const runSweep = (options: SweepOptions): SweepLedger => {
     coverage: emptyCoverage(),
     run: {
       id: options.id,
+      revision: verificationRevision(),
+      replayCommand: `bun run fuzz -- --replay ${Bun.$.escape(`${options.artifactDir}/ledger.json`)} --repeat 3 --minimize`,
       seedCount: options.seedCount,
       seedStart: options.seedStart,
       startedAt: new Date().toISOString(),
@@ -102,9 +105,10 @@ const runCase = (
 
       let phase: "action" | "invariant" = "action";
       try {
-        const nextEditor = applyAction(editor, action, (check) =>
-          increment(coverage.checks, check)
-        );
+        const nextEditor = applyAction(editor, action, (check) => {
+          if (typeof check === "string") increment(coverage.checks, check);
+          else increment(coverage.skipped, `${action.op}: ${check.skipped}`);
+        });
         if (nextEditor !== editor) {
           editor.dispose();
           editor = nextEditor;
@@ -176,6 +180,7 @@ const emptyCoverage = (): CoverageSummary => ({
   casesFailed: 0,
   casesPassed: 0,
   checks: {},
+  skipped: {},
   nodeTypes: {},
   stepsExecuted: 0,
 });

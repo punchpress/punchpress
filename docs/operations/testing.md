@@ -22,7 +22,10 @@ flowchart TD
     A --> C[Design targeted fuzz campaign]
     B --> D[Verify behavior]
     C --> D
-    D --> E{Bug discovered?}
+    D --> H{Did the intended check run?}
+    H -->|No| I[Fix the setup or report inconclusive]
+    I -->|Retry| D
+    H -->|Yes| E{Bug discovered?}
     E -->|Yes| F[Reproduce, fix and add regression]
     F --> D
     E -->|No| G[Record evidence and finish]

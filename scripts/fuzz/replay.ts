@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { parsePunchFile } from "../../packages/punch-schema/src/index";
+import { verificationRevision } from "../verification-revision";
 import { applyAction } from "./apply";
 import { makeFailure, FuzzError } from "./errors";
 import { assertInvariants, documentHash, sessionHash } from "./inspect";
@@ -85,6 +86,7 @@ export const triageSweep = (ledger: SweepLedger, options: TriageOptions) => {
     findings,
     generatedAt: new Date().toISOString(),
     results,
+    revision: verificationRevision(),
     schemaVersion: 1,
   };
   writeTriageArtifacts(ledger, findings, triage, options.artifactDir);
@@ -92,6 +94,13 @@ export const triageSweep = (ledger: SweepLedger, options: TriageOptions) => {
 };
 
 const replayCase = (entry: CaseTrace, actions: FuzzAction[]): ReplayAttempt => {
+  if (entry.failure && !actions[entry.failure.step]) {
+    return {
+      divergence: "Saved trace is missing the failing action.",
+      failure: null,
+      status: "diverged",
+    };
+  }
   let editor = createSeededEditor(entry.seed, entry.scene);
   try {
     for (let step = 0; step < actions.length; step += 1) {
@@ -99,7 +108,10 @@ const replayCase = (entry: CaseTrace, actions: FuzzAction[]): ReplayAttempt => {
       const beforeHashes = editorHashes(editor);
       let phase: "action" | "invariant" = "action";
       try {
-        const nextEditor = applyAction(editor, action);
+        let skipped: string | undefined;
+        const nextEditor = applyAction(editor, action, (check) => {
+          if (typeof check !== "string") skipped = check.skipped;
+        });
         if (nextEditor !== editor) {
           editor.dispose();
           editor = nextEditor;
@@ -107,6 +119,17 @@ const replayCase = (entry: CaseTrace, actions: FuzzAction[]): ReplayAttempt => {
         phase = "invariant";
         assertInvariants(editor);
         parsePunchFile(editor.document.serialize());
+        if (
+          skipped &&
+          entry.failure?.step === step &&
+          entry.failure.phase === "action"
+        ) {
+          return {
+            divergence: `Step ${step} skipped a check: ${skipped}.`,
+            failure: null,
+            status: "diverged",
+          };
+        }
         const afterDocumentHash = documentHash(editor);
         const afterSessionHash = sessionHash(editor);
         const expectedStep = entry.steps[step];

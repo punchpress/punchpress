@@ -46,3 +46,23 @@ test("a box resize scales a shape around the opposite world corner or its center
     editor.dispose();
   }
 });
+
+test("a hit probe distinguishes overlapping shapes from an unsupported target", () => {
+  const editor = createSeededEditor(5, "varied");
+  try {
+    editor.nodes.addText({ x: 500, y: 500 });
+    editor.tools.textEditing.finalize();
+    const checks: unknown[] = [];
+    for (const index of [0, editor.nodes.all.length - 1]) {
+      applyAction(editor, { op: "probe-hit", index }, (check) =>
+        checks.push(check)
+      );
+    }
+    expect(checks).toEqual([
+      "overlap-hit",
+      { skipped: "target is not a root shape" },
+    ]);
+  } finally {
+    editor.dispose();
+  }
+});

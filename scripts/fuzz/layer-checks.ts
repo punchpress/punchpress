@@ -87,7 +87,10 @@ export const probeHit = (
   checked: Checked
 ) => {
   const target = resolveNodeIndex(editor, action.index);
-  if (target.type !== "shape" || target.parentId !== "root") return;
+  if (target.type !== "shape" || target.parentId !== "root") {
+    checked({ skipped: "target is not a root shape" });
+    return;
+  }
   const { x, y } = target.transform;
   const hits = [];
   for (const id of editor.nodes.getChildIds()) {
@@ -108,11 +111,16 @@ export const probeHit = (
       node.transform.y !== y ||
       b.width < 5 ||
       b.height < 5
-    )
+    ) {
+      checked({ skipped: "cannot predict the top layer at this point" });
       return;
+    }
     hits.push(id);
   }
-  if (!hits.length) return;
+  if (!hits.length) {
+    checked({ skipped: "no visible shape at the target" });
+    return;
+  }
   verify(
     editor.selection.getNodeIdAtPoint({ x, y }) === hits.at(-1),
     "Hit test missed the frontmost shape center."

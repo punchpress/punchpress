@@ -86,6 +86,7 @@ export interface CoverageSummary {
   casesFailed: number;
   casesPassed: number;
   checks: Record<string, number>;
+  skipped: Record<string, number>;
   nodeTypes: Record<string, number>;
   stepsExecuted: number;
 }
@@ -95,6 +96,8 @@ export interface SweepLedger {
   coverage: CoverageSummary;
   run: {
     id: string;
+    revision: string;
+    replayCommand: string;
     seedCount: number;
     seedStart: number;
     startedAt: string;

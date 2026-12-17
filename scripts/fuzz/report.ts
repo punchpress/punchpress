@@ -19,7 +19,7 @@ export const writeSweepArtifacts = (
 export const writeTriageArtifacts = (
   ledger: SweepLedger,
   findings: Finding[],
-  triage: { results: ReplayCaseResult[] },
+  triage: { results: ReplayCaseResult[]; revision: string },
   artifactDir: string
 ) => {
   writeFileSync(
@@ -28,7 +28,7 @@ export const writeTriageArtifacts = (
   );
   writeFileSync(
     `${artifactDir}/report.md`,
-    triageReport(ledger, findings, triage.results)
+    triageReport(ledger, findings, triage.results, triage.revision)
   );
   writeFileSync(
     `${artifactDir}/minimal-actions.json`,
@@ -50,10 +50,11 @@ const sweepReport = (ledger: SweepLedger) => {
   return [
     `# Editor fuzz sweep: ${ledger.run.id}`,
     "",
+    `Revision: ${ledger.run.revision}`,
     `Started: ${ledger.run.startedAt}`,
     `Seeds: ${ledger.run.seedStart}..${ledger.cases.at(-1)?.seed} (${ledger.cases.length} of ${ledger.run.seedCount} planned)`,
     `Steps per seed: ${ledger.run.stepsPerSeed}`,
-    `Cases: ${ledger.coverage.casesPassed} passed, ${ledger.coverage.casesFailed} failed`,
+    `Cases: ${ledger.coverage.casesPassed} without failures, ${ledger.coverage.casesFailed} failed`,
     `Steps executed: ${ledger.coverage.stepsExecuted}`,
     "",
     "This is the frozen sweep ledger. Failures are observations, not yet triaged verdicts.",
@@ -63,6 +64,8 @@ const sweepReport = (ledger: SweepLedger) => {
     coverageTable(ledger),
     "",
     "## Checks and node types",
+    "",
+    `Skipped (inconclusive): ${countSummary(ledger.coverage.skipped)}`,
     "",
     `Checks: ${countSummary(ledger.coverage.checks)}`,
     `Node types observed: ${countSummary(ledger.coverage.nodeTypes)}`,
@@ -75,7 +78,7 @@ const sweepReport = (ledger: SweepLedger) => {
     "",
     "Replay every reported case with:",
     "",
-    `\`bun run fuzz -- --replay .sync-data/editor-fuzz/${ledger.run.id}/ledger.json --repeat 3 --minimize\``,
+    `\`${ledger.run.replayCommand}\``,
     "",
     "The complete action sequences, per-step hashes, stacks, and raw JSONL traces are in `ledger.json` and `raw-traces.jsonl`.",
     "",
@@ -85,12 +88,15 @@ const sweepReport = (ledger: SweepLedger) => {
 const triageReport = (
   ledger: SweepLedger,
   findings: Finding[],
-  results: ReplayCaseResult[]
+  results: ReplayCaseResult[],
+  revision: string
 ) => {
   const cases = ledger.cases.filter((entry) => entry.failure);
   return [
     `# Editor fuzz triage: ${ledger.run.id}`,
     "",
+    `Baseline revision: ${ledger.run.revision ?? "unknown"}`,
+    `Replay revision: ${revision}`,
     `Baseline failures: ${cases.length}`,
     `Reproduced signature groups: ${findings.length}`,
     "",
@@ -101,10 +107,12 @@ const triageReport = (
       : findings.map(findingDetails).join("\n\n"),
     "",
     "## Reconciliation",
-    ...results.map(
-      (result) =>
-        `- Seed ${result.caseSeed}: ${result.status} (${result.repetitions.length} attempts)`
-    ),
+    ...results.map((result) => {
+      const reason = result.repetitions.find(
+        (attempt) => attempt.divergence
+      )?.divergence;
+      return `- Seed ${result.caseSeed}: ${result.status} (${result.repetitions.length} attempts)${reason ? ` — ${reason}` : ""}`;
+    }),
     "",
     "Every baseline failure is present in `triaged-ledger.json`, including duplicates, harness errors, intermittent cases, and cases that did not reproduce.",
     "",

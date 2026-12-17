@@ -44,6 +44,7 @@ const main = () => {
       artifactDir,
       casesFailed: ledger.coverage.casesFailed,
       casesPassed: ledger.coverage.casesPassed,
+      skipped: ledger.coverage.skipped,
       stepsExecuted: ledger.coverage.stepsExecuted,
     })
   );

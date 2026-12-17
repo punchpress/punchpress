@@ -14,13 +14,19 @@ import {
   shape,
   text,
 } from "./action-fields";
+import { type Checked, verify } from "./checks";
 import { FuzzError } from "./errors";
 import { documentHash, semanticDocument, stableStringify } from "./inspect";
-import { createEditor } from "./scene";
+import { createEditor, resolveNodeIndex } from "./scene";
 import type { FuzzAction } from "./types";
 
-export const drag = (editor: Editor, action: FuzzAction, cancel: boolean) => {
-  const target = resolveTarget(editor, action);
+export const drag = (
+  editor: Editor,
+  action: FuzzAction,
+  cancel: boolean,
+  checked: Checked
+) => {
+  const target = resolveNodeIndex(editor, action.index);
   editor.selection.set([target.id]);
   const before = cancel ? documentHash(editor) : null;
   const session = editor.selection.transform.beginDrag({
@@ -28,6 +34,7 @@ export const drag = (editor: Editor, action: FuzzAction, cancel: boolean) => {
     nodeIds: [target.id],
   });
   if (!session) {
+    checked({ skipped: "transform did not start" });
     return editor;
   }
   editor.selection.transform.updateDrag(session, {
@@ -38,20 +45,24 @@ export const drag = (editor: Editor, action: FuzzAction, cancel: boolean) => {
     snap: optionalBool(action, "snap"),
   });
   editor.selection.transform.endDrag(session, { cancel });
-  if (cancel && documentHash(editor) !== before) {
-    throw new FuzzError(
-      "product-error",
-      "action",
+  if (cancel) {
+    verify(
+      documentHash(editor) === before,
       "Canceled drag changed the document."
     );
+    checked("cancel-document");
   }
   return editor;
 };
 
-export const resize = (editor: Editor, action: FuzzAction) => {
-  const target = resolveTarget(editor, action);
+export const resize = (
+  editor: Editor,
+  action: FuzzAction,
+  checked: Checked
+) => {
+  const target = resolveNodeIndex(editor, action.index);
   if (target.type !== "shape") {
-    return;
+    throw harnessError("Expected a shape for resize.");
   }
   const bounds = editor.nodes.getTransformBounds(target.id);
   if (!bounds) {
@@ -77,6 +88,7 @@ export const resize = (editor: Editor, action: FuzzAction) => {
     nodeId: target.id,
   });
   if (!session) {
+    checked({ skipped: "transform did not start" });
     return;
   }
   editor.selection.transform.updateResize(session, {
@@ -89,11 +101,16 @@ export const resize = (editor: Editor, action: FuzzAction) => {
   void editor.selection.transform.commitResize(session);
 };
 
-export const rotate = (editor: Editor, action: FuzzAction) => {
-  const target = resolveTarget(editor, action);
+export const rotate = (
+  editor: Editor,
+  action: FuzzAction,
+  checked: Checked
+) => {
+  const target = resolveNodeIndex(editor, action.index);
   editor.selection.set([target.id]);
   const session = editor.selection.transform.beginRotate({ nodeId: target.id });
   if (!session) {
+    checked({ skipped: "transform did not start" });
     return;
   }
   editor.selection.transform.updateRotate(session, {
@@ -103,8 +120,12 @@ export const rotate = (editor: Editor, action: FuzzAction) => {
   editor.selection.transform.commitRotate(session);
 };
 
-export const editPath = (editor: Editor, action: FuzzAction) => {
-  const target = resolveTarget(editor, action);
+export const editPath = (
+  editor: Editor,
+  action: FuzzAction,
+  checked?: Checked
+) => {
+  const target = resolveNodeIndex(editor, action.index);
   const pointRef = actionPoint(action);
   editor.selection.set([target.id]);
   editor.tools.setActive("node");
@@ -131,6 +152,8 @@ export const editPath = (editor: Editor, action: FuzzAction) => {
         target.id,
         pointRef
       );
+    } else {
+      checked?.({ skipped: "point cannot be rounded" });
     }
   } else {
     throw harnessError(`Invalid path operation: ${operation}`);
@@ -140,9 +163,9 @@ export const editPath = (editor: Editor, action: FuzzAction) => {
 };
 
 export const editText = (editor: Editor, action: FuzzAction) => {
-  const target = resolveTarget(editor, action);
+  const target = resolveNodeIndex(editor, action.index);
   if (target.type !== "text") {
-    return;
+    throw harnessError("Expected text for editing.");
   }
   editor.tools.setActive("text");
   editor.tools.textEditing.start(target);
@@ -178,29 +201,31 @@ export const placement = (editor: Editor, action: FuzzAction) => {
   editor.tools.setActive("pointer");
 };
 
-export const historyRoundtrip = (editor: Editor, action: FuzzAction) => {
-  const target = resolveTarget(editor, action);
+export const historyRoundtrip = (
+  editor: Editor,
+  action: FuzzAction,
+  checked: Checked
+) => {
+  const target = resolveNodeIndex(editor, action.index);
   editor.selection.set([target.id]);
   const before = documentHash(editor);
   editor.selection.transform.moveBy(point(action, "delta"));
   const moved = documentHash(editor);
-  if (before === moved) return;
+  if (before === moved) {
+    checked({ skipped: "move did not change the document" });
+    return;
+  }
   editor.history.undo();
-  if (documentHash(editor) !== before) {
-    throw new FuzzError(
-      "product-error",
-      "action",
-      "Undo did not restore the pre-move document."
-    );
-  }
+  verify(
+    documentHash(editor) === before,
+    "Undo did not restore the pre-move document."
+  );
   editor.history.redo();
-  if (documentHash(editor) !== moved) {
-    throw new FuzzError(
-      "product-error",
-      "action",
-      "Redo did not restore the moved document."
-    );
-  }
+  verify(
+    documentHash(editor) === moved,
+    "Redo did not restore the moved document."
+  );
+  checked("move-undo-redo");
 };
 
 export const saveReopen = (editor: Editor) => {
@@ -208,16 +233,11 @@ export const saveReopen = (editor: Editor) => {
   const reopened = createEditor();
   try {
     reopened.document.load(serialized);
-    if (
-      stableStringify(semanticDocument(editor)) !==
-      stableStringify(semanticDocument(reopened))
-    ) {
-      throw new FuzzError(
-        "product-error",
-        "action",
-        "Save/reopen changed the semantic document."
-      );
-    }
+    verify(
+      stableStringify(semanticDocument(editor)) ===
+        stableStringify(semanticDocument(reopened)),
+      "Save/reopen changed the semantic document."
+    );
   } catch (error) {
     reopened.dispose();
     throw error;
@@ -243,23 +263,6 @@ export const pressNode = (
     node: target,
     point,
   });
-};
-
-const resolveTarget = (editor: Editor, action: FuzzAction) => {
-  const index = action.index;
-  if (
-    typeof index !== "number" ||
-    !Number.isInteger(index) ||
-    index < 0 ||
-    index >= editor.nodes.all.length
-  ) {
-    throw harnessError(`Invalid node index: ${String(index)}`);
-  }
-  const target = editor.nodes.all[index];
-  if (!target) {
-    throw harnessError(`Missing node at index: ${index}`);
-  }
-  return target;
 };
 
 const isPlacementSession = (value: unknown): value is NodePlacementSession => {

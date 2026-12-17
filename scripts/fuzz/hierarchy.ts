@@ -1,9 +1,10 @@
 import type { Editor } from "../../packages/engine/src/index";
-import { verify } from "./checks";
+import { type Checked, verify } from "./checks";
 
 export const checkArrangement = (
   editor: Editor,
-  changeHierarchy: () => void
+  changeHierarchy: () => void,
+  checked: Checked
 ) => {
   const artwork = editor.nodes.all
     .filter(
@@ -24,4 +25,9 @@ export const checkArrangement = (
       "Hierarchy edit changed world bounds of existing artwork."
     );
   }
+  checked(
+    artwork.length && artwork.every(({ bounds }) => bounds)
+      ? "hierarchy-geometry"
+      : { skipped: "missing artwork bounds for comparison" }
+  );
 };

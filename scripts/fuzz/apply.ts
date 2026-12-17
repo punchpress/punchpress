@@ -19,7 +19,7 @@ import {
   rotate,
   saveReopen,
 } from "./apply-transforms";
-import { verify as assertOutcome } from "./checks";
+import { type Checked, verify as assertOutcome } from "./checks";
 import { runGesture } from "./gesture";
 import { checkArrangement } from "./hierarchy";
 import { dropLayers, probeHit } from "./layer-checks";
@@ -29,7 +29,7 @@ import type { FuzzAction } from "./types";
 export const applyAction = (
   editor: Editor,
   action: FuzzAction,
-  checked: (key: string) => void = () => undefined
+  checked: Checked = () => undefined
 ): Editor => {
   switch (action.op) {
     case "gesture":
@@ -100,24 +100,25 @@ export const applyAction = (
           (index) => resolveNodeIndex(editor, index).id
         )
       );
-      checkArrangement(editor, () => editor.nodes.group());
-      checked("hierarchy-geometry");
+      checkArrangement(editor, () => editor.nodes.group(), checked);
       return editor;
     case "ungroup":
-      checkArrangement(editor, () =>
-        editor.nodes.ungroup(node(editor, action).id)
+      checkArrangement(
+        editor,
+        () => editor.nodes.ungroup(node(editor, action).id),
+        checked
       );
-      checked("hierarchy-geometry");
       return editor;
     case "reparent": {
       const child = node(editor, action);
       const parentIndex = integer(action, "parentIndex");
       const parentId =
         parentIndex < 0 ? "root" : resolveNodeIndex(editor, parentIndex).id;
-      checkArrangement(editor, () =>
-        editor.nodes.moveToParent(child.id, parentId)
+      checkArrangement(
+        editor,
+        () => editor.nodes.moveToParent(child.id, parentId),
+        checked
       );
-      checked("hierarchy-geometry");
       return editor;
     }
     case "reorder": {
@@ -142,19 +143,19 @@ export const applyAction = (
       editor.nodes.toggleVisibility(node(editor, action).id);
       return editor;
     case "move":
-      return drag(editor, action, false);
+      return drag(editor, action, false, checked);
     case "cancel-drag":
-      return drag(editor, action, true);
+      return drag(editor, action, true, checked);
     case "artboard-drag":
-      return drag(editor, action, false);
+      return drag(editor, action, false, checked);
     case "resize":
-      resize(editor, action);
+      resize(editor, action, checked);
       return editor;
     case "rotate":
-      rotate(editor, action);
+      rotate(editor, action, checked);
       return editor;
     case "edit-path":
-      editPath(editor, action);
+      editPath(editor, action, checked);
       return editor;
     case "edit-text":
       editText(editor, action);
@@ -163,10 +164,13 @@ export const applyAction = (
       placement(editor, action);
       return editor;
     case "history-roundtrip":
-      historyRoundtrip(editor, action);
+      historyRoundtrip(editor, action, checked);
       return editor;
-    case "save-reopen":
-      return saveReopen(editor);
+    case "save-reopen": {
+      const reopened = saveReopen(editor);
+      checked("save-reopen");
+      return reopened;
+    }
     case "undo":
       editor.history.undo();
       return editor;
@@ -204,11 +208,7 @@ const indexes = (editor: Editor, action: FuzzAction) => {
   });
 };
 
-const verifyNodePress = (
-  editor: Editor,
-  id: string,
-  checked: (key: string) => void
-) => {
+const verifyNodePress = (editor: Editor, id: string, checked: Checked) => {
   const editing = editor.tools.pathEditing;
   if (editing.canStart(id) && !editor.tools.textEditing.nodeId) {
     assertOutcome(
@@ -216,5 +216,7 @@ const verifyNodePress = (
       "Node tool did not enter editing on the pressed curve."
     );
     checked("node-edit-target");
+  } else {
+    checked({ skipped: "path editing unavailable" });
   }
 };
