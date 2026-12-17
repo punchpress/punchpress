@@ -77,18 +77,21 @@ export const materializeBrushTarget = (
   targetNode: ImageNodeDocument
 ) => {
   const existingNode = editor.nodes.get(targetNode.id);
+  if (existingNode?.type === "image") return;
+
   const activeTool = editor.tools.active;
-
-  if (existingNode?.type === "image") {
-    return targetNode;
-  }
-
+  const activeLayer = editor.nodes.activeLayerId;
+  const selected = editor.selection.ids;
   if (existingNode?.type === "empty") {
     editor.getState().replaceNodeBlocks([existingNode.id], [targetNode]);
-    return targetNode;
+  } else {
+    editor.getState().insertNodes([targetNode]);
+    editor.getState().setActiveTool(activeTool);
   }
 
-  editor.getState().insertNodes([targetNode]);
-  editor.getState().setActiveTool(activeTool);
-  return targetNode;
+  return () => {
+    if (activeLayer && selected.length === 0)
+      editor.getState().selectNode(activeLayer);
+    editor.getState().selectNodes(selected);
+  };
 };

@@ -188,7 +188,8 @@ export const getLockedTargetProjection = (
 export const makeRasterSessionIdempotent = <
   Session extends ManagedRasterStrokeSession,
 >(
-  session: Session
+  session: Session,
+  onEnd?: () => void
 ): Session => {
   const cancel = session.cancel.bind(session);
   const complete = session.complete.bind(session);
@@ -201,6 +202,7 @@ export const makeRasterSessionIdempotent = <
   session.cancel = () => {
     if (state === "active") {
       state = "cancelled";
+      onEnd?.();
       cancel();
     }
   };
@@ -209,6 +211,7 @@ export const makeRasterSessionIdempotent = <
       return completion;
     }
     state = "completed";
+    onEnd?.();
     const result = complete(input);
     completion = Promise.resolve(result);
     return result;

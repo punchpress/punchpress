@@ -40,7 +40,8 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
   private committedDocumentNodes: readonly NodeDocument[];
   private completed = false;
   private completionPoint: RasterPoint | null = null;
-  private historyMark: string | null;
+  private readonly historyMark: string;
+  private readonly restoreSelection: (() => void) | undefined;
   private isNewBlankTarget: boolean;
   private node: ImageNodeDocument;
   private operation: RasterOperation;
@@ -73,9 +74,9 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
       operation === "erase" ? "erase brush stroke" : "paint brush stroke"
     );
 
-    tool.editor.run(() => {
-      materializeBrushTarget(tool.editor, node);
-    });
+    this.restoreSelection = tool.editor.run(() =>
+      materializeBrushTarget(tool.editor, node)
+    );
     const materialized = tool.editor.nodes.get(node.id);
     this.node = materialized?.type === "image" ? materialized : node;
     this.target = getRasterStrokeTarget(tool.editor, this.node);
@@ -197,8 +198,10 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
 
   private revert() {
     this.discardSurfaceExtension();
-    if (this.historyMark) {
-      this.tool.editor.history.revertToMark(this.historyMark);
+    const { editor } = this.tool;
+    const restore = editor.nodes.activeLayerId === this.node.id;
+    if (editor.history.revertToMark(this.historyMark) && restore) {
+      this.restoreSelection?.();
     }
   }
 
@@ -275,7 +278,7 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
 
     const commit = commitPreparedRasterStroke({
       completionPoint: this.completionPoint,
-      discardSurfaceExtension: () => this.discardSurfaceExtension(),
+      revert: () => this.revert(),
       editor: this.tool.editor,
       historyMark: this.historyMark,
       node: this.node,
@@ -285,9 +288,7 @@ export class StableRasterStrokeSession implements ManagedRasterStrokeSession {
       target: this.target,
     });
 
-    if (commit) {
-      this.tool.clearActiveSession(this);
-    }
+    this.tool.clearActiveSession(this);
 
     return commit;
   }

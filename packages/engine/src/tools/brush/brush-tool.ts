@@ -1,6 +1,8 @@
 import type { Editor } from "../../editor";
 import {
   DEFAULT_BRUSH_SETTINGS,
+  makeRasterSessionIdempotent,
+  type ManagedRasterStrokeSession,
   type RasterOperation,
   type RasterPoint,
   type RasterStrokeSettings,
@@ -29,6 +31,7 @@ type BrushPointerInput = {
 };
 
 export class BrushTool extends Tool {
+  private preview: ManagedRasterStrokeSession | null = null;
   private last: {
     id: string | null;
     point: RasterPoint;
@@ -48,7 +51,7 @@ export class BrushTool extends Tool {
   }
 
   get activeSession() {
-    return this.runtime.activeSession;
+    return this.preview ?? this.runtime.activeSession;
   }
 
   getSettings(): RasterStrokeSettings {
@@ -62,7 +65,13 @@ export class BrushTool extends Tool {
   }
 
   hasActiveSession() {
-    return this.runtime.hasActiveSession();
+    return Boolean(this.activeSession);
+  }
+
+  onDeactivate() {
+    if (!this.activeSession) return false;
+    this.activeSession.cancel();
+    return true;
   }
 
   get toolId() {
@@ -83,7 +92,9 @@ export class BrushTool extends Tool {
     }
 
     if (isBrushResizeGesture(event)) {
-      return startBrushResizeSession(this.editor, this.toolId, point);
+      return this.trackPreview(
+        startBrushResizeSession(this.editor, this.toolId, point)
+      );
     }
 
     const { paint } = this.editor.pixelSelection;
@@ -108,11 +119,13 @@ export class BrushTool extends Tool {
     if (start !== point) session.update({ point });
     const complete = session.complete.bind(session);
     session.complete = (input: { point: RasterPoint }) => {
-      this.last = {
-        point: input.point,
-        id: this.editor.nodes.activeLayerId,
-        target,
-      };
+      if (session === this.activeSession) {
+        this.last = {
+          point: input.point,
+          id: this.editor.nodes.activeLayerId,
+          target,
+        };
+      }
       return complete(input);
     };
     return session;
@@ -120,11 +133,12 @@ export class BrushTool extends Tool {
 
   beginStroke({ point }: { point: RasterPoint }) {
     if (this.editor.pixelSelection.isQuickMask) {
-      return beginQuickMaskStroke(this.editor, {
+      const preview = beginQuickMaskStroke(this.editor, {
         operation: this.operation,
         point,
         settings: this.getSettings(),
       });
+      return preview && this.trackPreview(preview);
     }
 
     return this.runtime.beginStroke({
@@ -132,6 +146,13 @@ export class BrushTool extends Tool {
       point,
       settings: this.getSettings(),
     });
+  }
+
+  private trackPreview<T extends ManagedRasterStrokeSession>(session: T) {
+    this.preview = makeRasterSessionIdempotent(session, () => {
+      if (this.preview === session) this.preview = null;
+    });
+    return session;
   }
 
   getShortcuts() {

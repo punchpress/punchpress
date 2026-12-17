@@ -34,6 +34,22 @@ describe("Brush resize drag", () => {
     expect(editor.nodes.all.length).toBe(nodeCount);
   });
 
+  test("switching tools during a size drag ignores later motion and release", () => {
+    const editor = new Editor();
+    editor.tools.setActive("brush");
+    editor.tools.setBrushSettings({ size: 40 }, "brush");
+    const session = startResize(editor);
+    session.update({ point: { x: 140, y: 100 } });
+    expect(editor.tools.getBrushSettings("brush")?.size).toBe(120);
+
+    editor.tools.setActive("pointer");
+    session.update({ point: { x: 150, y: 100 } });
+    session.complete({ point: { x: 180, y: 100 } });
+
+    expect(editor.tools.getBrushSettings("brush")?.size).toBe(40);
+    expect(editor.tools.brushResizeAnchor).toBeNull();
+  });
+
   test("cancelling a resize drag restores the starting size", () => {
     const editor = new Editor();
     editor.tools.setActive("brush");

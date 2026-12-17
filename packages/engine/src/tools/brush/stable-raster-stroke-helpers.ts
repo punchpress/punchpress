@@ -210,7 +210,7 @@ export const startPreparedRasterStroke = ({
 
 export const commitPreparedRasterStroke = ({
   completionPoint,
-  discardSurfaceExtension,
+  revert,
   editor,
   historyMark,
   node,
@@ -220,9 +220,9 @@ export const commitPreparedRasterStroke = ({
   target,
 }: {
   completionPoint: RasterPoint | null;
-  discardSurfaceExtension: () => void;
+  revert: () => void;
   editor: Editor;
-  historyMark: string | null;
+  historyMark: string;
   node: ImageNodeDocument;
   operation: RasterOperation;
   stroke: ReturnType<typeof createRasterStroke>;
@@ -237,12 +237,9 @@ export const commitPreparedRasterStroke = ({
     stroke.commit()
   );
 
-  if (!commit?.patch) {
-    discardSurfaceExtension();
-  }
-
-  if (!commit) {
-    return null;
+  if (!commit?.dirtyRegion && !commit?.patch) {
+    revert();
+    return commit;
   }
 
   const rebase =
@@ -256,12 +253,10 @@ export const commitPreparedRasterStroke = ({
   ]);
   const checkpoints = editor.rasterCheckpoints;
 
-  if (historyMark) {
-    editor.history.commit(
-      historyMark,
-      patch ? checkpoints.track(node.id, patch) : undefined
-    );
-  }
+  editor.history.commit(
+    historyMark,
+    patch ? checkpoints.track(node.id, patch) : undefined
+  );
   checkpoints.markChanged(node.id);
   return commit;
 };
