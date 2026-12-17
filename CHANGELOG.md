@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.24.1 - 2026-12-16
+
+- Switching between multi-layer selections with many colors in Properties is up to 1.7x faster, opening color pickers and fill, stroke or effect settings on demand instead of building every popup ahead of time.
+- Importing large 2,000-path SVGs runs up to 1.6x faster, and dense imported SVG groups now stay collapsed in Layers so the list stays clean.
+- Saving large multi-frame designs runs up to 2.9x faster when writing editable frames, and re-saving an unchanged .design file completes in about 1 ms instead of 170 ms.
+- Working with large 600-layer canvases and Layers lists feels noticeably snappier, with up to 2.7x faster canvas mounts, 11.7x faster Layers scrolling at 60 FPS and 3.8x faster layer drags.
+
 ## v0.24.0 - 2026-12-16
 
 - Press Control-Tab to switch documents, ⌘1 through ⌘8 to jump to a tab, or ⌘9 to go to the last one. Find all the tab shortcuts in Settings → Shortcuts.
