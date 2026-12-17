@@ -87,6 +87,7 @@ const LayerRowSettings = ({
 }) => {
   const [open, setOpen] = useState(false);
   const openedByKeyboardRef = useRef(false);
+  const popupRef = useRef<HTMLDivElement>(null);
   const { anchor, setTrigger } = usePanelAnchor();
   const triggerClassName = summary
     ? "min-w-0 flex-1 justify-between gap-1 px-1 text-(length:--field-text)"
@@ -145,9 +146,11 @@ const LayerRowSettings = ({
         alignOffset={0}
         anchor={anchor}
         className="max-h-(--available-height) w-64 overflow-y-auto [--field-label-width:56px]"
+        data-editor-history=""
         initialFocus={(type) =>
-          type === "keyboard" || openedByKeyboardRef.current
+          type === "keyboard" || openedByKeyboardRef.current || popupRef.current
         }
+        ref={popupRef}
         side="left"
         sideOffset={8}
       >

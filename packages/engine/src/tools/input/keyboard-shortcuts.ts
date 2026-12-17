@@ -37,21 +37,13 @@ export const handleEditingShortcutKeyDown = (
 
   if (pixelEditShortcut(editor, event, key)) return true;
   if (layerShortcut(editor, event)) return true;
-  if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "z") {
+  if (isHistoryShortcut(event, key)) {
     event.preventDefault();
-
-    if (event.shiftKey) {
+    if (event.shiftKey || key === "y") {
       editor.history.redo();
-      return true;
+    } else {
+      editor.history.undo();
     }
-
-    editor.history.undo();
-    return true;
-  }
-
-  if ((event.metaKey || event.ctrlKey) && !event.altKey && key === "y") {
-    event.preventDefault();
-    editor.history.redo();
     return true;
   }
 
@@ -241,14 +233,11 @@ const handleFlipShortcutKeyDown = (editor: Editor, event: KeyboardEvent) => {
 };
 
 export const handleKeyDown = (editor: Editor, event: KeyboardEvent) => {
-  if (
-    !editor.getIsFocused() ||
-    shouldIgnoreGlobalShortcutTarget(event.target)
-  ) {
-    return;
-  }
-
+  if (!editor.getIsFocused()) return;
   const key = event.key.toLowerCase();
+  const command = isHistoryShortcut(event, key) ? "history" : undefined;
+  if (shouldIgnoreGlobalShortcutTarget(event.target, command)) return;
+
   if (
     editor.raster.cropSession &&
     handleCanvasShortcutKeyDown(editor, event, key)
@@ -268,6 +257,11 @@ export const handleKeyDown = (editor: Editor, event: KeyboardEvent) => {
     event.preventDefault();
   }
 };
+
+const isHistoryShortcut = (event: KeyboardEvent, key: string) =>
+  (event.metaKey || event.ctrlKey) &&
+  !event.altKey &&
+  (key === "z" || key === "y");
 
 const handleToolShortcutKeyDown = (editor: Editor, event: KeyboardEvent) => {
   const shortcut = editor.tools.current?.getShortcuts?.()[event.code];

@@ -34,15 +34,18 @@ const getElementFromTarget = (target: unknown) => {
   return null;
 };
 
-export const shouldIgnoreGlobalShortcutTarget = (target: unknown) => {
+export const shouldIgnoreGlobalShortcutTarget = (
+  target: unknown,
+  command?: "history"
+) => {
   const element = getElementFromTarget(target);
 
   if (!element) {
     return false;
   }
 
-  return (
-    isInputElement(element) ||
-    Boolean(element.closest(GLOBAL_SHORTCUT_BLOCKING_SELECTOR))
-  );
+  if (isInputElement(element)) return true;
+  const blocker = element.closest(GLOBAL_SHORTCUT_BLOCKING_SELECTOR);
+  if (!blocker) return false;
+  return command !== "history" || !blocker.hasAttribute("data-editor-history");
 };

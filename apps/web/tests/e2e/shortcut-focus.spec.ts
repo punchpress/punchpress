@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import type { DesktopEditorCommand } from "@punchpress/desktop-ipc";
-import { gotoEditor } from "./helpers/editor";
+import { gotoEditor, loadDocumentFixture } from "./helpers/editor";
+import { openLayerSettings } from "./helpers/layer-settings";
 
 const send = (page: Page, command: DesktopEditorCommand) =>
   page.evaluate((detail) => {
@@ -23,6 +24,38 @@ test.describe("Desktop shortcuts", { tag: "@workspace" }, () => {
         },
       });
     });
+  });
+
+  test("Fill settings accept history commands and keep unrelated commands off the canvas", async ({
+    page,
+  }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "shape-node-transform.svg");
+    await page.locator('[data-node-id="shape-node"]').click();
+    const fill = await openLayerSettings(page, "Fill");
+    const kind = fill.getByRole("combobox", { name: "Paint kind" });
+    await kind.click();
+    await page.getByRole("option", { name: "Linear" }).click();
+    const stops = fill.getByTestId("appearance-gradient-stop");
+    await expect(stops).toHaveCount(2);
+    await kind.focus();
+    const snapping = () =>
+      page.evaluate(
+        () => window.__PUNCHPRESS_EDITOR__.selection.snappingEnabled
+      );
+    const before = await snapping();
+    await send(page, { type: "view", action: "toggle-snapping" });
+    expect(await snapping()).toBe(before);
+    await send(page, { type: "history", action: "undo" });
+    await expect(stops).toHaveCount(0);
+    await expect(fill).toBeVisible();
+    await send(page, { type: "history", action: "redo" });
+    await expect(stops).toHaveCount(2);
+    await page.keyboard.press("Escape");
+    await expect(fill).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Fill settings" })
+    ).toBeVisible();
   });
 
   test("Home search owns select all, undo and redo", async ({ page }) => {

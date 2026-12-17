@@ -200,7 +200,10 @@ export const DesktopNativeMenuBridge = ({ isHome }: { isHome: boolean }) => {
       if (
         isHome ||
         isEditorModalBlocking(container) ||
-        shouldIgnoreGlobalShortcutTarget(field)
+        shouldIgnoreGlobalShortcutTarget(
+          field,
+          command.type === "history" ? "history" : undefined
+        )
       )
         return;
       if (command.type === "edit") {

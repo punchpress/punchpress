@@ -50,6 +50,7 @@ export const EffectPicker = ({
   const { anchor, setTrigger } = usePanelAnchor();
   const [open, setOpen] = useState(false);
   const openedByKeyboardRef = useRef(false);
+  const popupRef = useRef<HTMLDivElement>(null);
   const [prevScopeKey, setPrevScopeKey] = useState(scopeKey);
 
   if (prevScopeKey !== scopeKey) {
@@ -114,8 +115,9 @@ export const EffectPicker = ({
         anchor={anchor}
         className="max-h-(--available-height) w-80 overflow-y-auto p-3"
         initialFocus={(type) =>
-          type === "keyboard" || openedByKeyboardRef.current
+          type === "keyboard" || openedByKeyboardRef.current || popupRef.current
         }
+        ref={popupRef}
         side="left"
         sideOffset={8}
       >

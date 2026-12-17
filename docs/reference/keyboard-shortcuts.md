@@ -99,9 +99,11 @@ own tabs. All shortcuts are available in the desktop app.
 
 In text fields, including Home search and inline canvas text, Select All,
 Undo and Redo act on text. Artwork commands such as Flip, Merge and Snap
-stay inactive while a field, menu or dialog has focus. Cmd/Ctrl+K opens the
-command menu from the editor and closes it when open. Space activates
-dialog buttons without starting a canvas pan.
+stay inactive while a field, menu or dialog has focus. In Fill, Stroke and
+effect settings, Undo and Redo still edit the artwork when focus is outside
+a text field. Escape dismisses the settings or effect picker and keeps the
+selection. Cmd/Ctrl+K opens the command menu from the editor and closes
+it when open. Space activates dialog buttons without starting a canvas pan.
 
 | Shortcut                           | Action                                                                                   |
 | ---------------------------------- | ---------------------------------------------------------------------------------------- |
