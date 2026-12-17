@@ -9,6 +9,7 @@ import { useResidentRasterSurface } from "../../../editor-react/use-resident-ras
 import { getCanvas2dRasterDisplay } from "../../../platform/raster/canvas2d-raster-display";
 import { CanvasNativeRasterImage } from "./canvas-native-raster-image";
 import { CanvasRasterPixelGrid } from "./canvas-raster-pixel-grid";
+import { getRestingRasterViewport } from "./canvas-raster-presentation";
 import {
   CanvasRasterViewport,
   useRasterViewport,
@@ -66,17 +67,6 @@ export const CanvasRasterImage = (props: CanvasRasterImageProps) => {
         props.nodeId
       )
   );
-  const committedVisibleBounds = {
-    height: props.height,
-    width: props.width,
-    x: 0,
-    y: 0,
-  };
-  const visibleViewport =
-    activePresentationViewport?.bounds ?? committedVisibleBounds;
-  const visibleClipBounds = activePresentationViewport?.clipBounds ?? [
-    committedVisibleBounds,
-  ];
   const sourceBounds = {
     height: props.baseHeight ?? props.height,
     width: props.baseWidth ?? props.width,
@@ -86,6 +76,12 @@ export const CanvasRasterImage = (props: CanvasRasterImageProps) => {
   const display = residentSurface
     ? getCanvas2dRasterDisplay(residentSurface, sourceBounds)
     : sourceBounds;
+  const visibleViewport =
+    activePresentationViewport?.bounds ??
+    getRestingRasterViewport(editor, props, sourceBounds, display);
+  const visibleClipBounds = activePresentationViewport?.clipBounds ?? [
+    visibleViewport,
+  ];
   const sampleHeight =
     residentSurface?.canvas.height ?? Math.max(1, Math.round(display.height));
   const sampleWidth =

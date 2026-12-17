@@ -49,6 +49,9 @@ off-plane distance; outside-only gestures allocate nothing):
 - During a stroke the renderer shows the visible and writable areas of the
   resident Canvas. This keeps thin strokes and segments crossing a Frame edge
   visible between input samples. Only committed paint expands layer bounds.
+  Keep transparent padding around the ink on release and when reopening a
+  saved Frame plane. Clipping the filtered result to the tight layer bounds
+  a second time dims thin lines. A deliberate Crop still limits the view.
 - `resolveSurface` returns the same Canvas-backed surface while resident; React
   never replaces an authoritative surface with a content-only decode. Inactive
   surfaces may encode and evict once no history entry depends on them; document

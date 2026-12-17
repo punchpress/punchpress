@@ -1,4 +1,8 @@
-import type { Editor, RasterPixelFootprintOptions } from "@punchpress/engine";
+import type {
+  Editor,
+  RasterPixelFootprintOptions,
+  RasterRect,
+} from "@punchpress/engine";
 import { multiplyMatrix2D } from "@/lib/math";
 import { getPixelGridPreviewNode } from "../canvas-pixel-grid-math";
 
@@ -18,6 +22,34 @@ interface RasterPresentationFootprintOptions extends Omit<
   nodeId: string;
   renderRootNodeId?: string;
 }
+
+export const getRestingRasterViewport = (
+  editor: Editor,
+  layer: { nodeId: string; width: number; height: number },
+  source: RasterRect,
+  display: RasterRect
+) => {
+  const { nodeId, width, height } = layer;
+  const content = { x: 0, y: 0, width, height };
+  if (editor.raster.hasCrop(nodeId)) return content;
+
+  const sourceFitsLayer =
+    source.x >= 0 &&
+    source.y >= 0 &&
+    source.x + source.width <= width &&
+    source.y + source.height <= height;
+  if (sourceFitsLayer) return display;
+
+  const plane = editor.raster.getWritableBounds(nodeId);
+  const epsilon = 1e-6;
+  return plane &&
+    Math.abs(plane.x - source.x) < epsilon &&
+    Math.abs(plane.y - source.y) < epsilon &&
+    Math.abs(plane.width - source.width) < epsilon &&
+    Math.abs(plane.height - source.height) < epsilon
+    ? display
+    : content;
+};
 
 export const getRasterPresentationNode = (editor: Editor, nodeId: string) => {
   const node = editor.nodes.get(nodeId);
