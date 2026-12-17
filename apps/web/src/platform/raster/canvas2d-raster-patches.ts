@@ -101,6 +101,41 @@ export const createCombinedBeforePatch = ({
   return combined;
 };
 
+export const growRollbackBounds = (
+  previous: RasterDirtyRegion | null,
+  dirty: RasterDirtyRegion,
+  canvas: HTMLCanvasElement
+): RasterDirtyRegion => {
+  if (!previous) return dirty;
+
+  const [x, width] = growInterval(
+    [previous.x, previous.width],
+    [dirty.x, dirty.width],
+    canvas.width
+  );
+  const [y, height] = growInterval(
+    [previous.y, previous.height],
+    [dirty.y, dirty.height],
+    canvas.height
+  );
+  return { x, y, width, height };
+};
+
+const growInterval = (
+  [start, length]: [number, number],
+  [next, size]: [number, number],
+  limit: number
+) => {
+  const end = start + length;
+  const extra = Math.ceil(length / 2);
+  const low = next < start ? Math.max(0, Math.min(next, start - extra)) : start;
+  const high =
+    next + size > end
+      ? Math.min(limit, Math.max(next + size, end + extra))
+      : end;
+  return [low, high - low] as const;
+};
+
 export const subtractContainedRect = (
   outer: RasterDirtyRegion,
   inner: RasterDirtyRegion | null

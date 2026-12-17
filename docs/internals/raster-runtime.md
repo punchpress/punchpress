@@ -58,11 +58,14 @@ off-plane distance; outside-only gestures allocate nothing):
 
 ## Resize, Crop & History
 
-- **Stroke patches:** For each changed rectangle the adapter captures Canvas
-  copies immediately before and after mutation. Commit composes those patches
-  into one reversible history effect (no full-plane clone, readback, or PNG
-  encoding on pointer release). Cancel restores before-patches with no history
-  step.
+- **Stroke patches:** The first mark captures its original pixels. When a
+  stroke reaches a new edge, the adapter saves a strip ahead of it so nearby
+  samples can reuse that copy. Repeated copies from a changing Canvas can
+  force the browser to snapshot its entire backing store for each input.
+  Only the exact dirty rectangle goes into Undo
+  and Redo or changes layer bounds. Cancel restores that rectangle without a
+  history step. Pointer release needs no full-plane clone, readback or PNG
+  encoding.
 - **Resize:** Previews via transformed geometry, then resamples the full
   retained plane once into an integer-size detached Canvas and publishes
   geometry + surface swap atomically as one history step. The committed Canvas

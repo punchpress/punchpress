@@ -27,6 +27,7 @@ import {
   captureRasterPatch,
   createCombinedBeforePatch,
   createStrokePatch,
+  growRollbackBounds,
   subtractContainedRect,
   unionRects,
 } from "./canvas2d-raster-patches";
@@ -84,6 +85,7 @@ const createCanvas2dRasterSurfaceSession = (
 ): RasterSurfaceSession => {
   const context = requireCanvas2dContext(canvas);
   let dirtyRegion: RasterDirtyRegion | null = null;
+  let rollbackBounds: RasterDirtyRegion | null = null;
   const rollbackPatches: Canvas2dRasterPatch[] = [];
   let isFirstDab = true;
   let state: "active" | "cancelled" | "committed" = "active";
@@ -132,15 +134,22 @@ const createCanvas2dRasterSurfaceSession = (
       }
 
       const apply = () => {
-        const nextUnion = unionRects(dirtyRegion, nextDirtyRegion);
-
-        for (const region of subtractContainedRect(nextUnion, dirtyRegion)) {
+        const nextBounds = growRollbackBounds(
+          rollbackBounds,
+          nextDirtyRegion,
+          canvas
+        );
+        for (const region of subtractContainedRect(
+          nextBounds,
+          rollbackBounds
+        )) {
           rollbackPatches.push(
             captureRasterPatch({ capabilities, region, source: canvas })
           );
         }
         setUncommittedPatches(rollbackPatches);
-        dirtyRegion = nextUnion;
+        rollbackBounds = nextBounds;
+        dirtyRegion = unionRects(dirtyRegion, nextDirtyRegion);
         const paint = (target: CanvasRenderingContext2D) => {
           target.save();
           clipContextToWritablePolygon(target, strokeContext.target);

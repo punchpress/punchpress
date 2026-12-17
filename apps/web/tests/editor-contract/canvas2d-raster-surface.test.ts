@@ -365,7 +365,13 @@ describe("Canvas2D Raster surface", () => {
       surface,
       target,
     });
-    stroke.append([{ x: 55, y: 50 }]);
+    const samples = 25;
+    const initialCount = browser.createdCanvasSizes.length;
+    for (let i = 1; i <= samples; i++) {
+      stroke.append([{ x: 50 + i, y: 50 }]);
+    }
+    const allocations = browser.createdCanvasSizes.length - initialCount;
+    expect(allocations).toBeLessThan(samples);
 
     const commit = stroke.commit();
     const presentedContext = browser.contexts.get(presentation?.canvas);
@@ -375,7 +381,11 @@ describe("Canvas2D Raster surface", () => {
     const drawCountAfterUndo = presentedContext?.drawImageCalls.length ?? 0;
     commit.patch?.redo();
 
+    expect(commit.dirtyRegion).toEqual({ height: 40, width: 90, x: 80, y: 80 });
     expect(commit.patch).toBeDefined();
+    for (const draw of presentedContext?.drawImageCalls.slice(-2) ?? []) {
+      expect(draw[0]).toMatchObject({ height: 40, width: 90 });
+    }
     expect(drawCountAfterUndo).toBeGreaterThan(drawCountAfterCommit);
     expect(presentedContext?.drawImageCalls.length).toBeGreaterThan(
       drawCountAfterUndo
