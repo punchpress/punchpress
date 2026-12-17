@@ -10,7 +10,7 @@ import type { Editor } from "../editor";
 import { toSerializableDocumentNodes } from "../nodes";
 import { recordPerfSpan } from "../perf-hooks";
 import { PERF_SPANS } from "../perf-labels";
-import { snapshotRasterNode } from "../raster";
+import { snapshotRasterNode, withRasterSnapshot } from "../raster";
 import { getSnapshotWithNodes } from "./snapshot";
 
 const getNow = () =>
@@ -83,21 +83,7 @@ export const getOutputNodes = async (
         return node;
       const snapshot = await snapshotRasterNode(editor, node, "document");
 
-      if (!snapshot) {
-        return node;
-      }
-
-      return {
-        ...node,
-        baseHeight: snapshot.bounds.height,
-        baseWidth: snapshot.bounds.width,
-        baseX: snapshot.bounds.x,
-        baseY: snapshot.bounds.y,
-        mimeType: "image/png" as const,
-        pixelHeight: snapshot.pixelHeight,
-        pixelWidth: snapshot.pixelWidth,
-        src: snapshot.src,
-      };
+      return withRasterSnapshot(node, snapshot);
     })
   );
   const endedAt = getNow();

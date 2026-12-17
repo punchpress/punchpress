@@ -15,6 +15,9 @@ read_when:
   orientation-corrected natural pixel dimensions (never viewport-scaled copies).
   Dropping/importing onto an artboard parents the image to it (scaling larger
   images to fit while keeping natural pixel size).
+- **Layer copies** keep the last committed pixels, including Brush and Eraser
+  edits inside groups and Frames. Duplicate, Alt-drag and Copy/Paste produce
+  independently editable layers. Copy captures the image when you copy it.
 - **Bounds & resize:** Image nodes keep bitmap source (shared asset record
   until edited; finite limit 16,384 px/side and 100 MP). Width/Height are linked
   by default; resize previews live then resamples destructively once to integer

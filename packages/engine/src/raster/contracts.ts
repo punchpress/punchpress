@@ -102,6 +102,13 @@ export type RasterSurface = {
   beginStroke: (context: Readonly<RasterStrokeContext>) => RasterSurfaceSession;
 };
 
+export interface RasterNodeSnapshot {
+  bounds: RasterRect;
+  pixelHeight: number;
+  pixelWidth: number;
+  src: string;
+}
+
 export type RasterSurfaceResolver = RasterPlanePixelAccess & {
   onLayerError?: (message: string) => void;
   renderLayers?: (input: {
@@ -137,10 +144,11 @@ export type RasterSurfaceResolver = RasterPlanePixelAccess & {
   ) => { bounds: RasterRect; pixelSize: RasterPixelSize } | null;
   releaseSurface?: (targetId: string) => void;
   resetSurfaces?: () => void;
+  copySurface?: (sourceId: string, targetId: string) => boolean;
   snapshotSurface?: (
     targetId: string,
-    sourceBounds?: Readonly<RasterRect>
-  ) => (RasterRect & { src: string }) | null;
+    sourceBounds: Readonly<RasterRect>
+  ) => RasterNodeSnapshot | null;
   snapshotSurfaceAsync?: (
     targetId: string,
     region: RasterRect,

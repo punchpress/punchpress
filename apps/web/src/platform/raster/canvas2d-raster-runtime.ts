@@ -22,7 +22,7 @@ import type {
 import { createCanvas2dRasterSurface } from "./canvas2d-raster-surface";
 import { getSurfaceKey, prepareSurface } from "./canvas2d-surface-lifecycle";
 import { createCanvas2dSurfaceMutations } from "./canvas2d-surface-mutations";
-import { snapshotSurfaceRecordAsync } from "./canvas2d-surface-snapshot";
+import { createCanvas2dSnapshots } from "./canvas2d-surface-snapshot";
 import { renderLayers, copyMerged } from "./render-layers";
 
 export type { Canvas2dRasterRuntime } from "./canvas2d-raster-runtime-types";
@@ -258,21 +258,7 @@ export const createCanvas2dRasterRuntime = (
 
       return record.surface;
     },
-    snapshotSurfaceAsync: async (targetId, region, sourceBounds, purpose) => {
-      const record = records.get(targetId);
-
-      if (!record) {
-        return null;
-      }
-
-      return await snapshotSurfaceRecordAsync({
-        pixels: purpose === "document" ? record.contentPixels : undefined,
-        capabilities,
-        record,
-        region,
-        sourceBounds,
-      });
-    },
+    ...createCanvas2dSnapshots(capabilities, records),
     subscribe: (listener) => {
       listeners.add(listener);
       return () => {

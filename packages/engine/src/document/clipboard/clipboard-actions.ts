@@ -2,7 +2,7 @@ import type { ClipboardContent } from "@punchpress/punch-schema";
 import { offsetCopiedMasks, withOutputMask } from "../../appearance";
 import type { Editor } from "../../editor";
 import { getSubtreeNodeIds } from "../../nodes";
-import { pastePixels } from "../../raster";
+import { getClipboardImage, pastePixels } from "../../raster";
 import { createClipboardContentState } from "../state/store/clipboard-state";
 import {
   getClipboardPasteOffset,
@@ -36,7 +36,14 @@ export const copySelection = (editor: Editor) => {
   return (
     content && {
       ...content,
-      nodes: content.nodes.map((node) => withOutputMask(editor, node)),
+      nodes: content.nodes.map((node) =>
+        withOutputMask(
+          editor,
+          node.type === "image"
+            ? getClipboardImage(editor.rasterSurface, node)
+            : node
+        )
+      ),
     }
   );
 };
@@ -91,12 +98,12 @@ export const duplicateClipboardContent = (
       offset,
       preserveRootParents,
     });
-    copyMaskPixels(editor, content.rootNodeIds, editor.selection.ids);
+    copyLayerPixels(editor, content.rootNodeIds, editor.selection.ids);
     offsetCopiedMasks(editor, editor.selection.ids, offset);
   });
 };
 
-const copyMaskPixels = (
+const copyLayerPixels = (
   editor: Editor,
   sourceRootIds: readonly string[],
   copyRootIds: readonly string[]
@@ -108,6 +115,14 @@ const copyMaskPixels = (
       (sourceId, at) => {
         const source = editor.nodes.get(sourceId);
         const copy = editor.nodes.get(copyIds[at]);
+
+        if (
+          source?.type === "image" &&
+          copy?.type === "image" &&
+          editor.rasterSurface?.copySurface?.(source.id, copy.id)
+        ) {
+          editor.rasterCheckpoints.markChanged(copy.id);
+        }
 
         if (
           source &&

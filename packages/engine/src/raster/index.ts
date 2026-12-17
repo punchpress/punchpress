@@ -32,6 +32,7 @@ export type {
   RasterDirtyRegion,
   RasterHistoryPatch,
   RasterMatrix,
+  RasterNodeSnapshot,
   RasterOperation,
   RasterPixelSize,
   RasterPlaneLayer,
@@ -158,8 +159,9 @@ export { extendResidentSurface } from "./raster-surface-extension";
 export { getRasterBoxResizeUpdate } from "./resize";
 export { getRasterStrokeReach } from "./settings";
 export {
-  type RasterNodeSnapshot,
+  getClipboardImage,
   snapshotRasterNode,
+  withRasterSnapshot,
 } from "./snapshot-raster-node";
 export {
   clipRasterSegmentToTarget,

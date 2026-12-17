@@ -81,6 +81,10 @@ off-plane distance; outside-only gestures allocate nothing):
 - Save, Scratchpad autosave, and Export use `editor.document.serializeAsync()` to
   snapshot the latest committed Canvas away from pointer release (applying
   exact rollback strips if a Stroke is active so uncommitted pixels never leak).
+- Duplicate and Alt-drag copy edited pixels directly into a separate resident
+  Canvas. Untouched layers can still share the source asset. The browser's
+  synchronous Copy event reuses a cached PNG or encodes the committed pixels
+  for the clipboard. These paths use the same rollback strips as Save.
 - **Mask strokes:** When a layer mask is targeted, the runtime runs
   `MaskStrokeSession` on engine-owned 8-bit planes (`editor.maskSurfaces`,
   keyed by mask `src` + bounds) instead of Canvas2D, so values round once and

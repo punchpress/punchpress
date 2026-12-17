@@ -16,7 +16,7 @@ import {
   drawHighQualityResample,
   getSurfaceKey,
 } from "./canvas2d-surface-lifecycle";
-import { getPerfNow } from "./canvas2d-surface-snapshot";
+import { copyCommittedCanvas, getPerfNow } from "./canvas2d-surface-snapshot";
 
 interface SurfaceMutationDeps {
   capabilities: Canvas2dRasterCapabilities;
@@ -47,6 +47,7 @@ export const createCanvas2dSurfaceMutations = ({
   Canvas2dRasterRuntime,
   | "adoptSnapshot"
   | "cancelResample"
+  | "copySurface"
   | "extendSurface"
   | "readSurfacePixels"
   | "resampleSurface"
@@ -82,6 +83,22 @@ export const createCanvas2dSurfaceMutations = ({
   },
   cancelResample: (targetId) => {
     resampleVersions.set(targetId, (resampleVersions.get(targetId) ?? 0) + 1);
+  },
+  copySurface: (sourceId, targetId) => {
+    const record = records.get(sourceId);
+    if (!record || (record.decodedFromSource && record.pixelVersion === 0))
+      return false;
+    const copy = createRecord({
+      bounds: record.presentation,
+      canvas: copyCommittedCanvas(capabilities, record),
+      source: record.source,
+      sourceBounds: record.presentation.sourceBounds,
+      targetId,
+    });
+    if (record.contentPixels) copy.contentPixels = { ...record.contentPixels };
+    records.set(targetId, copy);
+    notify();
+    return true;
   },
   extendSurface: ({ bounds, pixelSize, sourceBounds, targetId }) => {
     const beforeRecord = records.get(targetId);
