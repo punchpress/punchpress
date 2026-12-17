@@ -84,6 +84,46 @@ const getElementRect = (page, selector) => {
 };
 
 test(
+  "Option Shift on a selected artboard label duplicates along either axis",
+  { tag: ["@workspace", "@selection"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocument(page, ARTBOARD_DOCUMENT);
+    await resetViewport(page);
+    await setViewport(page, { x: -320, y: -80, zoom: 1 });
+    const label = page.locator('button.canvas-node[data-node-id="artboard-1"]');
+    await label.click();
+    const box = await label.boundingBox();
+    if (!box) throw new Error("Missing artboard label bounds");
+    const x = box.x + box.width / 2;
+    const y = box.y + 12;
+    await page.mouse.move(x, y);
+    await page.keyboard.down("Alt");
+    await page.keyboard.down("Shift");
+    await page.mouse.down();
+    await page.mouse.move(x + 100, y + 20);
+    const copy = page.locator(
+      '[data-artboard-body]:not([data-artboard-body="artboard-1"])'
+    );
+    await expect(copy).toBeVisible();
+    const original = page.locator('[data-artboard-body="artboard-1"]');
+    const start = await original.boundingBox();
+    if (!start) throw new Error("Missing artboard bounds");
+    await expect
+      .poll(() => copy.boundingBox())
+      .toMatchObject({ x: start.x + 100, y: start.y });
+    await page.mouse.move(x + 20, y + 150);
+    await page.mouse.up();
+    await page.keyboard.up("Shift");
+    await page.keyboard.up("Alt");
+    await expect
+      .poll(() => copy.boundingBox())
+      .toMatchObject({ x: start.x, y: start.y + 150 });
+    expect(await original.boundingBox()).toEqual(start);
+  }
+);
+
+test(
   "artboard labels drag the artboard and the body allows marquee selection",
   { tag: ["@workspace", "@selection"] },
   async ({ page }) => {

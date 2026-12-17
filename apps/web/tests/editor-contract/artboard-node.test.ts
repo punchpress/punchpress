@@ -70,6 +70,38 @@ describe("Editor artboards", () => {
     expect(afterShape?.parentId).toBe(artboardId);
   });
 
+  test("a duplicate drag carries locked artwork with its Frame on drop", () => {
+    const editor = new Editor();
+    editor.nodes.addArtboard({ x: 0, y: 0 });
+    const frame = editor.selection.id;
+    editor.nodes.addShape({ x: 300, y: 300 }, "polygon");
+    const sky = editor.selection.id;
+    editor.nodes.moveToParent(sky, frame, null);
+    editor.nodes.update(sky, { locked: true });
+    const before = editor.nodes.get(sky)?.transform.x;
+    expect(editor.selection.transform.beginMove({ nodeId: sky })).toBeNull();
+    editor.selection.select(frame);
+
+    const drag = editor.selection.transform.beginDrag({
+      duplicate: true,
+      nodeId: frame,
+    });
+    const copy = editor.selection.id;
+    expect(copy).not.toBe(frame);
+    const [child] = editor.nodes.getChildIds(copy);
+    editor.selection.transform.updateDrag(drag, {
+      lockAxis: true,
+      offset: { x: 5000, y: 100 },
+    });
+    editor.selection.transform.endDrag(drag);
+
+    expect(editor.nodes.get(child)?.locked).toBe(true);
+    expect(editor.nodes.get(child)?.transform.x).toBe(Number(before) + 5000);
+    editor.selection.transform.moveBy({ x: 10, y: 0 });
+    expect(editor.nodes.get(child)?.transform.x).toBe(Number(before) + 5010);
+    expect(editor.nodes.get(sky)?.transform.x).toBe(before);
+  });
+
   test("canvas movement preserves a child Frame membership through Undo and Redo", () => {
     const editor = new Editor();
 

@@ -44,7 +44,8 @@ Artboards are the production surfaces inside the open PunchPress canvas.
     its unrotated box.
   - Only direct children of an artboard or the pasteboard move; layers inside
     groups stay in their group. Nudges and resizes never reparent.
-- Moving an artboard moves its children.
+- Moving an artboard carries all children, including locked layers, without
+  changing their lock state.
 - Resizing an artboard changes the production surface without scaling children
   by default.
 - Duplicating an artboard duplicates its child content and relative positions.
@@ -53,7 +54,9 @@ Artboards are the production surfaces inside the open PunchPress canvas.
 
 ## Selection
 
-- The artboard label selects and moves the artboard.
+- The artboard label selects and moves the artboard. Shift-click toggles
+  selection. Option-drag duplicates it. Holding Shift before or during a drag
+  constrains the move or copy to the dominant horizontal or vertical axis.
 - Clicking empty artboard body selects the artboard.
 - Dragging from empty artboard body starts marquee selection.
 - Clicking visible content inside an artboard follows normal selection rules.
