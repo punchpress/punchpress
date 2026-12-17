@@ -23,6 +23,7 @@ export interface BuildSvgExportOptions {
   offsetY?: number;
   resolveAssetHref?: (src: string, mimeType?: string) => string;
   role?: "pasteboard";
+  rootOrder?: string;
   rootId: string;
   rootNodes?: readonly any[];
   width?: number;
@@ -159,6 +160,8 @@ export const buildSvgExport = (
     } else {
       if (options.role) {
         rootAttrs["punch:role"] = options.role;
+        if (options.rootOrder)
+          rootAttrs["punch:root-order"] = options.rootOrder;
       }
 
       if (offsetX !== 0) {

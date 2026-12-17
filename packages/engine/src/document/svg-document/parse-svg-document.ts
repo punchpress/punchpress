@@ -59,6 +59,7 @@ export interface ParsedSvgDocument {
   nodes: NodeDocument[];
   permissiveImportedCount: number;
   rehydratedFromSourceIds: string[];
+  rootOrder?: string;
   snapshot: PunchSnapshot;
 }
 
@@ -231,6 +232,7 @@ export const parseSvgDocument = async (
     externalVisualEdits,
     fontFiles: [...fontFiles],
     isPunchPressSvg: true,
+    rootOrder: root.getAttribute("punch:root-order") || undefined,
     nodes: normalized,
     permissiveImportedCount: ctx.permissiveImportedCount,
     rehydratedFromSourceIds,

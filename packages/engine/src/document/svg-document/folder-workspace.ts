@@ -10,6 +10,7 @@ import {
   ROOT_PARENT_ID,
 } from "@punchpress/punch-schema";
 import type { BakedNodeVisual } from "../svg-export/export-context";
+import { restoreRootOrder } from "./frame-node-buckets";
 import { parseMultiFileCanvas } from "./multi-file-open";
 import {
   type ExternalVisualEditInfo,
@@ -147,12 +148,14 @@ export const parseFolderWorkspace = async (
       rehydratedFromSourceIds.push(...entry.parsed.rehydratedFromSourceIds);
     }
 
+    let rootOrder: string | undefined;
     let commentRecords: PunchRecord[] = [];
     if (manifest.pasteboard && folder.svgFilesByName[manifest.pasteboard]) {
       const parsedPasteboard = await parseSvgDocument(
         folder.svgFilesByName[manifest.pasteboard],
         { resolveAssetBytes, resolveImage }
       );
+      rootOrder = parsedPasteboard.rootOrder;
       commentRecords = parsedPasteboard.commentRecords;
       for (const node of parsedPasteboard.nodes) {
         allNodes.push(node);
@@ -178,7 +181,7 @@ export const parseFolderWorkspace = async (
     }
 
     const normalized = normalizeNodesForSchema(
-      allNodes as any[]
+      restoreRootOrder(allNodes, rootOrder) as any[]
     ) as NodeDocument[];
     const snapshot = mergeCommentRecordsIntoSnapshot(
       createSnapshotFromNodes(normalized),

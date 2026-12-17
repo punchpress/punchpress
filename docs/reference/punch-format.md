@@ -14,6 +14,12 @@ The ZIP contains `design.json`, editable SVGs under `frames/`, shared
 Loose layers use the manifest pasteboard. PunchPress carries comments on that
 SVG using `punch:comments`. Archive paths are resolved within the document.
 
+When frames and loose layers interleave, the pasteboard SVG in a Design or
+folder workspace records their bottom-to-top order in `punch:root-order`.
+Each space-separated `frame` or `layer` takes the next frame from the manifest
+or the next loose layer from the SVG. Missing or incompatible metadata
+leaves frames first and loose layers on top.
+
 PunchPress also reads and writes **dual-layer editable SVGs** (standard SVG visuals
 with inline `punch:*` attributes in the `https://punchpress.app/ns/1` namespace)
 and **plain-folder workspaces** (`punchpress.json`, `<frame>.svg`, optional

@@ -77,3 +77,32 @@ export const bucketNodesByTopLevelRoot = (nodes: readonly NodeDocument[]) => {
 
   return { artboards, looseRootNodes, nodesByRootId };
 };
+
+export const getRootOrder = (nodes: readonly NodeDocument[]) => {
+  const order = nodes
+    .filter((node) => node.parentId === ROOT_PARENT_ID)
+    .map((node) => (node.type === "artboard" ? "frame" : "layer"))
+    .join(" ");
+  return order.includes("layer frame") ? order : undefined;
+};
+
+export const restoreRootOrder = (nodes: NodeDocument[], order?: string) => {
+  if (!order) return nodes;
+  const { artboards, looseRootNodes, nodesByRootId } =
+    bucketNodesByTopLevelRoot(nodes);
+  const count = artboards.length + looseRootNodes.length;
+  const slots = order.split(" ", count + 1);
+  if (slots.length !== count || nodesByRootId.size !== count) return nodes;
+
+  const roots: NodeDocument[] = [];
+  const byKind = { frame: artboards.values(), layer: looseRootNodes.values() };
+  for (const slot of slots) {
+    if (slot !== "frame" && slot !== "layer") return nodes;
+    const node = byKind[slot].next().value;
+    if (!node) return nodes;
+    roots.push(node);
+  }
+
+  const ordered = roots.flatMap((node) => nodesByRootId.get(node.id) ?? []);
+  return ordered.length === nodes.length ? ordered : nodes;
+};

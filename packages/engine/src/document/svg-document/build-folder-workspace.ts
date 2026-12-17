@@ -18,7 +18,7 @@ import {
   collectContentAddressedAssets,
   collectContentAddressedFonts,
 } from "./content-addressed-resources";
-import { bucketNodesByTopLevelRoot } from "./frame-node-buckets";
+import { bucketNodesByTopLevelRoot, getRootOrder } from "./frame-node-buckets";
 
 export const WORKSPACE_COMMENTS_FILE_NAME = "comments.json";
 
@@ -144,6 +144,7 @@ export const buildFolderWorkspaceBundle = async ({
       fontFilesByFontId,
       resolveAssetHref,
       role: "pasteboard",
+      rootOrder: getRootOrder(nodes),
       rootId: ROOT_PARENT_ID,
       rootNodes: looseRootNodes,
     });
