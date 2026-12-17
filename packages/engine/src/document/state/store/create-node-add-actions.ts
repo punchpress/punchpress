@@ -79,11 +79,12 @@ export const createNodeAddActions = (
       return insertedNodeId;
     },
 
-    addEmptyNode: (): string | null => {
+    addEmptyNode: (parentId = ROOT_PARENT_ID): string | null => {
       let insertedNodeId: string | null = null;
 
       set((state) => {
         const node = createDefaultEmptyNode(getNextLayerName(state.nodes));
+        node.parentId = parentId;
         insertedNodeId = node.id;
 
         return withDocumentMutation(state, {

@@ -1,4 +1,8 @@
-import { type NodeDocument, ROOT_PARENT_ID } from "@punchpress/punch-schema";
+import {
+  type ArtboardNodeDocument,
+  type NodeDocument,
+  ROOT_PARENT_ID,
+} from "@punchpress/punch-schema";
 import type { EffectPresentation } from "../appearance";
 import type { Editor } from "../editor";
 import type { EditorSelectionDragPreview } from "../editor-types";
@@ -31,6 +35,9 @@ export interface EditorNodeTreeApi {
   buildPreviewGeometry(node: NodeDocument): NodeRenderGeometry | null;
   readonly geometryById: Map<string, NodeRenderGeometry | null>;
   get(nodeId: string | null | undefined): NodeDocument | null;
+  getOwningFrame(
+    nodeId: string | null | undefined
+  ): ArtboardNodeDocument | null;
   getArtRevision(nodeId: string): number;
   getChildIds(parentId?: string): string[];
   getDescendantLeafIds(nodeId: string): string[];
@@ -100,6 +107,15 @@ export const createEditorNodeTreeApi = (editor: Editor): EditorNodeTreeApi => {
 
     get(nodeId) {
       return editor.nodeTree.getNode(api.all, nodeId);
+    },
+
+    getOwningFrame(nodeId) {
+      let node = api.get(nodeId);
+      while (node) {
+        if (node.type === "artboard") return node;
+        node = api.get(node.parentId);
+      }
+      return null;
     },
 
     getChildIds(parentId = ROOT_PARENT_ID) {

@@ -1,8 +1,4 @@
-import type {
-  ArtboardNodeDocument,
-  ImageNodeDocument,
-  NodeDocument,
-} from "@punchpress/punch-schema";
+import type { ImageNodeDocument, NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
 import {
   type Bounds,
@@ -20,30 +16,11 @@ export const getImageLocalPoint = (node: ImageNodeDocument, point: Point) => {
   return getNodeLocalPoint(node, getImageNodeBounds(node), point);
 };
 
-export const getOwningFrame = (
-  editor: Editor,
-  node: NodeDocument | null | undefined
-): ArtboardNodeDocument | null => {
-  let parent: NodeDocument | null = node?.parentId
-    ? editor.nodes.get(node.parentId)
-    : null;
-
-  while (parent) {
-    if (parent.type === "artboard") {
-      return parent;
-    }
-
-    parent = parent.parentId ? editor.nodes.get(parent.parentId) : null;
-  }
-
-  return null;
-};
-
 export const getNodeArtboardClipBounds = (
   editor: Editor,
   node: NodeDocument | null | undefined
 ): Bounds | null => {
-  const frame = getOwningFrame(editor, node);
+  const frame = editor.nodes.getOwningFrame(node?.parentId);
 
   if (!frame) {
     return null;

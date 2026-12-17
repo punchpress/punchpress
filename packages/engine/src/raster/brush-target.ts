@@ -5,7 +5,6 @@ import type {
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
 import { getNodeSourceKind, type Point } from "../nodes";
-import { getOwningFrame } from "./brush-target-bounds";
 import { createBrushImageNode } from "./brush-target-materialize";
 
 export {
@@ -54,7 +53,7 @@ const isRasterWritable = (
     return false;
   }
 
-  const frame = getOwningFrame(editor, node);
+  const frame = editor.nodes.getOwningFrame(node.parentId);
 
   return !frame || isFrameWritable(editor, frame);
 };
@@ -116,7 +115,7 @@ export const getContentRasterTargetState = (
   }
 
   if (activeNode && getNodeSourceKind(activeNode) === "empty") {
-    const frame = getOwningFrame(editor, activeNode);
+    const frame = editor.nodes.getOwningFrame(activeNode.id);
 
     return isFrameWritable(editor, frame) &&
       editor.nodes.isEffectivelyVisible(activeNode.id) &&

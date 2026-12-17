@@ -629,7 +629,7 @@ describe("Raster targeting", () => {
     expect(editor.history.canUndo).toBe(false);
   });
 
-  test("active empty layer materializes at first Frame intersection in one history seam", async () => {
+  test("New layer in the active Frame materializes on the first brush intersection", async () => {
     const recorder = createRasterOperationRecorder();
     const editor = new Editor({
       rasterSurface: {
@@ -637,14 +637,11 @@ describe("Raster targeting", () => {
       },
     });
     const frame = createFrame("frame", { height: 100, width: 100 });
-    const empty = {
-      ...createDefaultEmptyNode(),
-      id: "empty",
-      parentId: frame.id,
-    };
-
-    editor.nodes.insert([frame, empty]);
-    editor.selection.select(empty.id);
+    editor.nodes.insert([frame]);
+    editor.selection.select(frame.id);
+    const emptyId = editor.nodes.addEmptyLayer();
+    const empty = editor.nodes.get(emptyId);
+    expect(empty).toMatchObject({ parentId: frame.id, type: "empty" });
     editor.selection.clear();
     editor.history.reset();
     editor.tools.setActive("brush");
@@ -652,13 +649,13 @@ describe("Raster targeting", () => {
       point: { x: -500, y: 50 },
     });
 
-    expect(editor.nodes.get(empty.id)?.type).toBe("empty");
+    expect(editor.nodes.get(emptyId)?.type).toBe("empty");
 
     session?.update({ point: { x: 50, y: 50 } });
     await session?.complete({ point: { x: 80, y: 50 } });
 
-    expect(editor.nodes.get(empty.id)).toMatchObject({
-      id: empty.id,
+    expect(editor.nodes.get(emptyId)).toMatchObject({
+      id: emptyId,
       parentId: frame.id,
       type: "image",
     });
@@ -666,7 +663,7 @@ describe("Raster targeting", () => {
     expect(editor.tools.current.hasActiveSession()).toBe(false);
     expect(editor.history.canUndo).toBe(true);
     expect(editor.history.undo()).toBe(true);
-    expect(editor.nodes.get(empty.id)).toEqual(empty);
+    expect(editor.nodes.get(emptyId)).toEqual(empty);
     expect(editor.history.canUndo).toBe(false);
   });
 

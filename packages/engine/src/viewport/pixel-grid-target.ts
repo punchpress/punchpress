@@ -1,7 +1,6 @@
 import type {
   ArtboardNodeDocument,
   ImageNodeDocument,
-  NodeDocument,
 } from "@punchpress/punch-schema";
 import type { Editor } from "../editor";
 
@@ -24,7 +23,7 @@ export const getPixelGridTarget = (editor: Editor): PixelGridTarget | null => {
     return null;
   }
 
-  const frame = getOwningFrame(editor, activeNode);
+  const frame = editor.nodes.getOwningFrame(activeNode.id);
 
   if (frame) {
     return {
@@ -45,25 +44,4 @@ export const getPixelGridTarget = (editor: Editor): PixelGridTarget | null => {
     node: cropPreview?.id === activeNode.id ? cropPreview : activeNode,
     sourceNodeId: activeNode.id,
   };
-};
-
-const getOwningFrame = (
-  editor: Editor,
-  node: NodeDocument
-): ArtboardNodeDocument | null => {
-  let currentNode: NodeDocument | null | undefined = node;
-
-  while (currentNode) {
-    if (currentNode.type === "artboard") {
-      return currentNode;
-    }
-
-    if (!(currentNode.parentId && currentNode.parentId !== "root")) {
-      return null;
-    }
-
-    currentNode = editor.nodes.get(currentNode.parentId);
-  }
-
-  return null;
 };

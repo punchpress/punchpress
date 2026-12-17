@@ -3,7 +3,6 @@ import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import type { PerformanceBenchmarkDefinition } from "../performance-benchmark-types";
 
 const FRAME_ID = "new-layer-brush-frame";
-const EMPTY_LAYER_ID = "new-layer-brush-empty";
 const FRAME_WIDTH = 4500;
 const FRAME_HEIGHT = 5400;
 
@@ -65,17 +64,8 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
     }) => {
       setViewport(editor);
 
-      editor.nodes.insert([
-        {
-          id: EMPTY_LAYER_ID,
-          name: "New Sketch Layer",
-          opacity: 1,
-          parentId: FRAME_ID,
-          type: "empty",
-          visible: true,
-        },
-      ]);
-      editor.selection.select(EMPTY_LAYER_ID);
+      const layerId = editor.nodes.addEmptyLayer();
+      if (!layerId) throw new Error("Failed to add an empty layer");
       editor.selection.setHoveredNode(FRAME_ID);
       editor.tools.setActive("brush");
       editor.tools.setBrushSettings(
@@ -142,10 +132,10 @@ export const rasterNewLayerBrushColdBenchmark: PerformanceBenchmarkDefinition =
 
       await waitForFrames(2);
 
-      const materialized = editor.nodes.get(EMPTY_LAYER_ID);
+      const materialized = editor.nodes.get(layerId);
       if (!(
         materialized?.type === "image" &&
-        editor.rasterSurface?.getPresentation?.(EMPTY_LAYER_ID)
+        editor.rasterSurface?.getPresentation?.(layerId)
       )) {
         throw new Error(
           "New empty layer did not materialize into a resident raster surface"

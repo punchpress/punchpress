@@ -260,7 +260,12 @@ export const addEmptyLayer = (editor: Editor) => {
   let nodeId: string | null = null;
 
   editor.run(() => {
-    nodeId = editor.getState().addEmptyNode();
+    const frame = editor.nodes.getOwningFrame(editor.nodes.activeLayerId);
+    const parentId =
+      frame && !frame.locked && editor.nodes.isEffectivelyVisible(frame.id)
+        ? frame.id
+        : undefined;
+    nodeId = editor.getState().addEmptyNode(parentId);
   });
 
   return nodeId;
