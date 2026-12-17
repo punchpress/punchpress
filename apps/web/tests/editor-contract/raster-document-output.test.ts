@@ -96,3 +96,74 @@ test("frame painting keeps the original pixels and the extended stroke without u
   expect(saved.pixelHeight).toBeGreaterThan(80);
   expect(saved.pixelHeight).toBeLessThan(180);
 });
+
+test("saving a resized crop preserves the exact pixel dimensions of the backing Canvas", async () => {
+  const { editor, node, runtime } = await setup();
+  editor.selection.select(node.id);
+  editor.raster.startCrop();
+  editor.raster.updateCrop({ x: 3, y: 4, width: 31, height: 22 });
+  expect(editor.raster.commitCrop()).toBe(true);
+  editor.raster.setAspectRatioLocked(node.id, false);
+  expect(await editor.raster.resize(node.id, { width: 15, height: 21 })).toBe(
+    true
+  );
+  const canvas = runtime.getPresentation(node.id)?.canvas;
+  if (!canvas) throw new Error("Missing resized canvas");
+
+  const reopened = new Editor();
+  await reopened.document.design.load(
+    await editor.document.design.save("Cropped")
+  );
+  expect(reopened.nodes.get(node.id)).toMatchObject({
+    pixelWidth: canvas.width,
+    pixelHeight: canvas.height,
+    width: 15,
+    height: 21,
+  });
+});
+
+test("the paintable area follows a crop through resize, Undo and reopen", async () => {
+  const { editor, node } = await setup();
+  editor.nodes.moveToParent(node.id, "root", null);
+  editor.selection.select(node.id);
+  editor.raster.startCrop();
+  const crop = { x: 3, y: 4, width: 30, height: 20 };
+  editor.raster.updateCrop(crop);
+  expect(editor.raster.commitCrop()).toBe(true);
+  editor.raster.setAspectRatioLocked(node.id, false);
+  const size = { width: 60, height: 10 };
+  await editor.raster.resize(node.id, size);
+  const expected = { ...size, x: 0, y: 0 };
+  expect(editor.raster.getWritableBounds(node.id)).toEqual(expected);
+
+  editor.history.undo();
+  expect(editor.raster.getWritableBounds(node.id)).toEqual({
+    ...crop,
+    x: 0,
+    y: 0,
+  });
+  editor.history.redo();
+  const reopened = new Editor();
+  await reopened.document.design.load(
+    await editor.document.design.save("Resized")
+  );
+  expect(reopened.raster.getWritableBounds(node.id)).toEqual(expected);
+});
+
+test("a fractional raster origin renders at the same position in SVG before and after reopen", async () => {
+  const editor = new Editor();
+  const node = createDefaultImageNode({ height: 136, width: 153, src: photo });
+  editor.nodes.insert([
+    { ...node, baseX: 0.004999999999999005, baseY: -3.0149999999999997 },
+  ]);
+  const image = async (doc: Editor) =>
+    (await doc.document.saveSvgAsync()).match(/<image [^>]+>/)?.[0];
+  const reopened = new Editor();
+  await reopened.document.design.load(
+    await editor.document.design.save("Fractional")
+  );
+  const before = await image(editor);
+  expect(before).toContain('x="0.005"');
+  expect(before).toContain('y="-3.015"');
+  expect(await image(reopened)).toEqual(before);
+});

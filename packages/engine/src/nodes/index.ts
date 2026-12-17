@@ -15,6 +15,7 @@ export {
 export { createDefaultGroupNode, getNextGroupName } from "./group/model";
 export { getImageNodeBounds } from "./image/image-capabilities";
 export { createDefaultImageNode } from "./image/model";
+export { getScaledImageNodeUpdate } from "./image/resize";
 export {
   buildNodeCapabilityGeometry,
   canNodePersistPathEditing,
@@ -123,7 +124,6 @@ export {
   getResizeCorner,
   getResizedNodeUpdate,
   getScaledGroupNodeUpdate,
-  getScaledImageNodeUpdate,
   getScaledPathEditingNodeUpdate,
 } from "./primitives/group-resize";
 export {

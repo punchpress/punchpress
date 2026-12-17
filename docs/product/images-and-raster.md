@@ -31,10 +31,13 @@ read_when:
   Frame, or creates a child Raster when a Frame is active. Outside-only gestures
   allocate nothing; hidden/locked/vector/text targets show a disabled cursor and
   no-op. Eraser requires an active writable Raster and never creates/expands.
+  Esc or switching tools cancels a stroke or brush-size drag. The next
+  Shift-click still joins the last completed stroke. Canceling a stroke or
+  missing the Pixel Selection leaves the original layer active and preserves Redo.
 - **Writable planes:** Frame-owned Rasters paint anywhere inside their Frame
   (off-Frame segments clip before Dab generation); detached Rasters keep their
-  former Frame-sized writable plane; imported standalone Rasters paint within
-  their own canvas.
+  former Frame-sized writable plane. Standalone Rasters paint within their
+  canvas. Resizing scales the writable area with the pixels, including after Crop.
 - **Options:** Built-in presets (`Hard Round`, `Soft Round`, `Ink`, `Pencil`,
   `Marker`, `Chalk`, `Grain`, `Pixel`) load into independent per-tool working
   copies. `[` / `]` step brush size (overriding layer reorder while raster tool

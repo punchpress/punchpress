@@ -139,6 +139,7 @@ export { NodeRecordType } from "./records/node-record";
 export type { PageRecord } from "./records/page-record";
 export { DEFAULT_PAGE_ID, PageRecordType } from "./records/page-record";
 export { findRecordIssues } from "./records/validate-records";
+export { formatNum as formatSvgNumber } from "./svg-node-attribute-helpers";
 export type {
   HydratedPunchNodeResult,
   HydrateNodeAttributesOptions,

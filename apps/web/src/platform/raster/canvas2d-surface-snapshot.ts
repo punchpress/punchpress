@@ -99,9 +99,18 @@ export const snapshotSurfaceRecordAsync = async ({
         height: pixels.height / scaleY,
       }
     : requested;
-  const width = pixels?.width ?? Math.max(1, Math.ceil(region.width * scaleX));
+  const width =
+    pixels?.width ??
+    Math.max(
+      1,
+      Math.ceil((region.width / display.width) * presentation.canvas.width)
+    );
   const height =
-    pixels?.height ?? Math.max(1, Math.ceil(region.height * scaleY));
+    pixels?.height ??
+    Math.max(
+      1,
+      Math.ceil((region.height / display.height) * presentation.canvas.height)
+    );
   const sourceX = pixels?.x ?? (region.x - display.x) * scaleX;
   const sourceY = pixels?.y ?? (region.y - display.y) * scaleY;
   const isFullSurface =

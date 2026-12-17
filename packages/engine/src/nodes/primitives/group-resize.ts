@@ -1,14 +1,11 @@
-import type {
-  ImageNodeDocument,
-  NodeDocument,
-  WarpDocument,
-} from "@punchpress/punch-schema";
+import type { NodeDocument, WarpDocument } from "@punchpress/punch-schema";
 import {
   getNodeAppearance,
   getScaledEffectsUpdate,
   scaleAppearanceStrokes,
 } from "../../appearance";
 import { round } from "../../math";
+import { getScaledImageNodeUpdate } from "../image/resize";
 import {
   getNodeRotation,
   getNodeScaleX,
@@ -276,19 +273,3 @@ export const getResizedNodeUpdate = (
     warp: getScaledWarp(node.warp, scale),
   };
 };
-
-export const getScaledImageNodeUpdate = (
-  node: Pick<
-    ImageNodeDocument,
-    "baseHeight" | "baseWidth" | "baseX" | "baseY" | "height" | "width"
-  >,
-  scaleX: number,
-  scaleY = scaleX
-) => ({
-  baseHeight: round(Math.max(1, (node.baseHeight ?? node.height) * scaleY), 2),
-  baseWidth: round(Math.max(1, (node.baseWidth ?? node.width) * scaleX), 2),
-  baseX: round((node.baseX ?? 0) * scaleX, 2),
-  baseY: round((node.baseY ?? 0) * scaleY, 2),
-  height: round(Math.max(1, node.height * scaleY), 2),
-  width: round(Math.max(1, node.width * scaleX), 2),
-});

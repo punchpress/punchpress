@@ -2,8 +2,8 @@ import type { ImageNodeDocument, NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import { round } from "../../math";
 import { getTopmostArtboardAtPoint } from "../artboard/artboard-hit-test";
+import { getScaledImageNodeUpdate } from "../image/resize";
 import type { Bounds, Point } from "../primitives/geometry-types";
-import { getScaledImageNodeUpdate } from "../primitives/group-resize";
 
 export const placeNodesInArtboardAt = <TNode extends NodeDocument>(
   editor: Editor,

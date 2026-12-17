@@ -1,4 +1,7 @@
-import type { ImageNodeDocument } from "@punchpress/punch-schema";
+import {
+  formatSvgNumber,
+  type ImageNodeDocument,
+} from "@punchpress/punch-schema";
 import type { SvgElement } from "../../appearance";
 import { format } from "../../math";
 import {
@@ -34,10 +37,10 @@ export const getImageElement = (
           {
             attributes: {
               href,
-              x: format(node.baseX ?? 0),
-              y: format(node.baseY ?? 0),
-              width: format(node.baseWidth ?? node.width),
-              height: format(node.baseHeight ?? node.height),
+              x: formatSvgNumber(node.baseX ?? 0),
+              y: formatSvgNumber(node.baseY ?? 0),
+              width: formatSvgNumber(node.baseWidth ?? node.width),
+              height: formatSvgNumber(node.baseHeight ?? node.height),
               preserveAspectRatio: "none",
             },
             key: "image",
