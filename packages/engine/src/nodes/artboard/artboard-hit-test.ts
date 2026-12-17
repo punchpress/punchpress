@@ -1,5 +1,4 @@
 import type { Editor } from "../../editor";
-import { isArtboardNode } from "../node-tree";
 import type { BoundsEdges, Point } from "../primitives/geometry-types";
 
 export const containsPoint = (
@@ -21,17 +20,26 @@ export const getTopmostArtboardAtPoint = (
   point: Point,
   excludedNodeIds: ReadonlySet<string> = new Set()
 ) => {
-  return (
-    [...editor.nodes.all].reverse().find((node) => {
-      if (
-        !isArtboardNode(node) ||
-        excludedNodeIds.has(node.id) ||
-        !editor.nodes.isEffectivelyVisible(node.id)
-      ) {
-        return false;
-      }
+  const candidates = editor.nodes.getSpatialIndex().queryArtboardIds({
+    height: 0,
+    maxX: point.x,
+    maxY: point.y,
+    minX: point.x,
+    minY: point.y,
+    width: 0,
+  });
 
-      return containsPoint(editor.nodes.getWorldBounds(node.id), point);
-    }) || null
-  );
+  for (let index = candidates.length - 1; index >= 0; index -= 1) {
+    const nodeId = candidates[index];
+    if (excludedNodeIds.has(nodeId)) {
+      continue;
+    }
+
+    const node = editor.nodes.get(nodeId);
+    if (node) {
+      return node;
+    }
+  }
+
+  return null;
 };

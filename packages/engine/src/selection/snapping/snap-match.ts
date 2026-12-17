@@ -24,11 +24,22 @@ export const snapBounds = (
     threshold,
   }: { axes?: SnapAxes; threshold: number }
 ) => {
+  const sorted = Boolean(targets.sorted);
   const dx = axes.x
-    ? getAxisSnapDelta(getBoundsValues(bounds, "x"), targets.x, threshold)
+    ? getAxisSnapDelta(
+        getBoundsValues(bounds, "x"),
+        targets.x,
+        threshold,
+        sorted
+      )
     : 0;
   const dy = axes.y
-    ? getAxisSnapDelta(getBoundsValues(bounds, "y"), targets.y, threshold)
+    ? getAxisSnapDelta(
+        getBoundsValues(bounds, "y"),
+        targets.y,
+        threshold,
+        sorted
+      )
     : 0;
   const snapped = {
     maxX: bounds.maxX + dx,
@@ -52,13 +63,14 @@ export const snapPoint = (
     threshold,
   }: { axes: SnapAxes; span: SnapBounds; threshold: number }
 ) => {
+  const sorted = Boolean(targets.sorted);
   const snapped = {
     x:
       point.x +
-      (axes.x ? getAxisSnapDelta([point.x], targets.x, threshold) : 0),
+      (axes.x ? getAxisSnapDelta([point.x], targets.x, threshold, sorted) : 0),
     y:
       point.y +
-      (axes.y ? getAxisSnapDelta([point.y], targets.y, threshold) : 0),
+      (axes.y ? getAxisSnapDelta([point.y], targets.y, threshold, sorted) : 0),
   };
   const guides: SnapGuide[] = [];
 
@@ -67,7 +79,8 @@ export const snapPoint = (
       guides,
       "x",
       { ...span, maxX: snapped.x, minX: snapped.x },
-      targets.x
+      targets.x,
+      sorted
     );
   }
 
@@ -76,7 +89,8 @@ export const snapPoint = (
       guides,
       "y",
       { ...span, maxY: snapped.y, minY: snapped.y },
-      targets.y
+      targets.y,
+      sorted
     );
   }
 
@@ -90,15 +104,48 @@ const getBoundsValues = (bounds: SnapBounds, axis: "x" | "y") => {
   return [min, (min + max) / 2, max];
 };
 
+const lowerBound = (lines: SnapLine[], minValue: number): number => {
+  let low = 0;
+  let high = lines.length;
+
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (lines[mid].value < minValue) {
+      low = mid + 1;
+    } else {
+      high = mid;
+    }
+  }
+
+  return low;
+};
+
 const getAxisSnapDelta = (
   values: number[],
   lines: SnapLine[],
-  threshold: number
+  threshold: number,
+  sorted: boolean
 ) => {
   let best = 0;
   let bestDistance = threshold;
 
   for (const value of values) {
+    if (sorted) {
+      const upper = value + bestDistance;
+      let index = lowerBound(lines, value - bestDistance);
+
+      while (index < lines.length && lines[index].value <= upper) {
+        const line = lines[index];
+        const distance = Math.abs(line.value - value);
+        if (distance <= bestDistance) {
+          best = line.value - value;
+          bestDistance = distance;
+        }
+        index += 1;
+      }
+      continue;
+    }
+
     for (const line of lines) {
       const distance = Math.abs(line.value - value);
 
@@ -118,41 +165,64 @@ const getBoundsGuides = (
   axes: SnapAxes
 ) => {
   const guides: SnapGuide[] = [];
+  const sorted = Boolean(targets.sorted);
 
   if (axes.x) {
-    addAxisGuides(guides, "x", bounds, targets.x);
+    addAxisGuides(guides, "x", bounds, targets.x, sorted);
   }
 
   if (axes.y) {
-    addAxisGuides(guides, "y", bounds, targets.y);
+    addAxisGuides(guides, "y", bounds, targets.y, sorted);
   }
 
   return guides;
+};
+
+const recordAxisGuide = (
+  byPosition: Map<number, SnapGuide>,
+  axis: "x" | "y",
+  line: SnapLine,
+  crossMin: number,
+  crossMax: number
+) => {
+  const existing = byPosition.get(line.value);
+  byPosition.set(line.value, {
+    axis,
+    end: Math.max(existing?.end ?? crossMax, line.end, crossMax),
+    position: line.value,
+    start: Math.min(existing?.start ?? crossMin, line.start, crossMin),
+  });
 };
 
 const addAxisGuides = (
   guides: SnapGuide[],
   axis: "x" | "y",
   bounds: SnapBounds,
-  lines: SnapLine[]
+  lines: SnapLine[],
+  sorted: boolean
 ) => {
   const crossMin = axis === "x" ? bounds.minY : bounds.minX;
   const crossMax = axis === "x" ? bounds.maxY : bounds.maxX;
   const byPosition = new Map<number, SnapGuide>();
 
   for (const value of getBoundsValues(bounds, axis)) {
+    if (sorted) {
+      const upper = value + ALIGNED_EPSILON;
+      let index = lowerBound(lines, value - ALIGNED_EPSILON);
+
+      while (index < lines.length && lines[index].value <= upper) {
+        recordAxisGuide(byPosition, axis, lines[index], crossMin, crossMax);
+        index += 1;
+      }
+      continue;
+    }
+
     for (const line of lines) {
       if (Math.abs(line.value - value) > ALIGNED_EPSILON) {
         continue;
       }
 
-      const existing = byPosition.get(line.value);
-      byPosition.set(line.value, {
-        axis,
-        end: Math.max(existing?.end ?? crossMax, line.end, crossMax),
-        position: line.value,
-        start: Math.min(existing?.start ?? crossMin, line.start, crossMin),
-      });
+      recordAxisGuide(byPosition, axis, line, crossMin, crossMax);
     }
   }
 

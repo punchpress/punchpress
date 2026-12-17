@@ -2,6 +2,10 @@ import type { NodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import { getAncestorNodeIds, isArtboardNode } from "../../nodes";
 
+const SPATIAL_SNAP_NODE_THRESHOLD = 64;
+const SPATIAL_SNAP_VIEWPORT_PAD_RATIO = 0.5;
+const SPATIAL_SNAP_MIN_PAD = 400;
+
 export interface SnapBounds {
   maxX: number;
   maxY: number;
@@ -16,9 +20,56 @@ export interface SnapLine {
 }
 
 export interface SnapTargets {
+  sorted?: boolean;
   x: SnapLine[];
   y: SnapLine[];
 }
+
+const getCandidateNodes = (
+  editor: Editor,
+  movingAncestors: ReadonlySet<string>
+): NodeDocument[] => {
+  const allNodes = editor.nodes.all;
+  const viewportBounds =
+    allNodes.length > SPATIAL_SNAP_NODE_THRESHOLD
+      ? editor.viewport.getWorldBounds()
+      : null;
+
+  if (!viewportBounds) {
+    return allNodes;
+  }
+
+  const padX = Math.max(
+    viewportBounds.width * SPATIAL_SNAP_VIEWPORT_PAD_RATIO,
+    SPATIAL_SNAP_MIN_PAD
+  );
+  const padY = Math.max(
+    viewportBounds.height * SPATIAL_SNAP_VIEWPORT_PAD_RATIO,
+    SPATIAL_SNAP_MIN_PAD
+  );
+  const candidateIds = editor.nodes.getSpatialIndex().queryBounds({
+    height: viewportBounds.height + padY * 2,
+    maxX: viewportBounds.maxX + padX,
+    maxY: viewportBounds.maxY + padY,
+    minX: viewportBounds.minX - padX,
+    minY: viewportBounds.minY - padY,
+    width: viewportBounds.width + padX * 2,
+  });
+
+  for (const ancestorId of movingAncestors) {
+    candidateIds.add(ancestorId);
+  }
+
+  const candidates: NodeDocument[] = [];
+  for (const nodeId of candidateIds) {
+    const node = editor.nodes.get(nodeId);
+    if (node) {
+      candidates.push(node);
+    }
+  }
+
+  return candidates;
+};
 
 export const getSnapTargets = (editor: Editor, movingNodeIds: string[]) => {
   const excluded = new Set(movingNodeIds);
@@ -27,9 +78,10 @@ export const getSnapTargets = (editor: Editor, movingNodeIds: string[]) => {
       getAncestorNodeIds(editor.nodes.all, nodeId)
     )
   );
-  const targets: SnapTargets = { x: [], y: [] };
+  const spatialIndex = editor.nodes.getSpatialIndex();
+  const targets: SnapTargets = { sorted: true, x: [], y: [] };
 
-  for (const node of editor.nodes.all) {
+  for (const node of getCandidateNodes(editor, movingAncestors)) {
     if (
       excluded.has(node.id) ||
       (movingAncestors.has(node.id) && !isArtboardNode(node)) ||
@@ -39,12 +91,16 @@ export const getSnapTargets = (editor: Editor, movingNodeIds: string[]) => {
       continue;
     }
 
-    const bounds = getNodeSnapBounds(editor, node.id);
+    const bounds =
+      spatialIndex.getBounds(node.id) ?? getNodeSnapBounds(editor, node.id);
 
     if (bounds) {
       addBoundsLines(targets, bounds);
     }
   }
+
+  targets.x.sort(compareSnapLines);
+  targets.y.sort(compareSnapLines);
 
   return targets;
 };
@@ -78,6 +134,9 @@ export const getUnionSnapBounds = (editor: Editor, nodeIds: string[]) => {
 
   return union;
 };
+
+const compareSnapLines = (left: SnapLine, right: SnapLine) =>
+  left.value - right.value;
 
 const isSnapCandidate = (editor: Editor, node: NodeDocument) => {
   if (isArtboardNode(node)) {
