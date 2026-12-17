@@ -5,6 +5,10 @@ import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
 import { selectArtboard, selectArtboardIds } from "./canvas-artboard-selectors";
 import { OVERVIEW_LOD_ZOOM_THRESHOLD } from "./canvas-nodes";
+import {
+  SURFACE_ARTBOARD_THRESHOLD,
+  useCanvasSurfaceMode,
+} from "./overview/canvas-surface-mode";
 import { startArtboardLabelDrag } from "./start-artboard-label-drag";
 import { useCanvasCullBounds } from "./use-canvas-cull-bounds";
 
@@ -12,7 +16,7 @@ const CHECKER_SCREEN_PX = 16;
 
 const ARTBOARD_LABEL_GAP_PX = 28;
 const MIN_LABEL_ZOOM = 0.01;
-const CULL_ARTBOARD_THRESHOLD = 4;
+const CULL_ARTBOARD_THRESHOLD = SURFACE_ARTBOARD_THRESHOLD;
 
 const useArtboard = (nodeId: string) => {
   return useEditorSelectionDragSurfaceValue((editor) =>
@@ -25,12 +29,31 @@ export const CanvasArtboards = ({ workingIds }: { workingIds: string[] }) => {
   const allArtboardIds = useEditorValue(selectArtboardIds);
   const selectedNodeIds = useEditorValue((_, state) => state.selectedNodeIds);
   const shouldCull = allArtboardIds.length > CULL_ARTBOARD_THRESHOLD;
+  const surfaceMode = useCanvasSurfaceMode(shouldCull);
   const cullBounds = useCanvasCullBounds(shouldCull);
   const bodiesRef = useRef<HTMLDivElement | null>(null);
   const labelsRef = useRef<HTMLDivElement | null>(null);
 
   const artboardIds = useMemo(() => {
-    if (!(shouldCull && cullBounds)) {
+    if (!shouldCull) {
+      return allArtboardIds;
+    }
+
+    if (surfaceMode === "overview") {
+      const pinned = new Set<string>(selectedNodeIds);
+      for (const nodeId of workingIds) {
+        pinned.add(nodeId);
+      }
+      const dragNodeIds = editor.selection.preview.drag?.nodeIds;
+      if (dragNodeIds) {
+        for (const nodeId of dragNodeIds) {
+          pinned.add(nodeId);
+        }
+      }
+      return allArtboardIds.filter((nodeId) => pinned.has(nodeId));
+    }
+
+    if (!cullBounds) {
       return allArtboardIds;
     }
 
@@ -57,6 +80,7 @@ export const CanvasArtboards = ({ workingIds }: { workingIds: string[] }) => {
     editor,
     selectedNodeIds,
     shouldCull,
+    surfaceMode,
     workingIds,
   ]);
 
