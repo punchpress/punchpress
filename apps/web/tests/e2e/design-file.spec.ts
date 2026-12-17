@@ -86,3 +86,62 @@ test(
     });
   }
 );
+
+test(
+  "closing after Undo waits for the pending save and asks about the newer edit",
+  { tag: "@workspace" },
+  async ({ page }) => {
+    const started = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    await page.exposeFunction("writeDesign", () => {
+      started.resolve();
+      return release.promise;
+    });
+    await page.addInitScript(() => {
+      const fileName = "Proof.design";
+      const filePath = "/example/" + fileName;
+      Object.defineProperty(window, "electron", {
+        value: {
+          documentFiles: {
+            getRecentDocuments: async () => [],
+            chooseSavePath: async () => ({
+              filePath,
+              fileName,
+              format: "design",
+            }),
+            writeSavedFile: async () => undefined,
+            saveDocument: async () => {
+              await (
+                window as Window & { writeDesign: () => Promise<void> }
+              ).writeDesign();
+              return { canceled: false, fileName, fileHandle: filePath };
+            },
+          },
+        },
+      });
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "New File", exact: true }).click();
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByTestId("canvas-stage")).toBeVisible();
+    await page.keyboard.press("ControlOrMeta+s");
+    await expect(
+      page.locator("[data-slot=tab-trigger][aria-current=page]")
+    ).toHaveAccessibleName("Proof");
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__!.nodes.addShape({ x: 500, y: 500 })
+    );
+    await page.keyboard.press("ControlOrMeta+s");
+    await started.promise;
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(page.locator("[data-slot=tab-dirty-dot]")).toHaveCount(0);
+    await page.keyboard.press("ControlOrMeta+w");
+    release.resolve();
+    const prompt = page.getByRole("dialog", {
+      name: "Save changes before closing?",
+    });
+    await expect(prompt).toBeVisible();
+    await prompt.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.locator("[data-slot=tab-dirty-dot]")).toHaveCount(1);
+  }
+);

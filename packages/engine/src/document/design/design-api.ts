@@ -86,6 +86,8 @@ export const createDesignApi = (editor: Editor) => {
     ) {
       const selected = publish ? new Set(publish.frameIds) : null;
       const initial = editor.nodes.all;
+      const records = editor.store.getRecords();
+      const fontRevision = editor.getState().fontRevision;
       const designId = id;
       const history = editor.historyManager.getAppliedEffects();
       const cover = coverFrameId;
@@ -96,11 +98,7 @@ export const createDesignApi = (editor: Editor) => {
         source.document.design.id === designId &&
         source.document.design.coverFrameId === cover &&
         (!renderPreview || source.saved.hasPreview || !cover) &&
-        source.matchesSaved(
-          editor.store.getRecords(),
-          history,
-          editor.getState().fontRevision
-        )
+        source.matchesSaved(records, history, fontRevision)
       ) {
         return source.saved.encoded.slice();
       }
@@ -230,10 +228,10 @@ export const createDesignApi = (editor: Editor) => {
       if (!publish && unchangedDuringSave) {
         source = rememberDesignSource(nextDocument, current, effects, {
           encoded,
-          fontRevision: editor.getState().fontRevision,
+          fontRevision,
           hasPreview: Boolean(preview),
           name,
-          records: editor.store.getRecords(),
+          records,
         });
       }
       return encoded;

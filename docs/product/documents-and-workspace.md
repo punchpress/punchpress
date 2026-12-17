@@ -51,8 +51,10 @@ full bar drags the desktop window, including both sides of Search.
 - **File-backed tabs:** Opened via New File, Open, Open Recent, or desktop open-file events.
   Reopening the same file handle focuses its existing tab. A native save
   captures all frames and comments together. Edits made while it writes
-  stay in the tab for the next save. Unsaved changes show a dot and prompt
-  Save / Discard / Cancel on close or quit.
+  stay in the tab for the next save. Saves to the same tab finish in request
+  order. After Save As, the next save goes to the new file. Closing or quitting
+  waits for pending writes and checks again for unsaved changes, which show
+  a dot and prompt Save / Discard / Cancel.
 - **Documents:** New files save as a portable `.design` document. Save As can
   convert an existing document. Open, drag and drop, and Open Recent restore
   the canvas including loose artwork. The first frame becomes the cover and

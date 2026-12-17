@@ -22,27 +22,9 @@ import {
   type PunchFolderHandle,
   saveFolderWorkspace,
 } from "@/platform/web-folder-workspace";
+import { saveInOrder, type SaveTarget } from "./document-save-order";
 
-interface FileTab {
-  baseName: string;
-  editor: Editor;
-  fileHandle: PunchDocumentHandle;
-  id: string;
-  storageKind?: "design" | "folder" | "svg";
-}
-
-type UpdateIdentity = (
-  tabId: string,
-  identity: {
-    baseName: string | null;
-    fileHandle: PunchDocumentHandle;
-    storageKind?: "design" | "folder" | "svg";
-  }
-) => void;
-
-interface SaveDocumentTabOptions {
-  tab: FileTab;
-  updateIdentity: UpdateIdentity;
+interface SaveDocumentTabOptions extends SaveTarget {
   writeFile?: typeof saveSvgDocumentFile;
   writeFolder?: typeof saveFolderWorkspace;
 }
@@ -61,21 +43,39 @@ const persistShadowRecovery = async (
   await saveShadowRecovery(key, recovery);
 };
 
-export const saveDocumentTab = async ({
-  tab,
-  updateIdentity,
-  writeFile = saveSvgDocumentFile,
-  writeFolder = saveFolderWorkspace,
-}: SaveDocumentTabOptions) => {
+export const saveDocumentTab = (options: SaveDocumentTabOptions) =>
+  saveInOrder(options, saveCurrentFile, "save");
+
+export const saveDocumentTabAsFolder = (options: SaveDocumentTabOptions) =>
+  saveInOrder(options, saveAsFolder, "save-as");
+
+interface SaveAsOptions extends SaveTarget {
+  designOnly?: boolean;
+  saveFile?: typeof saveFileAs;
+}
+
+export const saveDocumentTabAs = (options: SaveAsOptions) =>
+  saveInOrder(options, saveAs, "save-as");
+
+const saveCurrentFile = async (
+  {
+    tab,
+    updateIdentity,
+    writeFile = saveSvgDocumentFile,
+    writeFolder = saveFolderWorkspace,
+  }: SaveDocumentTabOptions,
+  after?: Promise<void>
+) => {
   const checkpoint = tab.editor.document.createSaveCheckpoint();
 
   if (tab.storageKind === "design") {
     if (!tab.fileHandle)
-      return saveDocumentTabAs({ tab, updateIdentity, designOnly: true });
+      return saveAs({ tab, updateIdentity, designOnly: true });
     const saved = await writeDesignFile(
       tab.editor,
       tab.baseName,
-      tab.fileHandle
+      tab.fileHandle,
+      after
     );
     if (saved.canceled) return null;
     tab.editor.document.markSaved(checkpoint);
@@ -91,6 +91,7 @@ export const saveDocumentTab = async ({
         tab.fileHandle.kind === "directory")
         ? (tab.fileHandle as PunchFolderHandle)
         : null;
+    await after;
     const result = await writeFolder(
       bundle,
       tab.baseName,
@@ -114,6 +115,7 @@ export const saveDocumentTab = async ({
   }
 
   const svgContents = await tab.editor.document.saveSvgAsync();
+  await after;
   const result = await writeFile(svgContents, tab.baseName, tab.fileHandle);
 
   if (result.canceled) {
@@ -132,15 +134,11 @@ export const saveDocumentTab = async ({
   return { copy: false, fileName: result.fileName };
 };
 
-export const saveDocumentTabAsFolder = async ({
+const saveAsFolder = async ({
   tab,
   updateIdentity,
   writeFolder = saveFolderWorkspace,
-}: {
-  tab: FileTab;
-  updateIdentity: UpdateIdentity;
-  writeFolder?: typeof saveFolderWorkspace;
-}) => {
+}: SaveDocumentTabOptions) => {
   const checkpoint = tab.editor.document.createSaveCheckpoint();
   const bundle = await tab.editor.document.buildFolderWorkspaceAsync();
   const result = await writeFolder(bundle, tab.baseName, null);
@@ -161,18 +159,15 @@ export const saveDocumentTabAsFolder = async ({
   return { copy: false, fileName: result.folderName };
 };
 
-export const saveDocumentTabAs = async ({
+const saveAs = async ({
   designOnly = false,
   saveFile = saveFileAs,
   tab,
   updateIdentity,
-}: {
-  designOnly?: boolean;
-  saveFile?: typeof saveFileAs;
-  tab: FileTab;
-  updateIdentity: UpdateIdentity;
-}) => {
-  const checkpoint = tab.editor.document.createSaveCheckpoint();
+}: SaveAsOptions) => {
+  let checkpoint:
+    | ReturnType<typeof tab.editor.document.createSaveCheckpoint>
+    | undefined;
   const artboard = getImageExportArtboard(tab.editor);
   const formats: SaveFormat[] = designOnly
     ? ["design"]
@@ -183,6 +178,7 @@ export const saveDocumentTabAs = async ({
     baseName: tab.baseName,
     directoryPath: typeof tab.fileHandle === "string" ? tab.fileHandle : null,
     encode: async (format, fileName) => {
+      checkpoint = tab.editor.document.createSaveCheckpoint();
       if (format === "design")
         return encodeDesign(
           tab.editor,
@@ -205,6 +201,7 @@ export const saveDocumentTabAs = async ({
     return { copy: true, fileName: result.fileName };
   }
 
+  if (!checkpoint) throw new Error("No document was encoded.");
   const savedHandle = result.fileHandle;
   updateIdentity(tab.id, {
     baseName: getDocumentBaseName(result.fileName),

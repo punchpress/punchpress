@@ -20,6 +20,7 @@ import {
   importSvgIntoDocument,
   saveWorkspaceDocumentTab,
 } from "./document-file-operations";
+import { hasUnsavedChanges, waitForDocumentSaves } from "./document-save-order";
 import { useEditorModalBlocking } from "./use-editor-modal-blocking";
 import { useRecentDocuments } from "./use-recent-documents";
 import { useUnsavedDocumentWarning } from "./use-unsaved-document-warning";
@@ -85,18 +86,23 @@ export const useDocumentCommands = () => {
       tab = workspace.activeTab,
       mode: "folder" | "save" | "save-as" = "save"
     ) => {
-      return saveWorkspaceDocumentTab({
-        mode,
-        onRefreshRecentDocuments: refreshRecentDocuments,
-        showToast,
-        tab,
-        workspace,
-      });
+      try {
+        return await saveWorkspaceDocumentTab({
+          mode,
+          onRefreshRecentDocuments: refreshRecentDocuments,
+          showToast,
+          tab,
+          workspace,
+        });
+      } catch (error) {
+        handleActionError("save", error);
+        return false;
+      }
     }
   );
 
   const isAnyFileBackedDocumentDirty = useEffectEvent(() => {
-    return workspace.tabs.some((tab) => tab.kind === "file" && tab.isDirty);
+    return workspace.tabs.some(hasUnsavedChanges);
   });
 
   const {
@@ -163,13 +169,11 @@ export const useDocumentCommands = () => {
   );
 
   const closeTabSafely = useEffectEvent(async (tabId: string) => {
-    const tab = workspace.tabs.find((entry) => entry.id === tabId);
+    const target = workspace.tabs.find((entry) => entry.id === tabId);
+    if (!target) return;
 
-    if (!tab) {
-      return;
-    }
-
-    if (tab.kind !== "file" || !tab.isDirty) {
+    const tab = await waitForDocumentSaves(target);
+    if (!hasUnsavedChanges(tab)) {
       workspace.closeTab(tabId);
       return;
     }
@@ -185,11 +189,9 @@ export const useDocumentCommands = () => {
   });
 
   const confirmQuittingAllDirtyTabs = useEffectEvent(async () => {
-    const dirtyTabs = workspace.tabs.filter(
-      (tab) => tab.kind === "file" && tab.isDirty
-    );
-
-    for (const tab of dirtyTabs) {
+    for (const target of workspace.tabs) {
+      const tab = await waitForDocumentSaves(target);
+      if (!hasUnsavedChanges(tab)) continue;
       workspace.focusTab(tab.id);
       const shouldContinue = await confirmQuittingDirtyDocument(() =>
         saveDocumentTab(tab)

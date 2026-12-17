@@ -160,6 +160,30 @@ describe("pending document save", () => {
     expect(tab.editor.document.isDirty).toBe(true);
   });
 
+  test("Save As marks the encoded version clean when the picker outlasts another edit", async () => {
+    const tab = createFileTab("poster", "/tmp/poster.svg");
+    const reopened = new Editor();
+    await saveDocumentTabAs({
+      tab,
+      saveFile: async ({ encode }) => {
+        tab.editor.nodes.addShape({ x: 300, y: 350 });
+        const bytes = await (await encode("design")).arrayBuffer();
+        await reopened.document.design.load(new Uint8Array(bytes));
+        return {
+          fileHandle: "/tmp/proof.design",
+          fileName: "proof.design",
+          format: "design",
+        };
+      },
+      updateIdentity: () => undefined,
+    });
+
+    expect(reopened.nodes.all).toHaveLength(2);
+    expect(tab.editor.document.isDirty).toBe(false);
+    tab.editor.history.undo();
+    expect(tab.editor.document.isDirty).toBe(true);
+  });
+
   test("native Save As adopts the new path and leaves edits made during the write dirty", async () => {
     const tab = createFileTab("original", "/tmp/original.svg");
     const identities: unknown[] = [];

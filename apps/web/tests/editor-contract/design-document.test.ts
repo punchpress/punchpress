@@ -190,6 +190,26 @@ test("native save keeps reused frames, changed frames and comments at one checkp
   );
 });
 
+test("a comment posted while rendering the preview reaches the next saved design", async () => {
+  const editor = new Editor();
+  editor.nodes.addArtboard({ x: 0, y: 0 });
+  let thread = "";
+  const first = await editor.document.design.save("Proof", async () => {
+    thread = editor.collaboration.postComment(
+      { type: "point", x: 50, y: 80 },
+      "Check the title"
+    );
+    return png;
+  });
+  const reopened = new Editor();
+  await reopened.document.design.load(first);
+  expect(reopened.collaboration.getThreadComments(thread)).toHaveLength(0);
+  await reopened.document.design.load(
+    await editor.document.design.save("Proof", async () => png)
+  );
+  expect(reopened.collaboration.getThreadComments(thread)).toHaveLength(1);
+});
+
 test("incremental native save reuses unchanged cover previews and skips re-rendering after save", async () => {
   const editor = new Editor();
   editor.nodes.addArtboard({ x: 0, y: 0 });

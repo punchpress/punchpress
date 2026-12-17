@@ -23,13 +23,15 @@ export const encodeDesign = async (editor: Editor, name: string) => {
 export const writeDesignFile = async (
   editor: Editor,
   name: string,
-  handle: NonNullable<PunchDocumentHandle>
+  handle: NonNullable<PunchDocumentHandle>,
+  after?: Promise<void>
 ) => {
   if (typeof handle === "string") {
     const desktop = window.electron?.documentFiles;
     if (!desktop || !handle.toLowerCase().endsWith(".design"))
       throw new Error("Choose a .design file.");
     const bytes = await editor.document.design.save(name, renderDesignPreview);
+    await after;
     return desktop.saveDocument({
       fileHandle: handle,
       defaultFileName: name + ".design",
@@ -39,6 +41,7 @@ export const writeDesignFile = async (
   if (handle.kind !== "file" || !handle.name.toLowerCase().endsWith(".design"))
     throw new Error("Choose a .design file.");
   const blob = await encodeDesign(editor, name);
+  await after;
   const writable = await handle.createWritable();
   await writable.write(blob);
   await writable.close();
