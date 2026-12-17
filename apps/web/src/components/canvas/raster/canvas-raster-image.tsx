@@ -2,7 +2,6 @@ import type { RasterSampling } from "@punchpress/engine";
 import { useCallback, useId, useLayoutEffect, useMemo, useRef } from "react";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
-import { useEditorViewportValue } from "../../../editor-react/use-editor-viewport-value";
 import { useResidentRasterSurface } from "../../../editor-react/use-resident-raster-surface";
 import { getCanvas2dRasterDisplay } from "../../../platform/raster/canvas2d-raster-display";
 import {
@@ -11,7 +10,7 @@ import {
 } from "./canvas-exact-raster";
 import { CanvasNativeRasterImage } from "./canvas-native-raster-image";
 import { CanvasRasterPixelGrid } from "./canvas-raster-pixel-grid";
-import { getRasterPresentationFootprint } from "./canvas-raster-presentation";
+import { useCachedRasterSampling } from "./use-cached-raster-sampling";
 
 export interface CanvasRasterImageProps {
   baseHeight?: number;
@@ -88,19 +87,14 @@ export const CanvasRasterImage = (props: CanvasRasterImageProps) => {
     residentSurface?.canvas.height ?? Math.max(1, Math.round(display.height));
   const sampleWidth =
     residentSurface?.canvas.width ?? Math.max(1, Math.round(display.width));
-  const sampling = useEditorViewportValue((activeEditor) =>
-    activeEditor.raster.getSampling(
-      getRasterPresentationFootprint(activeEditor, {
-        displayedHeight: display.height,
-        displayedWidth: display.width,
-        nodeId: props.nodeId,
-        renderRootNodeId: props.renderRootNodeId ?? props.nodeId,
-        sampleHeight,
-        sampleWidth,
-        zoom: activeEditor.viewport.zoom,
-      })
-    )
-  );
+  const sampling = useCachedRasterSampling({
+    displayedHeight: display.height,
+    displayedWidth: display.width,
+    nodeId: props.nodeId,
+    renderRootNodeId: props.renderRootNodeId ?? props.nodeId,
+    sampleHeight,
+    sampleWidth,
+  });
   const pixelGridProps = {
     baseHeight: props.baseHeight,
     baseWidth: props.baseWidth,

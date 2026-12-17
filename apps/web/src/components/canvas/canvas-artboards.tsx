@@ -1,15 +1,9 @@
 import type { Editor } from "@punchpress/engine";
-import type { PointerEvent as ReactPointerEvent } from "react";
-import { hasPointerMovedAtLeast } from "@/editor-react/pointer-gesture";
-import { round } from "@/lib/math";
+import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorSelectionDragSurfaceValue } from "../../editor-react/use-editor-selection-drag-surface-value";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
-import { getCanvasClientPoint } from "./canvas-client-point";
-import {
-  attachCanvasGestureEvents,
-  type GesturePointer,
-} from "./canvas-gesture-events";
+import { startArtboardLabelDrag } from "./start-artboard-label-drag";
 
 const CHECKER_SCREEN_PX = 16;
 
@@ -63,121 +57,44 @@ const useArtboard = (nodeId: string) => {
   );
 };
 
-const startArtboardLabelDrag = ({
-  editor,
-  event,
-  nodeId,
-}: {
-  editor: Editor;
-  event: ReactPointerEvent<HTMLButtonElement>;
-  nodeId: string;
-}) => {
-  if (event.button !== 0) {
-    return;
-  }
-
-  event.preventDefault();
-  event.stopPropagation();
-  const wasSelected = editor.selection.isSelected(nodeId);
-  const isAdditiveSelection = event.shiftKey;
-  const shouldDuplicate = event.altKey;
-
-  if (!isAdditiveSelection) {
-    editor.selection.ensure(nodeId);
-  }
-
-  const startClientPoint = { x: event.clientX, y: event.clientY };
-  const startCanvasPoint = getCanvasClientPoint(
-    editor,
-    event.clientX,
-    event.clientY
-  );
-  let dragSession: ReturnType<typeof editor.selection.transform.beginDrag> =
-    null;
-
-  const handlePointerMove = (moveEvent: GesturePointer) => {
-    if (isAdditiveSelection) {
-      return;
-    }
-
-    if (!(
-      dragSession ||
-      hasPointerMovedAtLeast(
-        startClientPoint,
-        { x: moveEvent.clientX, y: moveEvent.clientY },
-        "pointerDrag"
-      )
-    )) {
-      return;
-    }
-
-    if (!dragSession) {
-      dragSession = editor.selection.transform.beginDrag({
-        duplicate: shouldDuplicate,
-        nodeId,
-      });
-    }
-
-    if (!dragSession) {
-      return;
-    }
-
-    const nextCanvasPoint = getCanvasClientPoint(
-      editor,
-      moveEvent.clientX,
-      moveEvent.clientY
-    );
-
-    editor.selection.transform.updateDrag(dragSession, {
-      lockAxis: moveEvent.shiftKey,
-      offset: {
-        x: round(nextCanvasPoint.x - startCanvasPoint.x, 2),
-        y: round(nextCanvasPoint.y - startCanvasPoint.y, 2),
-      },
-      snap: !(moveEvent.metaKey || moveEvent.ctrlKey),
-    });
-  };
-
-  const handlePointerEnd = (cancel = false) => {
-    if (dragSession) {
-      editor.selection.transform.endDrag(dragSession, { cancel });
-      return;
-    }
-
-    if (cancel) {
-      return;
-    }
-
-    if (isAdditiveSelection) {
-      editor.selection.toggle(nodeId);
-      return;
-    }
-
-    if (!wasSelected) {
-      editor.selection.select(nodeId);
-    }
-  };
-
-  attachCanvasGestureEvents({
-    onCancel: () => handlePointerEnd(true),
-    onFinish: () => handlePointerEnd(),
-    onMove: handlePointerMove,
-    pointerId: event.pointerId,
-  });
-};
-
 export const CanvasArtboards = ({ workingIds }: { workingIds: string[] }) => {
+  const editor = useEditor();
   const artboardIds = useEditorSelectionDragSurfaceValue(selectArtboardIds);
+  const bodiesRef = useRef<HTMLDivElement | null>(null);
+  const labelsRef = useRef<HTMLDivElement | null>(null);
+
+  useLayoutEffect(() => {
+    let lastAppliedZoom = Number.NaN;
+
+    const syncZoomVar = () => {
+      const nextZoom = Math.max(editor.viewport.zoom, MIN_LABEL_ZOOM);
+
+      if (nextZoom === lastAppliedZoom) {
+        return;
+      }
+
+      lastAppliedZoom = nextZoom;
+      const invZoom = String(1 / nextZoom);
+      bodiesRef.current?.style.setProperty("--canvas-inv-zoom", invZoom);
+      labelsRef.current?.style.setProperty("--canvas-inv-zoom", invZoom);
+    };
+
+    syncZoomVar();
+    return editor.viewport.subscribePresentation(syncZoomVar);
+  }, [editor]);
 
   return (
     <>
-      <div className="pointer-events-none absolute inset-0">
+      <div className="pointer-events-none absolute inset-0" ref={bodiesRef}>
         {artboardIds.map((nodeId) => (
           <CanvasArtboardBody key={nodeId} nodeId={nodeId} />
         ))}
       </div>
 
-      <div className="pointer-events-none absolute inset-0 z-10">
+      <div
+        className="pointer-events-none absolute inset-0 z-10"
+        ref={labelsRef}
+      >
         {artboardIds.map((nodeId) => (
           <CanvasArtboardLabel
             working={workingIds.includes(nodeId)}
@@ -221,17 +138,15 @@ const CanvasArtboardBody = ({ nodeId }: { nodeId: string }) => {
   );
 };
 
-const CanvasArtboardCheckerboard = () => {
-  const zoom = useEditorViewportValue(
-    (activeEditor) => activeEditor.viewport.zoom
-  );
+const CHECKERBOARD_STYLE = {
+  backgroundSize: `calc(${CHECKER_SCREEN_PX}px * var(--canvas-inv-zoom, 1)) calc(${CHECKER_SCREEN_PX}px * var(--canvas-inv-zoom, 1))`,
+} as const;
 
+const CanvasArtboardCheckerboard = () => {
   return (
     <div
       className="canvas-artboard-checkerboard absolute inset-0"
-      style={{
-        backgroundSize: `${CHECKER_SCREEN_PX / zoom}px ${CHECKER_SCREEN_PX / zoom}px`,
-      }}
+      style={CHECKERBOARD_STYLE}
     />
   );
 };
@@ -243,16 +158,27 @@ const CanvasArtboardLabel = ({
   nodeId: string;
   working: boolean;
 }) => {
-  const editor = useEditor();
-  const artboard = useArtboard(nodeId);
-  const zoom = useEditorViewportValue((activeEditor) =>
-    Math.max(activeEditor.viewport.zoom, MIN_LABEL_ZOOM)
-  );
-
-  if (!artboard) {
-    return null;
+  if (working) {
+    return <WorkingCanvasArtboardLabel nodeId={nodeId} />;
   }
 
+  return <IdleCanvasArtboardLabel nodeId={nodeId} />;
+};
+
+interface CanvasArtboardLabelButtonProps {
+  artboard: NonNullable<ReturnType<typeof selectArtboard>>;
+  nodeId: string;
+  showSize: boolean;
+  style: CSSProperties;
+}
+
+const CanvasArtboardLabelButton = ({
+  artboard,
+  nodeId,
+  showSize,
+  style,
+}: CanvasArtboardLabelButtonProps) => {
+  const editor = useEditor();
   const sizeLabel = `${Math.round(artboard.width)} x ${Math.round(artboard.height)}px`;
 
   return (
@@ -269,25 +195,67 @@ const CanvasArtboardLabel = ({
           nodeId,
         })
       }
-      style={{
-        left: `${artboard.minX}px`,
-        top: `${artboard.minY - (working ? 52 : ARTBOARD_LABEL_GAP_PX) / zoom}px`,
-        maxWidth:
-          working && artboard.width * zoom >= 240
-            ? artboard.width * zoom - 208
-            : undefined,
-        transform: `scale(${1 / zoom})`,
-        transformOrigin: "top left",
-      }}
+      style={style}
       title={`${artboard.name} - ${sizeLabel}`}
       type="button"
     >
       <span className="truncate">{artboard.name}</span>
-      {working ? null : (
+      {showSize ? (
         <span className="text-foreground/38 group-data-[selected=true]:text-foreground/52 shrink-0 font-normal">
           {sizeLabel}
         </span>
-      )}
+      ) : null}
     </button>
+  );
+};
+
+const IdleCanvasArtboardLabel = ({ nodeId }: { nodeId: string }) => {
+  const artboard = useArtboard(nodeId);
+
+  if (!artboard) {
+    return null;
+  }
+
+  return (
+    <CanvasArtboardLabelButton
+      artboard={artboard}
+      nodeId={nodeId}
+      showSize
+      style={{
+        left: `${artboard.minX}px`,
+        top: `${artboard.minY}px`,
+        transform: `scale(var(--canvas-inv-zoom, 1)) translateY(-${ARTBOARD_LABEL_GAP_PX}px)`,
+        transformOrigin: "top left",
+      }}
+    />
+  );
+};
+
+const WorkingCanvasArtboardLabel = ({ nodeId }: { nodeId: string }) => {
+  const artboard = useArtboard(nodeId);
+  const zoom = useEditorViewportValue((activeEditor) =>
+    Math.max(activeEditor.viewport.zoom, MIN_LABEL_ZOOM)
+  );
+
+  if (!artboard) {
+    return null;
+  }
+
+  return (
+    <CanvasArtboardLabelButton
+      artboard={artboard}
+      nodeId={nodeId}
+      showSize={false}
+      style={{
+        left: `${artboard.minX}px`,
+        maxWidth:
+          artboard.width * zoom >= 240
+            ? artboard.width * zoom - 208
+            : undefined,
+        top: `${artboard.minY - 52 / zoom}px`,
+        transform: `scale(${1 / zoom})`,
+        transformOrigin: "top left",
+      }}
+    />
   );
 };

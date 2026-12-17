@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { memo, useId } from "react";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
 import {
   DOT_GRID_STEPS,
@@ -14,7 +14,7 @@ interface CanvasDotGridProps {
   stageMargin: number;
 }
 
-export const CanvasDotGrid = ({
+const CanvasDotGridComponent = ({
   originX,
   originY,
   stageMargin,
@@ -28,6 +28,11 @@ export const CanvasDotGrid = ({
     Math.max(0.98, 1.18 - activeStepIndex * 0.035 - activeProgress * 0.14) /
     Math.max(zoom, 0.001);
 
+  const visibleSteps = DOT_GRID_STEPS.flatMap(({ step }, index) => {
+    const opacity = getCanvasDotGridStepOpacity(zoom, index);
+    return step > 0 && opacity > 0 ? [{ opacity, step }] : [];
+  });
+
   return (
     <svg
       aria-hidden="true"
@@ -40,24 +45,17 @@ export const CanvasDotGrid = ({
       }}
     >
       <defs>
-        {DOT_GRID_STEPS.map(({ step }, index) => {
-          const spacing = step;
-          const opacity = getCanvasDotGridStepOpacity(zoom, index);
-
-          if (!(spacing > 0 && opacity > 0)) {
-            return null;
-          }
-
-          const offsetX = getCanvasDotGridPatternOffset(originX, spacing);
-          const offsetY = getCanvasDotGridPatternOffset(originY, spacing);
+        {visibleSteps.map(({ opacity, step }) => {
+          const offsetX = getCanvasDotGridPatternOffset(originX, step);
+          const offsetY = getCanvasDotGridPatternOffset(originY, step);
 
           return (
             <pattern
-              height={spacing}
+              height={step}
               id={`${id}_${step}`}
               key={step}
               patternUnits="userSpaceOnUse"
-              width={spacing}
+              width={step}
             >
               <circle
                 className="canvas-dot-grid-dot"
@@ -71,7 +69,7 @@ export const CanvasDotGrid = ({
         })}
       </defs>
 
-      {DOT_GRID_STEPS.map(({ step }) => {
+      {visibleSteps.map(({ step }) => {
         return (
           <rect
             fill={`url(#${id}_${step})`}
@@ -84,3 +82,5 @@ export const CanvasDotGrid = ({
     </svg>
   );
 };
+
+export const CanvasDotGrid = memo(CanvasDotGridComponent);

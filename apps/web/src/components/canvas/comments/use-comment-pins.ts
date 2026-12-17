@@ -61,10 +61,18 @@ const selectPinInputs = (_: Editor, state: EditorState) => [
 const selectCommentRevision = (_: Editor, state: EditorState) =>
   state.comments.revision;
 
+const hasComments = (editor: Editor) => {
+  return editor.collaboration.getCommentPins().length > 0;
+};
+
 const getCameraKey = (editor: Editor) => {
+  if (!hasComments(editor)) {
+    return "";
+  }
+
   const viewer = editor.viewerRef;
   return `${editor.viewport.zoom}:${viewer?.getScrollLeft?.()}:${viewer?.getScrollTop?.()}`;
 };
 
 const getDragRevision = (editor: Editor) =>
-  editor.selection.preview.getDragRevision();
+  hasComments(editor) ? editor.selection.preview.getDragRevision() : 0;
