@@ -992,6 +992,21 @@ textarea,
   );
 }
 
+[data-canvas-lod="overview"] .canvas-artboard-checkerboard {
+  background-image: none;
+}
+
+.canvas-node-layer[data-canvas-lod="overview"]
+  .canvas-node[data-selected="false"]
+  g[filter],
+.canvas-node-layer[data-canvas-lod="overview"] [data-render-layer] {
+  filter: none !important;
+}
+
+.canvas-node-layer[data-canvas-lod="overview"] [data-render-clip="true"] {
+  will-change: transform;
+}
+
 @keyframes canvas-caret-blink {
   0%,
   45% {

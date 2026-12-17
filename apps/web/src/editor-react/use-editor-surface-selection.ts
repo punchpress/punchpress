@@ -1,6 +1,7 @@
 import type { Editor } from "@punchpress/engine";
 import { useCallback, useRef, useSyncExternalStore } from "react";
 import shallow from "zustand/shallow";
+import { subscribeEditorSession } from "./subscribe-editor-session";
 import { useEditor } from "./use-editor";
 
 interface SelectionCache<Value> {
@@ -19,7 +20,7 @@ export const useEditorSurfaceSelection = <Value>(
     (listener: () => void) => {
       const unsubscribePreview =
         editor.selection.preview.subscribeInteraction(listener);
-      const unsubscribeStore = editor.sessionStore.subscribe(listener);
+      const unsubscribeStore = subscribeEditorSession(editor, listener);
 
       return () => {
         unsubscribePreview();

@@ -1,9 +1,10 @@
-import type { Editor } from "@punchpress/engine";
 import { type CSSProperties, useLayoutEffect, useMemo, useRef } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorSelectionDragSurfaceValue } from "../../editor-react/use-editor-selection-drag-surface-value";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
+import { selectArtboard, selectArtboardIds } from "./canvas-artboard-selectors";
+import { OVERVIEW_LOD_ZOOM_THRESHOLD } from "./canvas-nodes";
 import { startArtboardLabelDrag } from "./start-artboard-label-drag";
 import { useCanvasCullBounds } from "./use-canvas-cull-bounds";
 
@@ -12,47 +13,6 @@ const CHECKER_SCREEN_PX = 16;
 const ARTBOARD_LABEL_GAP_PX = 28;
 const MIN_LABEL_ZOOM = 0.01;
 const CULL_ARTBOARD_THRESHOLD = 4;
-
-const artboardIdsByNodes = new WeakMap<readonly unknown[], string[]>();
-
-const selectArtboardIds = (editor: Editor): string[] => {
-  const nodes = editor.nodes.all;
-  let artboardIds = artboardIdsByNodes.get(nodes);
-
-  if (!artboardIds) {
-    artboardIds = nodes
-      .filter((node) => node.type === "artboard")
-      .filter((node) => editor.nodes.isEffectivelyVisible(node.id))
-      .map((node) => node.id);
-    artboardIdsByNodes.set(nodes, artboardIds);
-  }
-
-  return artboardIds;
-};
-
-const selectArtboard = (editor: Editor, nodeId: string) => {
-  const node = editor.nodes.get(nodeId);
-  const bounds = editor.nodes.getRenderFrame(nodeId)?.bounds;
-
-  if (!(node?.type === "artboard" && bounds)) {
-    return null;
-  }
-
-  const drag = editor.selection.preview.drag;
-  const previewDelta = drag?.nodeIds?.includes(nodeId)
-    ? (drag.delta ?? { x: 0, y: 0 })
-    : { x: 0, y: 0 };
-
-  return {
-    background: node.background,
-    height: bounds.height,
-    minX: bounds.minX + previewDelta.x,
-    minY: bounds.minY + previewDelta.y,
-    name: node.name,
-    selected: editor.selection.isSelected(nodeId),
-    width: bounds.width,
-  };
-};
 
 const useArtboard = (nodeId: string) => {
   return useEditorSelectionDragSurfaceValue((editor) =>
@@ -102,10 +62,10 @@ export const CanvasArtboards = ({ workingIds }: { workingIds: string[] }) => {
 
   useLayoutEffect(() => {
     let lastAppliedZoom = Number.NaN;
+    let lastOverview = false;
 
     const syncZoomVar = () => {
       const nextZoom = Math.max(editor.viewport.zoom, MIN_LABEL_ZOOM);
-
       if (nextZoom === lastAppliedZoom) {
         return;
       }
@@ -114,11 +74,21 @@ export const CanvasArtboards = ({ workingIds }: { workingIds: string[] }) => {
       const invZoom = String(1 / nextZoom);
       bodiesRef.current?.style.setProperty("--canvas-inv-zoom", invZoom);
       labelsRef.current?.style.setProperty("--canvas-inv-zoom", invZoom);
+
+      const isOverview = shouldCull && nextZoom < OVERVIEW_LOD_ZOOM_THRESHOLD;
+      if (isOverview !== lastOverview && bodiesRef.current) {
+        lastOverview = isOverview;
+        if (isOverview) {
+          bodiesRef.current.dataset.canvasLod = "overview";
+        } else {
+          delete bodiesRef.current.dataset.canvasLod;
+        }
+      }
     };
 
     syncZoomVar();
     return editor.viewport.subscribePresentation(syncZoomVar);
-  }, [editor]);
+  }, [editor, shouldCull]);
 
   return (
     <>

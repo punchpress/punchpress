@@ -9,15 +9,47 @@ import {
 
 type Bounds = { maxX: number; maxY: number; minX: number; minY: number };
 
+const SPATIAL_MARQUEE_NODE_THRESHOLD = 64;
+
+const toQueryRect = (marquee: Bounds) => {
+  const minX = Math.min(marquee.minX, marquee.maxX);
+  const maxX = Math.max(marquee.minX, marquee.maxX);
+  const minY = Math.min(marquee.minY, marquee.maxY);
+  const maxY = Math.max(marquee.minY, marquee.maxY);
+
+  return {
+    height: maxY - minY,
+    maxX,
+    maxY,
+    minX,
+    minY,
+    width: maxX - minX,
+  };
+};
+
 export const getNodeIdsInMarquee = (editor: Editor, marquee: Bounds) => {
   const targetIds = new Set<string>();
 
-  for (const node of editor.nodes.all) {
-    if (editor.nodes.isEffectivelyVisible(node.id)) {
-      const targetId = editor.nodes.getSelectionTargetId(node.id);
+  if (editor.nodes.all.length > SPATIAL_MARQUEE_NODE_THRESHOLD) {
+    const candidates = editor.nodes
+      .getSpatialIndex()
+      .queryBounds(toQueryRect(marquee));
+
+    for (const nodeId of candidates) {
+      const targetId = editor.nodes.getSelectionTargetId(nodeId);
 
       if (targetId) {
         targetIds.add(targetId);
+      }
+    }
+  } else {
+    for (const node of editor.nodes.all) {
+      if (editor.nodes.isEffectivelyVisible(node.id)) {
+        const targetId = editor.nodes.getSelectionTargetId(node.id);
+
+        if (targetId) {
+          targetIds.add(targetId);
+        }
       }
     }
   }
@@ -43,6 +75,15 @@ export const getCurveNodeIdsTouchingMarquee = (
   editor: Editor,
   marquee: Bounds
 ) => {
+  const candidates =
+    editor.nodes.all.length > SPATIAL_MARQUEE_NODE_THRESHOLD
+      ? editor.nodes.getSpatialIndex().queryBounds(toQueryRect(marquee))
+      : null;
+
+  if (candidates && candidates.size === 0) {
+    return [];
+  }
+
   const marqueeOutline = [
     { x: marquee.minX, y: marquee.minY },
     { x: marquee.maxX, y: marquee.minY },
@@ -50,18 +91,23 @@ export const getCurveNodeIdsTouchingMarquee = (
     { x: marquee.minX, y: marquee.maxY },
   ];
 
-  return editor.nodes.all
-    .filter((node: NodeDocument) => {
-      return (
-        isEditableCurveNode(node) &&
-        editor.nodes.isEffectivelyVisible(node.id) &&
-        convexPolygonsOverlap(
-          getConvexHull(editor.nodes.getWorldCorners(node.id)),
-          marqueeOutline
-        )
-      );
-    })
-    .map((node: NodeDocument) => node.id);
+  const matching: string[] = [];
+
+  for (const node of editor.nodes.all) {
+    if (
+      (!candidates || candidates.has(node.id)) &&
+      isEditableCurveNode(node) &&
+      editor.nodes.isEffectivelyVisible(node.id) &&
+      convexPolygonsOverlap(
+        getConvexHull(editor.nodes.getWorldCorners(node.id)),
+        marqueeOutline
+      )
+    ) {
+      matching.push(node.id);
+    }
+  }
+
+  return matching;
 };
 
 export const isEditableCurveNode = (node: NodeDocument | null | undefined) => {

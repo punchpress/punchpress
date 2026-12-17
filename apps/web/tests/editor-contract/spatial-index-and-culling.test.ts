@@ -4,7 +4,10 @@ import {
   createDefaultGroupNode,
   createDefaultShapeNode,
   Editor,
+  getTopmostArtboardAtPoint,
 } from "@punchpress/engine";
+import { snapBounds } from "../../../../packages/engine/src/selection/snapping/snap-match";
+import { getSnapTargets } from "../../../../packages/engine/src/selection/snapping/snap-targets";
 
 const makeArtboard = (id: string, x: number, y: number) => ({
   ...createDefaultArtboardNode(id),
@@ -148,5 +151,49 @@ describe("spatial index and render tree culling", () => {
 
     expect(culled.items.map((item) => item.nodeId)).toEqual(["fx-group"]);
     expect(culled.placedNodeIds).toEqual(["near", "far"]);
+  });
+
+  test("resolves topmost overlapping artboard, marquee hits, and sorted snap guides", () => {
+    const editor = new Editor();
+
+    editor
+      .getState()
+      .loadNodes([
+        makeArtboard("art-back", 0, 0),
+        makeShape("s-1", "art-back", 100, 100),
+        makeShape("s-2", "art-back", 260, 100),
+        makeArtboard("art-front", 100, 100),
+        makeArtboard("art-far", 4000, 0),
+        makeShape("s-far", "art-far", 4100, 100),
+      ] as never);
+
+    expect(getTopmostArtboardAtPoint(editor, { x: 250, y: 250 })?.id).toBe(
+      "art-front"
+    );
+    expect(
+      getTopmostArtboardAtPoint(
+        editor,
+        { x: 250, y: 250 },
+        new Set(["art-front"])
+      )?.id
+    ).toBe("art-back");
+    expect(getTopmostArtboardAtPoint(editor, { x: 2000, y: 2000 })).toBeNull();
+
+    const targets = getSnapTargets(editor, ["s-1"]);
+    expect(targets.sorted).toBe(true);
+    const snapped = snapBounds(
+      { maxX: 302, maxY: 142, minX: 222, minY: 62 },
+      targets,
+      { threshold: 6 }
+    );
+    expect(snapped.delta).toEqual({ x: -2, y: -2 });
+    expect(snapped.guides.length).toBeGreaterThan(0);
+
+    const unsorted = snapBounds(
+      { maxX: 302, maxY: 142, minX: 222, minY: 62 },
+      { x: targets.x, y: targets.y },
+      { threshold: 6 }
+    );
+    expect(snapped.delta).toEqual(unsorted.delta);
   });
 });

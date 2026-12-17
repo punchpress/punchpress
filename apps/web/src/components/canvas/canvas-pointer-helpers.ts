@@ -12,13 +12,6 @@ import {
 import { getCanvasClientPoint } from "./canvas-client-point";
 import { startCanvasToolPlacementSession } from "./canvas-tool-placement-session";
 
-interface BoundsLike {
-  maxX: number;
-  maxY: number;
-  minX: number;
-  minY: number;
-}
-
 export const recordCanvasReactRender: ProfilerOnRenderCallback = (
   _id,
   _phase,
@@ -42,31 +35,21 @@ export const recordCanvasReactRender: ProfilerOnRenderCallback = (
   });
 };
 
-const containsPoint = (
-  bounds: BoundsLike | null | undefined,
-  point: { x: number; y: number } | null | undefined
-) =>
-  Boolean(
-    bounds &&
-    point &&
-    point.x >= bounds.minX &&
-    point.x <= bounds.maxX &&
-    point.y >= bounds.minY &&
-    point.y <= bounds.maxY
-  );
-
 export const getTopmostVisibleArtboardIdAtPoint = (
   editor: Editor,
   point: { x: number; y: number }
-) =>
-  [...editor.nodes.all]
-    .reverse()
-    .find(
-      (node) =>
-        node.type === "artboard" &&
-        editor.nodes.isEffectivelyVisible(node.id) &&
-        containsPoint(editor.nodes.getRenderFrame(node.id)?.bounds, point)
-    )?.id || null;
+) => {
+  const candidates = editor.nodes.getSpatialIndex().queryArtboardIds({
+    height: 0,
+    maxX: point.x,
+    maxY: point.y,
+    minX: point.x,
+    minY: point.y,
+    width: 0,
+  });
+
+  return candidates.length > 0 ? (candidates.at(-1) ?? null) : null;
+};
 
 export const startCanvasArtboardBodyPress = (
   editor: Editor,

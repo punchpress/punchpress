@@ -1,5 +1,5 @@
 import type { RenderTree } from "@punchpress/engine";
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { CanvasRenderItems } from "./canvas-render-layer";
@@ -7,9 +7,11 @@ import { useCanvasNodePlacement } from "./placement/use-canvas-node-placement";
 import { useCanvasCullBounds } from "./use-canvas-cull-bounds";
 
 const CULL_NODE_THRESHOLD = 64;
+export const OVERVIEW_LOD_ZOOM_THRESHOLD = 0.2;
 
 export const CanvasNodes = () => {
   const editor = useEditor();
+  const layerRef = useRef<HTMLDivElement | null>(null);
   const fullTree = useEditorValue((activeEditor) =>
     activeEditor.nodes.getRenderTree()
   );
@@ -23,6 +25,37 @@ export const CanvasNodes = () => {
   const shouldCull = fullTree.placedNodeIds.length > CULL_NODE_THRESHOLD;
   const cullBounds = useCanvasCullBounds(shouldCull);
   const previousCulledRef = useRef<RenderTree | null>(null);
+
+  useLayoutEffect(() => {
+    const element = layerRef.current;
+    if (!element) {
+      return;
+    }
+
+    if (!shouldCull) {
+      delete element.dataset.canvasLod;
+      return;
+    }
+
+    let lastOverview = false;
+
+    const syncLod = () => {
+      const isOverview = editor.viewport.zoom < OVERVIEW_LOD_ZOOM_THRESHOLD;
+      if (isOverview === lastOverview) {
+        return;
+      }
+
+      lastOverview = isOverview;
+      if (isOverview) {
+        element.dataset.canvasLod = "overview";
+      } else {
+        delete element.dataset.canvasLod;
+      }
+    };
+
+    syncLod();
+    return editor.viewport.subscribePresentation(syncLod);
+  }, [editor, shouldCull]);
 
   const tree = useMemo(() => {
     if (!(shouldCull && cullBounds)) {
@@ -72,7 +105,7 @@ export const CanvasNodes = () => {
   useCanvasNodePlacement(tree.placedNodeIds);
 
   return (
-    <div className="canvas-node-layer absolute inset-0">
+    <div className="canvas-node-layer absolute inset-0" ref={layerRef}>
       <CanvasRenderItems items={tree.items} />
     </div>
   );
