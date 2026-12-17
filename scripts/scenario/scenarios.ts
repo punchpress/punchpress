@@ -31,7 +31,7 @@ export const scenarios: ScenarioDefinition[] = [
   },
   {
     description:
-      "Native design Save, Home navigation, reopen, and state persistence",
+      "Save a native design, close its tab and reopen in a fresh editor",
     id: "save-reopen",
     run: saveReopen,
   },

@@ -29,8 +29,9 @@ The recording uses the real browser editor and an in-memory file bridge. It chec
   hidden/locked layers, and off-board artwork.
 - The Pen journey identifies the one new path and verifies its three-anchor
   contour is closed; Alt-drag identifies the one selected duplicate while
-  preserving the source; Save/reopen verifies coordinates changed before Save
-  and remain changed after reopening.
+  preserving the source. Save/reopen closes the document tab and verifies
+  the changed coordinates in a fresh editor. Going Home alone leaves the
+  tab open, so opening the same file can refocus it without loading bytes.
 
 It intentionally does not replace editor-contract tests, focused Playwright
 E2E specs, or smoke tests. Use editor-contract tests for durable engine state

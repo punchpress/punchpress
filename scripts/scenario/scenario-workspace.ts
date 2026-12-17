@@ -130,14 +130,26 @@ export const saveReopen = async ({
     false
   );
 
-  await page.getByRole("button", { name: "Open main menu" }).click();
-  await page.getByRole("menuitem", { name: "Home", exact: true }).click();
+  const originalEditor = await page.evaluateHandle(
+    () => window.__PUNCHPRESS_EDITOR__
+  );
+  await page.keyboard.press("ControlOrMeta+w");
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await page
     .getByTestId("canvas-stage")
     .waitFor({ state: "visible", timeout: 60_000 });
   await waitFor(page, () =>
     Boolean(window.__PUNCHPRESS_EDITOR__?.nodes.get("stress-hero"))
+  );
+  const freshEditor = await originalEditor.evaluate(
+    (previous) => previous !== window.__PUNCHPRESS_EDITOR__
+  );
+  await originalEditor.dispose();
+  expectCheck(
+    checks,
+    "Open loads the saved design into a fresh editor",
+    freshEditor,
+    true
   );
   const reopened = await getBridgeSnapshot(page);
   const reopenedState = await getScenarioState(page);
