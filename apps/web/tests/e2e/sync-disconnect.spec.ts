@@ -50,10 +50,27 @@ test(
       await expect(reload).toBeVisible();
       await page.mouse.up();
       await page.keyboard.press("Tab");
+      await reload.focus();
+      await reload.blur();
       await page.keyboard.press("Delete");
+      const pasted = await page.evaluate(() => {
+        const editor = window.__PUNCHPRESS_EDITOR__!;
+        const count = editor.nodes.all.length;
+        const clipboardData = new DataTransfer();
+        clipboardData.setData("text/plain", "offline");
+        document.body.dispatchEvent(
+          new ClipboardEvent("paste", { bubbles: true, clipboardData })
+        );
+        return editor.nodes.all.length - count;
+      });
       await page.keyboard.press("Escape");
       await expect(reload).toBeVisible();
-      expect(await state()).toEqual({ dragging: false, open: false, x: 400 });
+      expect({ ...(await state()), pasted }).toEqual({
+        dragging: false,
+        open: false,
+        pasted: 0,
+        x: 400,
+      });
     } finally {
       server.stop();
     }

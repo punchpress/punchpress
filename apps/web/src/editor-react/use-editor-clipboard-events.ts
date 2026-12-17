@@ -11,6 +11,7 @@ import {
 import { useEffect } from "react";
 import { useShowToast } from "@/components/ui/toast";
 import { useContainer } from "@/embed/container-context";
+import { isEditorModalBlocking } from "@/embed/use-editor-modal-blocking";
 import { importImageFile, isSupportedImageFile } from "@/platform/image-import";
 import { writePixelClipboard } from "./pixel-clipboard";
 
@@ -116,6 +117,7 @@ export const useEditorClipboardEvents = (editor: Editor, enabled = true) => {
     const isEditorTarget = (event: ClipboardEvent) =>
       !editor.pixelSelection.edit.active &&
       editor.getIsFocused() &&
+      !isEditorModalBlocking(container) &&
       !(
         editor.tools.textEditing.nodeId ||
         shouldIgnoreGlobalShortcutTarget(event.target)
@@ -154,13 +156,7 @@ export const useEditorClipboardEvents = (editor: Editor, enabled = true) => {
     };
 
     const handlePaste = (event: ClipboardEvent) => {
-      if (
-        editor.pixelSelection.edit.active ||
-        !editor.getIsFocused() ||
-        editor.tools.textEditing.nodeId ||
-        shouldIgnoreGlobalShortcutTarget(event.target) ||
-        !event.clipboardData
-      ) {
+      if (!isEditorTarget(event) || !event.clipboardData) {
         return;
       }
 

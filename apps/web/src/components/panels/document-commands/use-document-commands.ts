@@ -2,6 +2,7 @@ import type { LocalFontDescriptor } from "@punchpress/punch-schema";
 import { MissingDocumentFontsError } from "@punchpress/punch-schema";
 import { useEffectEvent, useState } from "react";
 import { useShowToast } from "@/components/ui/toast";
+import { useEditorModalBlocking } from "@/embed/use-editor-modal-blocking";
 import { useDocumentCommandTriggers } from "@/platform/use-document-command-triggers";
 import { useExportRequest } from "@/platform/use-export-request";
 import { openDocumentFile } from "@/platform/web-document-files";
@@ -21,7 +22,6 @@ import {
   saveWorkspaceDocumentTab,
 } from "./document-file-operations";
 import { hasUnsavedChanges, waitForDocumentSaves } from "./document-save-order";
-import { useEditorModalBlocking } from "./use-editor-modal-blocking";
 import { useRecentDocuments } from "./use-recent-documents";
 import { useUnsavedDocumentWarning } from "./use-unsaved-document-warning";
 

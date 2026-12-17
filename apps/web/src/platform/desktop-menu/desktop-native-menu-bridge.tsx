@@ -5,6 +5,8 @@ import {
   shouldIgnoreGlobalShortcutTarget,
 } from "@punchpress/engine";
 import { useEffect, useEffectEvent } from "react";
+import { useContainer } from "@/embed/container-context";
+import { isEditorModalBlocking } from "@/embed/use-editor-modal-blocking";
 import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
 import { useMergeCurves } from "../../components/editor/merge-curves-confirmation";
 import { runSelectCommand } from "../../components/pixel-selection/select-commands";
@@ -165,6 +167,7 @@ const PRIMARY_STROKE = { index: 0, list: "strokes" } as const;
 
 export const DesktopNativeMenuBridge = ({ isHome }: { isHome: boolean }) => {
   const editor = useEditor();
+  const container = useContainer();
   const mergeCurves = useMergeCurves();
   const menuStateJson = useEditorValue((editor, state) =>
     !isHome && window.electron?.appMenu
@@ -194,7 +197,12 @@ export const DesktopNativeMenuBridge = ({ isHome }: { isHome: boolean }) => {
         handleFieldCommand(field, command);
         return;
       }
-      if (isHome || shouldIgnoreGlobalShortcutTarget(field)) return;
+      if (
+        isHome ||
+        isEditorModalBlocking(container) ||
+        shouldIgnoreGlobalShortcutTarget(field)
+      )
+        return;
       if (command.type === "edit") {
         runSelectCommand(editor, "select.all");
         return;

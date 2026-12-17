@@ -1,5 +1,6 @@
 import type { Editor } from "@punchpress/engine";
 import { useEffect } from "react";
+import { isEditorModalBlocking } from "./use-editor-modal-blocking";
 
 export const useContainerEvents = (
   editor: Editor,
@@ -22,7 +23,7 @@ export const useContainerEvents = (
       editor.tools.handleSpaceUp,
     ];
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (!editor.getIsFocused()) {
+      if (!editor.getIsFocused() || isEditorModalBlocking(container)) {
         return;
       }
 

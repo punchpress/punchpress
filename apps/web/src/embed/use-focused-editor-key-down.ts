@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent } from "react";
 import { useEditor } from "../editor-react/use-editor";
 import { useContainer } from "./container-context";
+import { isEditorModalBlocking } from "./use-editor-modal-blocking";
 
 export const useFocusedEditorKeyDown = (
   onKeyDown: (event: KeyboardEvent) => void
@@ -12,7 +13,7 @@ export const useFocusedEditorKeyDown = (
   useEffect(() => {
     const ownerDocument = container.ownerDocument;
     const listener = (event: KeyboardEvent) => {
-      if (editor.getIsFocused()) {
+      if (editor.getIsFocused() && !isEditorModalBlocking(container)) {
         handleKeyDown(event);
       }
     };

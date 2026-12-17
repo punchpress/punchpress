@@ -1,10 +1,10 @@
 import type { Editor } from "@punchpress/engine";
 import { useLayoutEffect } from "react";
-import { useEditorModalBlocking } from "@/components/panels/document-commands/use-editor-modal-blocking";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogPopup, DialogTitle } from "@/components/ui/dialog";
 import { interruptCanvasGestures } from "@/editor-react/canvas-interruption";
 import { useSync } from "@/editor-react/use-sync";
+import { useEditorModalBlocking } from "@/embed/use-editor-modal-blocking";
 import { useWorkspace } from "@/workspace/use-workspace";
 import { getRoomSocketUrl, type RoomLink, TAB_ID } from "./room-link";
 
