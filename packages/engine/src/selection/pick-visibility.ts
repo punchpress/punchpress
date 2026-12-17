@@ -5,7 +5,7 @@ import type { Point } from "../nodes";
 import { isImagePaintedAt } from "./image-paint";
 import { isNodePaintedAt } from "./painted-hit-test";
 
-export const canPickNodeAtPoint = (
+export const isNodeExposedAtPoint = (
   editor: Editor,
   nodeId: string,
   point: Point

@@ -182,11 +182,15 @@ export const makeCompoundPath = (
         },
       };
 
+      const selectedPaths = new Map(pathNodes.map((path) => [path.id, path]));
+      const orderedPaths = editor.nodes
+        .getChildIds(vectorNode.parentId)
+        .flatMap((id) => selectedPaths.get(id) ?? []);
       editor.getState().replaceNodeBlocks(
-        pathNodes.map((pathNode) => pathNode.id),
+        orderedPaths.map((pathNode) => pathNode.id),
         [
           vectorNode,
-          ...pathNodes.map((pathNode) => ({
+          ...orderedPaths.map((pathNode) => ({
             ...pathNode,
             parentId: vectorNode.id,
           })),

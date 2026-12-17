@@ -41,7 +41,7 @@ const getParentWorldMatrix = (
     const parentNode: NodeDocument | null =
       baseParent || editor.nodes.get(currentParentId);
 
-    if (!parentNode) {
+    if (!parentNode || parentNode.type === "artboard") {
       break;
     }
 

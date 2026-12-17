@@ -10,7 +10,7 @@ import {
   type Point,
 } from "../nodes";
 import { isComposedVectorPaintedAt, isNodePaintedAt } from "./painted-hit-test";
-import { canPickNodeAtPoint } from "./pick-visibility";
+import { isNodeExposedAtPoint } from "./pick-visibility";
 
 type SelectionPressIntent = "drag" | "exit-path-editing";
 
@@ -79,7 +79,7 @@ export const findPaintedNodeIdAtPoint = (
       node.type === "group" ||
       node.type === "artboard" ||
       editor.nodes.get(node.parentId)?.type === "vector" ||
-      !canPickNodeAtPoint(editor, node.id, point)
+      !isNodeExposedAtPoint(editor, node.id, point)
     ) {
       continue;
     }
@@ -110,6 +110,27 @@ export const findPaintedNodeIdAtPoint = (
   }
 
   return null;
+};
+
+export const canPickNodeAtPoint = (
+  editor: Editor,
+  nodeId: string,
+  point: Point
+) => {
+  if (!isNodeExposedAtPoint(editor, nodeId, point)) return false;
+
+  const node = editor.nodes.get(nodeId);
+  const vector = node?.type === "path" ? editor.nodes.get(node.parentId) : node;
+  if (
+    vector?.type !== "vector" ||
+    getVectorPathComposition(vector) === "independent" ||
+    editor.tools.active === "node" ||
+    editor.tools.pathEditing.nodeId ||
+    isDrilledVector(editor, vector)
+  ) {
+    return true;
+  }
+  return isComposedVectorPaintedAt(editor, vector.id, point);
 };
 
 export const findBoundsNodeIdAtPoint = (

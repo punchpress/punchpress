@@ -31,6 +31,8 @@ Artboards are the production surfaces inside the open PunchPress canvas.
 - An artboard is a container node.
 - Nodes may live inside an artboard or directly on the pasteboard.
 - Content inside an artboard is clipped to artboard bounds.
+- Rotating a selection inside an artboard keeps its pivot on the canvas,
+  regardless of the artboard’s position.
 - Dragging reparents across artboard edges on release:
   - A layer dragged entirely outside its artboard moves onto the pasteboard,
     just above that artboard.

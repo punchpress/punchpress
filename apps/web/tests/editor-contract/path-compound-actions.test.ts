@@ -92,6 +92,67 @@ describe("path compound actions", () => {
     expect(editor.document.paths.canReleaseCompound()).toBe(true);
   });
 
+  test("subtract keeps paint order when the front path was selected first", () => {
+    const editor = new Editor();
+    editor.getState().loadNodes(createPathNodes() as never);
+    editor.selection.set(["path-2", "path-1"]);
+    editor.document.paths.makeCompound();
+    const id = editor.selection.id;
+    editor.document.paths.setComposition(id, "subtract");
+
+    expect(editor.selection.getNodeIdAtPoint({ x: 180, y: 200 })).toBe(id);
+    expect(editor.selection.getNodeIdAtPoint({ x: 260, y: 200 })).toBeNull();
+    editor.document.paths.releaseCompound();
+    expect(editor.selection.getNodeIdAtPoint({ x: 220, y: 200 })).toBe(
+      "path-2"
+    );
+  });
+
+  test("rotating a compound on an offset artboard keeps its center fixed", () => {
+    const editor = new Editor();
+    editor.nodes.addArtboard({ x: 100, y: 50 });
+    const board = editor.selection.node;
+    if (board?.type !== "artboard") {
+      throw new Error("Expected an artboard.");
+    }
+    editor
+      .getState()
+      .loadNodes([
+        board,
+        createPathNode("left", board.id, 200),
+        createPathNode("right", board.id, 240),
+      ] as never);
+    editor.selection.set(["left", "right"]);
+    editor.document.paths.makeCompound();
+    editor.selection.transform.rotateBy({ deltaRotation: 90 });
+
+    expect(editor.nodes.get("left")?.transform).toMatchObject({
+      x: 220,
+      y: 180,
+    });
+    expect(editor.nodes.get("right")?.transform).toMatchObject({
+      x: 220,
+      y: 220,
+    });
+  });
+
+  test("a compound cutout passes clicks through until the paths are focused", () => {
+    const editor = new Editor();
+    editor.getState().loadNodes(createPathNodes() as never);
+    editor.selection.set(["path-1", "path-2"]);
+    editor.document.paths.makeCompound();
+    const id = editor.selection.id;
+    editor.document.paths.setComposition(id, "exclude");
+    editor.selection.clear();
+    const point = { x: 220, y: 200 };
+
+    expect(editor.selection.canPickAt("path-2", point)).toBe(false);
+    expect(editor.selection.getBoundsNodeIdAtPoint(point)).toBeNull();
+    editor.selection.setFocusedGroup(id);
+    expect(editor.selection.canPickAt("path-2", point)).toBe(true);
+    expect(editor.selection.getNodeIdAtPoint(point)).toBe("path-2");
+  });
+
   test("releases a compound path by unwrapping the container", () => {
     const editor = new Editor();
     editor.getState().loadNodes(createPathNodes() as never);

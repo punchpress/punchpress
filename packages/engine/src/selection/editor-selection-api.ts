@@ -23,7 +23,6 @@ import {
   getCurveNodeIdsTouchingMarquee as getEditorCurveNodeIdsTouchingMarquee,
   getNodeIdsInMarquee as getEditorNodeIdsInMarquee,
 } from "./marquee-select";
-import { canPickNodeAtPoint } from "./pick-visibility";
 import {
   clearSelection as clearEditorSelection,
   clearSelectionPreservingFocus as clearEditorSelectionPreservingFocus,
@@ -39,6 +38,7 @@ import {
   getSelectionPreviewBounds as getEditorSelectionPreviewBounds,
 } from "./selection-bounds";
 import {
+  canPickNodeAtPoint,
   clickInsideSelection as clickEditorInsideSelection,
   findBoundsNodeIdAtPoint,
   findPaintedNodeIdAtPoint,
