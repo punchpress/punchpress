@@ -59,8 +59,12 @@ import {
   restoreFromShadowRecoverySnapshot,
   type ShadowRecoverySnapshot,
 } from "./svg-document/shadow-recovery";
+import { applyVectorization, canVectorize } from "./vectorize/apply";
+import type { TraceArtwork } from "./vectorize/contour";
 
 export interface EditorDocumentApi {
+  canVectorize(id: string): boolean;
+  applyVectorization(id: string, art: TraceArtwork): boolean;
   readonly design: ReturnType<typeof createDesignApi>;
   buildFolderWorkspaceAsync(options?: {
     skipFrameIds?: ReadonlySet<string>;
@@ -127,6 +131,8 @@ export const createEditorDocumentApi = (editor: Editor): EditorDocumentApi => {
   const paths = createEditorDocumentPathsApi(editor);
 
   const api: EditorDocumentApi = {
+    canVectorize: (id) => canVectorize(editor, id),
+    applyVectorization: (id, art) => applyVectorization(editor, id, art),
     clipboard,
     design: createDesignApi(editor),
     options: optionsApi,

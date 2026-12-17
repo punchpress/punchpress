@@ -21,8 +21,6 @@ export {
   updateSelectionColorChange,
 } from "./selection-color-preview";
 
-const MAX_VISIBLE_SELECTION_COLORS = 12;
-
 const createSelectionColorId = (value: string) => {
   return JSON.stringify(value);
 };
@@ -187,13 +185,6 @@ export const getSelectionColors = (
           usageCount: 1,
           value: field.value,
         });
-
-        if (colorsById.size > MAX_VISIBLE_SELECTION_COLORS) {
-          return [...colorsById.values()].slice(
-            0,
-            MAX_VISIBLE_SELECTION_COLORS
-          );
-        }
       }
     }
 

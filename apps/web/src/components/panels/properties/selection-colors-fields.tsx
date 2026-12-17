@@ -1,11 +1,15 @@
-import { memo, useCallback, useRef } from "react";
+import { memo, useCallback, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { ColorField, Section } from "./field-primitives";
 
+const colorPageSize = 12;
+
 export const SelectionColorsFields = () => {
+  const [limit, setLimit] = useState(colorPageSize);
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const selectionColors = useEditorValue((editor, state) => {
     return editor.selection.colors.list(state.selectedNodeIds);
@@ -17,7 +21,7 @@ export const SelectionColorsFields = () => {
 
   return (
     <Section title="Selection colors">
-      {selectionColors.map((selectionColor, index) => {
+      {selectionColors.slice(0, limit).map((selectionColor, index) => {
         return (
           <SelectionColorRow
             colorId={selectionColor.id}
@@ -27,6 +31,23 @@ export const SelectionColorsFields = () => {
           />
         );
       })}
+      {selectionColors.length > colorPageSize && (
+        <Button
+          variant="secondary"
+          size="field"
+          onClick={() =>
+            setLimit(
+              limit < selectionColors.length
+                ? limit + colorPageSize
+                : colorPageSize
+            )
+          }
+        >
+          {limit < selectionColors.length
+            ? `Show ${Math.min(colorPageSize, selectionColors.length - limit)} more`
+            : "Show fewer colors"}
+        </Button>
+      )}
     </Section>
   );
 };
