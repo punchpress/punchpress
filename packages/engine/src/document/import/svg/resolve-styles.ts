@@ -106,7 +106,7 @@ const unit =
 const reference =
   (key: NullableStyleKey): PropertyApplier =>
   (style, value) => {
-    style[key] = value === "none" ? null : value;
+    style[key] = value.toLowerCase() === "none" ? null : value;
   };
 
 const PROPERTY_APPLIERS = new Map<string, PropertyApplier>([
@@ -129,7 +129,7 @@ const PROPERTY_APPLIERS = new Map<string, PropertyApplier>([
   ["dominant-baseline", lowercase("dominantBaseline")],
   ["fill", keyword("fill")],
   ["fill-opacity", unit("fillOpacity")],
-  ["fill-rule", keyword("fillRule")],
+  ["fill-rule", lowercase("fillRule")],
   ["filter", reference("filter")],
   ["font-family", keyword("fontFamily")],
   ["font-style", lowercase("fontStyle")],
@@ -138,17 +138,17 @@ const PROPERTY_APPLIERS = new Map<string, PropertyApplier>([
     "letter-spacing",
     (style, value) => {
       style.letterSpacing =
-        value === "normal"
+        value.toLowerCase() === "normal"
           ? 0
           : (parseLength(value, style) ?? style.letterSpacing);
     },
   ],
   ["mask", reference("mask")],
-  ["mix-blend-mode", keyword("mixBlendMode")],
+  ["mix-blend-mode", lowercase("mixBlendMode")],
   ["opacity", unit("opacity")],
   ["stroke", keyword("stroke")],
-  ["stroke-linecap", keyword("strokeLinecap")],
-  ["stroke-linejoin", keyword("strokeLinejoin")],
+  ["stroke-linecap", lowercase("strokeLinecap")],
+  ["stroke-linejoin", lowercase("strokeLinejoin")],
   [
     "stroke-miterlimit",
     (style, value) => {
@@ -223,12 +223,12 @@ export const resolveStyle = (element: Element, parent: SvgStyle): SvgStyle => {
     parseInlineStyle(inlineStyleAttr, merged);
 
     const fontSize = merged.get("font-size");
-    if (fontSize && fontSize !== "inherit") {
+    if (fontSize && fontSize.toLowerCase() !== "inherit") {
       PROPERTY_APPLIERS.get("font-size")?.(style, fontSize);
     }
 
     for (const [key, value] of merged) {
-      if (key === "font-size" || !value || value === "inherit") {
+      if (key === "font-size" || !value || value.toLowerCase() === "inherit") {
         continue;
       }
 
@@ -252,7 +252,7 @@ export const resolveStyle = (element: Element, parent: SvgStyle): SvgStyle => {
       }
 
       const trimmed = attr.value.trim();
-      if (!trimmed || trimmed === "inherit") {
+      if (!trimmed || trimmed.toLowerCase() === "inherit") {
         continue;
       }
 

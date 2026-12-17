@@ -9,7 +9,7 @@ import type { ImportScope, ImportSession } from "./import-session";
 import { getMeanScale } from "./svg-matrix";
 import { roundValue } from "./svg-values";
 
-const URL_PAINT = /^url\(\s*['"]?#([^'")]+)['"]?\s*\)\s*(.*)$/;
+const URL_PAINT = /^url\(\s*['"]?#([^'")]+)['"]?\s*\)\s*(.*)$/i;
 const CAPS = new Set<StrokeLayer["cap"]>(["butt", "round", "square"]);
 const JOINS = new Set<StrokeLayer["join"]>(["bevel", "miter", "round"]);
 
@@ -71,7 +71,7 @@ const resolvePaint = (
   const reference = value.match(URL_PAINT);
 
   if (!reference) {
-    return resolveColor(value === "currentColor" ? scope.style.color : value);
+    return resolveColor(value, scope.style.color);
   }
 
   const [, id, fallback] = reference;
@@ -98,7 +98,7 @@ const resolvePaint = (
     return color;
   }
 
-  const fallbackPaint = resolveColor(fallback);
+  const fallbackPaint = resolveColor(fallback, scope.style.color);
 
   if (server?.localName === "pattern") {
     reportPaint(session, {
@@ -114,8 +114,10 @@ const resolvePaint = (
   return fallbackPaint;
 };
 
-const resolveColor = (value: string) => {
-  const parsed = parseColor(value);
+const resolveColor = (value: string, currentColor: string) => {
+  const parsed = parseColor(
+    value.toLowerCase() === "currentcolor" ? currentColor : value
+  );
 
   return parsed
     ? {

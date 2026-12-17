@@ -32,6 +32,39 @@ const importWithoutDom = (
 };
 
 describe("svg import: headless", () => {
+  test("accepts mixed-case CSS keywords and keeps gradient IDs case-sensitive", async () => {
+    const { records, issues } = await importWithoutDom(`
+      <svg width="100" height="100">
+        <defs>
+          <linearGradient id="Ink">
+            <stop stop-color="#123456"/>
+            <stop offset="1" stop-color="#567890"/>
+          </linearGradient>
+        </defs>
+        <g color="#244455" fill="#fb5b00">
+          <path fill="currentcolor" fill-rule="EvenOdd" stroke="URL(#Ink)"
+            style="stroke-linecap:ROUND; stroke-linejoin:Bevel"
+            d="M0 0h100v100H0z M10 10h80v80H10z"/>
+          <path style="fill:INHERIT" d="M0 0h10v10z"/>
+        </g>
+      </svg>
+    `);
+
+    expect(issues).toEqual([]);
+    expect(records.nodes.filter((node) => node.type === "path")).toMatchObject([
+      {
+        appearance: {
+          fills: [{ paint: { color: "#244455" } }],
+          strokes: [
+            { cap: "round", join: "bevel", paint: { kind: "linear-gradient" } },
+          ],
+        },
+        fillRule: "evenodd",
+      },
+      { appearance: { fills: [{ paint: { color: "#fb5b00" } }] } },
+    ]);
+  });
+
   test("imports without a DOM into records that pass the store validators", async () => {
     const { issues, records, rootId } = await importWithoutDom(HAND_MIXED, {
       target: FRAME,

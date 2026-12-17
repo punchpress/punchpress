@@ -65,6 +65,8 @@ previously active Paper scope is active again when it returns.
   sheets, wherever they sit, are reported, not applied. A sheet holding only
   `@import` and `@font-face` rules (how Nano Banana 3 loads its Google Fonts)
   loses nothing and is not reported.
+- Paint keywords such as `currentColor`, fill rules and stroke caps and joins
+  accept mixed case. Gradient IDs remain case-sensitive.
 - Color alpha and `fill-opacity`/`stroke-opacity` go to the paint layer;
   element `opacity` to the node. Stroke width scales by the matrix's mean
   scale.
