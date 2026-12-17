@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.24.2 - 2026-12-17
+
+- Panning, dragging and snapping on large multi-artboard canvases (50 artboards and 2,500+ layers) is dramatically faster, loading over 2x faster with 10x fewer live canvas nodes, up to 14x faster panning, up to 23x faster dragging and up to 5x faster zoomed-out overview panning.
+- Pen and Node edits keep curve geometry intact and nudge anchors along canvas axes without shifting untouched points, while compound shapes preserve layer order, rotation pivots and cutout picking.
+- Selecting and formatting text stays aligned with visible characters, duplicated masked layers save independent mask edits and SVG imports preserve mixed-case paint and style keywords.
+- Rapid saves now finish in order so closing a document keeps your latest changes, editor shortcuts and paste stay paused while dialogs are open and collaborative rooms preserve peer edits through Undo, Redo and reconnects.
+
 ## v0.24.1 - 2026-12-16
 
 - Switching between multi-layer selections with many colors in Properties is up to 1.7x faster, opening color pickers and fill, stroke or effect settings on demand instead of building every popup ahead of time.
