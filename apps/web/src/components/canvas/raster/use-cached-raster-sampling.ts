@@ -1,6 +1,6 @@
 import type { RasterSampling } from "@punchpress/engine";
-import { useRef } from "react";
-import { useEditorViewportValue } from "../../../editor-react/use-editor-viewport-value";
+import { useCallback, useRef, useSyncExternalStore } from "react";
+import { useEditor } from "../../../editor-react/use-editor";
 import { getRasterPresentationFootprint } from "./canvas-raster-presentation";
 
 interface CachedRasterSamplingInput {
@@ -34,9 +34,25 @@ export const useCachedRasterSampling = ({
 }: CachedRasterSamplingInput): RasterSampling => {
   const samplingCacheRef = useRef<RasterSamplingCacheEntry | null>(null);
 
-  return useEditorViewportValue((activeEditor) => {
+  const activeEditor = useEditor();
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      const unsubscribeViewport =
+        activeEditor.viewport.subscribePresentation(listener);
+      const unsubscribeDrag =
+        activeEditor.selection.preview.subscribeDrag(listener);
+      return () => {
+        unsubscribeDrag();
+        unsubscribeViewport();
+      };
+    },
+    [activeEditor]
+  );
+
+  const getSnapshot = () => {
     const zoom = activeEditor.viewport.zoom;
-    const dragRevision = activeEditor.selection.preview.getDragRevision();
+    const preview = activeEditor.selection.preview;
+    const dragRevision = preview.drag?.resize ? preview.getDragRevision() : 0;
     const nodeRef = activeEditor.nodes.get(nodeId);
     const cached = samplingCacheRef.current;
 
@@ -79,5 +95,7 @@ export const useCachedRasterSampling = ({
     };
 
     return nextSampling;
-  });
+  };
+
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 };
