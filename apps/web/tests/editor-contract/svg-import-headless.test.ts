@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { importSvg } from "@punchpress/engine";
+import {
+  createDefaultArtboardNode,
+  Editor,
+  importSvg,
+} from "@punchpress/engine";
 import {
   AssetRecordType,
   findRecordIssues,
@@ -194,6 +198,33 @@ describe("svg import: headless", () => {
         path: "svg",
       },
     ]);
+  });
+
+  test("only a slice that hides pixels restricts painting inside a Frame", async () => {
+    const editor = new Editor();
+    const frame = createDefaultArtboardNode("Print");
+    editor.nodes.insert([frame]);
+    const photo =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/qH1jAAAAEklEQVR4nGP4z8DwHxkzoAsAAA8hD/EEN8afAAAAAElFTkSuQmCC";
+    await editor.putExternalContent({
+      point: { x: 2250, y: 2700 },
+      text: `<svg width="200" height="100">
+        <image width="100" height="100" preserveAspectRatio="xMidYMid slice" href="${photo}"/>
+        <image x="100" width="100" height="100" href="${photo}"/>
+      </svg>`,
+      type: "svg-text",
+    });
+
+    const [cropped, fitted] = editor.nodes.all.filter(
+      (node) => node.type === "image"
+    );
+    expect(editor.raster.getWritableBounds(cropped.id)).toEqual({
+      height: 100,
+      width: 100,
+      x: 0,
+      y: 0,
+    });
+    expect(editor.raster.getWritableBounds(fitted.id)?.width).toBe(frame.width);
   });
 
   test("fits an SVG with no viewBox or size by what it draws", async () => {

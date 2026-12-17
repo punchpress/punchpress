@@ -79,7 +79,7 @@ export const importImage = (
     return;
   }
 
-  const { base, frame } = fitImage(
+  const { base, cropped, frame } = fitImage(
     element.getAttribute("preserveAspectRatio"),
     viewport,
     image
@@ -118,6 +118,12 @@ export const importImage = (
     type: "image",
     visible: !isHidden(scope.style),
     width: roundValue(width),
+    ...(cropped && {
+      writableHeight: roundValue(height),
+      writableWidth: roundValue(width),
+      writableX: 0,
+      writableY: 0,
+    }),
   };
 
   session.addNode(node);
@@ -158,11 +164,12 @@ const fitImage = (
     base.height <= viewport.height + FIT_EPSILON;
 
   if (!fits) {
-    return { base, frame: viewport };
+    return { base, cropped: true, frame: viewport };
   }
 
   return {
     base: { ...base, x: 0, y: 0 },
+    cropped: false,
     frame: { ...base, x: viewport.x + x, y: viewport.y + y },
   };
 };

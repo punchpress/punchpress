@@ -60,6 +60,9 @@ previously active Paper scope is active again when it returns.
 | `<use>`                                                                                                             | the referenced element, in place, with the use's opacity and `display`; a `<symbol>` viewBox fits the use's `width`/`height` (default 100%) |
 | `<defs>`, gradients, `<clipPath>`, `<mask>`, `<filter>`, `<marker>`, `<pattern>`, `<title>`, `<desc>`, `<metadata>` | nothing                                                                                                                                     |
 
+- When `preserveAspectRatio="… slice"` hides part of an image, its viewport
+  becomes a non-destructive crop. Brush and Eraser stay inside it. A fitted
+  image remains writable across its Frame.
 - Names prefer `inkscape:label`, `data-name`, `id`, `aria-label`.
 - Styles come from presentation attributes and inline `style`; `<style>`
   sheets, wherever they sit, are reported, not applied. A sheet holding only
