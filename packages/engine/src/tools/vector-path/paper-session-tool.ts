@@ -18,14 +18,13 @@ interface CreatePaperSessionToolControllerOptions {
   host: VectorPaperSessionHost;
   nodeId: string;
   onExitPathEditing: () => void;
-  onHistoryCommit: (historyMark: string | null) => void;
-  onHistoryStart: () => string | null;
   scene: PaperSessionSceneController;
   scope: paper.PaperScope;
   state: VectorPaperSessionState;
 }
 
 export interface PaperSessionToolController {
+  cancelDrag: () => boolean;
   destroy: () => void;
   resetInteractionChrome: () => void;
 }
@@ -36,8 +35,6 @@ export const createPaperSessionToolController = ({
   host,
   nodeId,
   onExitPathEditing,
-  onHistoryCommit,
-  onHistoryStart,
   scene,
   scope,
   state,
@@ -59,7 +56,6 @@ export const createPaperSessionToolController = ({
     nodeDrag,
     nodeId,
     onExitPathEditing,
-    onHistoryStart,
     scope,
     state,
   });
@@ -189,7 +185,7 @@ export const createPaperSessionToolController = ({
     chrome.setActiveCursorMode(null);
 
     if (state.historyMark) {
-      onHistoryCommit(state.historyMark);
+      editor.history.commit(state.historyMark);
       state.historyMark = null;
     }
 
@@ -197,8 +193,36 @@ export const createPaperSessionToolController = ({
     pointer.updateCursor(event.point, event.event || null);
   };
 
+  const cancelDrag = () => {
+    if (!(
+      state.activeDrag ||
+      state.nodeDragSession ||
+      state.selectionMarquee ||
+      state.pendingPress
+    ))
+      return false;
+    state.pendingPress = null;
+    state.selectionMarquee = null;
+    chrome.hideSelectionMarquee();
+    nodeDrag.endNodeDrag(true);
+    if (state.activeDrag) {
+      state.activeDrag = null;
+      state.isGeometryDragging = false;
+      state.pendingSyncOptions = null;
+      state.pendingScene = null;
+      chrome.setEndpointDragTarget(null);
+      editor.tools.pathEditing.clearPreview(nodeId);
+      editor.history.cancelGesture(state.historyMark);
+      state.historyMark = null;
+    }
+    pointer.resetInteractionChrome();
+    return true;
+  };
+
   return {
+    cancelDrag,
     destroy: () => {
+      cancelDrag();
       pointer.resetInteractionChrome();
       tool.onMouseDown = null;
       tool.onMouseDrag = null;

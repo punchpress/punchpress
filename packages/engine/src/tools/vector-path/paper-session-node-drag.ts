@@ -34,7 +34,7 @@ interface CreatePaperSessionNodeDragControllerOptions {
 }
 
 export interface PaperSessionNodeDragController {
-  endNodeDrag: () => void;
+  endNodeDrag: (cancel?: boolean) => void;
   getCanvasPoint: (
     clientX: number,
     clientY: number
@@ -105,12 +105,12 @@ export const createPaperSessionNodeDragController = ({
     state.dragCanvasPoint = nextCanvasPoint;
   };
 
-  const endNodeDrag = () => {
+  const endNodeDrag = (cancel = false) => {
     if (!state.nodeDragSession) {
       return;
     }
 
-    editor.selection.transform.endDrag(state.nodeDragSession);
+    editor.selection.transform.endDrag(state.nodeDragSession, { cancel });
     state.nodeDragSession = null;
     state.dragCanvasPoint = null;
     chrome.setActiveCursorMode(null);

@@ -1,5 +1,6 @@
 import type { VectorHandleDocument } from "@punchpress/punch-schema";
 import type { Point } from "../primitives/geometry-types";
+import { isCubicFlatEnough } from "../primitives/path-geometry";
 import type { VectorCurve } from "./vector-types";
 
 export const DIRECTION_EPSILON = 0.0001;
@@ -21,30 +22,6 @@ export const getDistance = (
   a: Point | VectorHandleDocument,
   b: Point | VectorHandleDocument
 ) => Math.hypot(a.x - b.x, a.y - b.y);
-
-export const getDistanceToLine = (
-  point: Point,
-  lineStart: Point,
-  lineEnd: Point
-) => {
-  const denominator = Math.hypot(
-    lineEnd.x - lineStart.x,
-    lineEnd.y - lineStart.y
-  );
-
-  if (denominator <= DIRECTION_EPSILON) {
-    return getDistance(point, lineStart);
-  }
-
-  const numerator = Math.abs(
-    (lineEnd.y - lineStart.y) * point.x -
-      (lineEnd.x - lineStart.x) * point.y +
-      lineEnd.x * lineStart.y -
-      lineEnd.y * lineStart.x
-  );
-
-  return numerator / denominator;
-};
 
 export const splitVectorCurveAt = (curve: VectorCurve, t: number) => {
   const q0 = lerpPoint(curve.p0, curve.p1, t);
@@ -88,5 +65,4 @@ export const getVectorSubcurve = (
 };
 
 export const isVectorCurveEffectivelyLine = (curve: VectorCurve) =>
-  getDistanceToLine(curve.p1, curve.p0, curve.p3) <= HANDLE_EPSILON &&
-  getDistanceToLine(curve.p2, curve.p0, curve.p3) <= HANDLE_EPSILON;
+  isCubicFlatEnough(curve.p0, curve.p1, curve.p2, curve.p3, HANDLE_EPSILON);

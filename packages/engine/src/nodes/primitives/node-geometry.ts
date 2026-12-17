@@ -7,6 +7,7 @@ import type {
   Point,
   WithHitTestBehavior,
 } from "./geometry-types";
+import { distanceToSegment } from "./path-geometry";
 
 const DEFAULT_STROKE_HIT_WIDTH = 6;
 
@@ -62,27 +63,6 @@ const isPointInBounds = (
     point.y >= bounds.minY - margin &&
     point.y <= bounds.maxY + margin
   );
-};
-
-const distanceToSegment = (point: Point, a: Point, b: Point) => {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const lengthSquared = dx * dx + dy * dy;
-
-  if (lengthSquared === 0) {
-    return Math.hypot(point.x - a.x, point.y - a.y);
-  }
-
-  const t = Math.max(
-    0,
-    Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / lengthSquared)
-  );
-  const projection = {
-    x: a.x + t * dx,
-    y: a.y + t * dy,
-  };
-
-  return Math.hypot(point.x - projection.x, point.y - projection.y);
 };
 
 const distanceToContour = (point: Point, contour: PathContour) => {

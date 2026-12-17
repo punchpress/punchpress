@@ -197,12 +197,11 @@ export interface VectorPaperSessionOptions {
     options?: VectorPaperSessionSyncOptions
   ) => void;
   onExitPathEditing: () => void;
-  onHistoryCommit: (historyMark: string | null) => void;
-  onHistoryStart: () => string | null;
   syncPathSelection?: boolean;
 }
 
 export interface VectorPaperSessionHandle {
+  cancelDrag: () => boolean;
   destroy: () => void;
   render: (scene: VectorPaperSessionScene | null) => void;
 }

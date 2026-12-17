@@ -31,8 +31,10 @@ read_when:
   Shift-click, and rectangular marquee select anchors; drag or nudge moves the
   selected set together (no anchor scale/rotate box). Arrow keys move path
   anchors by one canvas unit, or ten with Shift, along the screen axes even
-  after rotation or scaling. `Esc` clears inner
-  point/corner selection before exiting direct editing.
+  after rotation or scaling. Editing or deleting a point keeps untouched
+  anchors fixed on the canvas. During a drag, `Esc`, pointer cancellation,
+  or losing focus discards the gesture without an Undo step. Otherwise `Esc`
+  clears inner point/corner selection before exiting direct editing.
 - **Topology commands** (act on focused path-edit scope, else selected
   vector-capable objects):
   - `Merge Curves` combines compatible selected curves into one multi-contour
@@ -50,13 +52,15 @@ read_when:
 - Click places a straight point; click-drag authors handles (click-vs-handle
   threshold uses screen distance across zoom; authored handles live in document
   space). Holding `Space` while authoring repositions the pending anchor.
+  Releasing it resumes handle editing from the new position.
 - Hover previews exact action: close path, continue path, add point on segment
   (press-drag inserts and authors handles in one gesture), or delete point.
 - Closing a contour keeps vector editing active with the closing anchor
   selected; `Esc` ends the active drawing gesture without exiting vector edit.
 - Modifiers: `Cmd` temporarily hands off to direct point editing; `Alt/Option`
   click toggles corner/smooth, `Alt/Option` drag breaks one handle side; `Shift`
-  constrains handle angles.
+  constrains handle angles in 45° increments. A curve that extends past its
+  endpoint and turns back retains that turn on the canvas and in SVG.
 
 ## Corner Rounding
 

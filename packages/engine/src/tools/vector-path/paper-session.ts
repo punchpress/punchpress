@@ -18,8 +18,6 @@ export const createVectorPaperSession = ({
   nodeId,
   onChange,
   onExitPathEditing,
-  onHistoryCommit,
-  onHistoryStart,
   syncPathSelection = true,
 }: VectorPaperSessionOptions): VectorPaperSessionHandle => {
   const scope = new paperRuntime.PaperScope();
@@ -47,22 +45,22 @@ export const createVectorPaperSession = ({
     host,
     nodeId,
     onExitPathEditing,
-    onHistoryCommit,
-    onHistoryStart,
     scene,
     scope,
     state,
   });
 
   return {
+    cancelDrag: tool.cancelDrag,
     destroy: () => {
+      tool.destroy();
       editor.tools.pathEditing.clearPreview(nodeId);
       scene.clearScene();
-      tool.destroy();
       scope.project?.remove();
     },
     render: (nextScene) => {
       if (!nextScene) {
+        tool.cancelDrag();
         scene.clearScene();
         tool.resetInteractionChrome();
         return;

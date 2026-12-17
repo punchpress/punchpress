@@ -10,17 +10,25 @@ export const midpoint = (a: Point, b: Point): Point => {
   };
 };
 
-export const distanceToLine = (point: Point, a: Point, b: Point) => {
-  const denominator = Math.hypot(b.x - a.x, b.y - a.y);
-  if (denominator === 0) {
+export const distanceToSegment = (point: Point, a: Point, b: Point) => {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lengthSquared = dx * dx + dy * dy;
+
+  if (lengthSquared === 0) {
     return Math.hypot(point.x - a.x, point.y - a.y);
   }
 
-  const numerator = Math.abs(
-    (b.y - a.y) * point.x - (b.x - a.x) * point.y + b.x * a.y - b.y * a.x
+  const t = Math.max(
+    0,
+    Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / lengthSquared)
   );
+  const projection = {
+    x: a.x + t * dx,
+    y: a.y + t * dy,
+  };
 
-  return numerator / denominator;
+  return Math.hypot(point.x - projection.x, point.y - projection.y);
 };
 
 export const isCubicFlatEnough = (
@@ -31,8 +39,8 @@ export const isCubicFlatEnough = (
   tolerance: number
 ) => {
   return (
-    distanceToLine(p1, p0, p3) <= tolerance &&
-    distanceToLine(p2, p0, p3) <= tolerance
+    distanceToSegment(p1, p0, p3) <= tolerance &&
+    distanceToSegment(p2, p0, p3) <= tolerance
   );
 };
 
@@ -42,7 +50,7 @@ export const isQuadraticFlatEnough = (
   p2: Point,
   tolerance: number
 ) => {
-  return distanceToLine(p1, p0, p2) <= tolerance;
+  return distanceToSegment(p1, p0, p2) <= tolerance;
 };
 
 export const flattenCubic = (

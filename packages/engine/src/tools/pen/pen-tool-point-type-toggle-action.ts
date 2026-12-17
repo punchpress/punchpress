@@ -75,7 +75,10 @@ const getPointTypeTogglePlacementContours = (
   tool: PenTool,
   placement: PointTypeTogglePlacement,
   point: Point | null | undefined,
-  { dragDistancePx = 0 }: PenPlacementUpdateOptions = {}
+  {
+    dragDistancePx = 0,
+    preserveAspectRatio: constrainAngle,
+  }: PenPlacementUpdateOptions = {}
 ) => {
   const node = tool.editor.nodes.get(placement.nodeId);
   const bbox = tool.editor.nodes.getGeometry(placement.nodeId)?.bbox;
@@ -86,6 +89,7 @@ const getPointTypeTogglePlacementContours = (
 
   const currentLocalPoint = getNodeLocalPoint(node, bbox, point);
   const dragHandle = getPenDragHandle({
+    constrainAngle,
     anchorLocalPoint: placement.anchorLocalPoint,
     currentLocalPoint,
     dragDistancePx,

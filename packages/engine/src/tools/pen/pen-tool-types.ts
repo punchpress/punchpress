@@ -6,6 +6,7 @@ import type {
 import type { Editor } from "../../editor";
 import { round } from "../../math";
 import {
+  constrainHandleAngle,
   getGestureTolerancePx,
   getPathNodeContours,
   hasPointerMovedWithin,
@@ -31,6 +32,7 @@ export interface PenInsertTarget extends PenPointTarget {
 export interface PenPlacementUpdateOptions {
   dragDistancePx?: number;
   point?: Point;
+  preserveAspectRatio?: boolean;
   spaceKey?: boolean;
 }
 
@@ -141,20 +143,23 @@ export const roundHandle = (handle: Point): Point => {
 export const getPenDragHandle = ({
   anchorLocalPoint,
   currentLocalPoint,
+  constrainAngle,
   dragDistancePx = 0,
 }: {
   anchorLocalPoint: Point;
   currentLocalPoint: Point;
+  constrainAngle?: boolean;
   dragDistancePx?: number;
 }) => {
   if (dragDistancePx < getGestureTolerancePx("penHandleLength")) {
     return null;
   }
 
-  return roundHandle({
+  const vector = {
     x: currentLocalPoint.x - anchorLocalPoint.x,
     y: currentLocalPoint.y - anchorLocalPoint.y,
-  });
+  };
+  return roundHandle(constrainAngle ? constrainHandleAngle(vector) : vector);
 };
 
 export const createPlacementSession = <TResult>(
@@ -164,6 +169,7 @@ export const createPlacementSession = <TResult>(
 ) => {
   return {
     cancel: onCancel,
+    cancelOnEscape: true,
     complete: onComplete,
     update: onUpdate,
   };

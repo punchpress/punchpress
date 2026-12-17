@@ -20,7 +20,6 @@ export interface CreateVectorCornerRadiusDragControllerOptions {
   dragSession: VectorCornerDragSession | null;
   dragStartClientPoint: VectorPoint2D;
   dragStartGeometry: VectorCornerWidgetGeometry;
-  dragStartPoint: VectorPoint2D;
   dragStartRadius: number;
   editor: Editor;
   nodeId: string;
@@ -38,7 +37,6 @@ export const createVectorCornerRadiusDragController = ({
   dragSession,
   dragStartClientPoint,
   dragStartGeometry,
-  dragStartPoint,
   dragStartRadius,
   editor,
   nodeId,
@@ -94,12 +92,12 @@ export const createVectorCornerRadiusDragController = ({
     );
   };
 
-  const applyDragMove = (canvasPoint: VectorPoint2D) => {
+  const applyDragMove = (clientPoint: VectorPoint2D) => {
     const nextCornerRadius = roundDelta(
       getVectorCornerRadiusFromWidgetDragDelta(
         dragStartGeometry,
-        dragStartPoint,
-        canvasPoint,
+        dragStartClientPoint,
+        clientPoint,
         dragStartRadius
       )
     );
@@ -141,10 +139,7 @@ export const createVectorCornerRadiusDragController = ({
     updateActiveDragState(nextCornerRadius);
   };
 
-  const handleMove = (
-    clientPoint: VectorPoint2D,
-    canvasPoint: VectorPoint2D
-  ) => {
+  const handleMove = (clientPoint: VectorPoint2D) => {
     const nextSession = editor.nodes.getEditablePathSession(nodeId);
 
     if (nextSession?.backend !== "vector-path") {
@@ -167,7 +162,7 @@ export const createVectorCornerRadiusDragController = ({
       return;
     }
 
-    applyDragMove(canvasPoint);
+    applyDragMove(clientPoint);
   };
 
   const finish = (cancel: boolean) => {

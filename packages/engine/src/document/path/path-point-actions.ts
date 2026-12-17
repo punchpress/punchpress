@@ -1,7 +1,4 @@
-import type {
-  NodeDocument,
-  VectorPointTypeDocument,
-} from "@punchpress/punch-schema";
+import type { VectorPointTypeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import {
   deleteVectorPoint as deleteVectorPointOnContours,
@@ -9,6 +6,7 @@ import {
   type PathEditingPointRef,
   setVectorPointType as setVectorPointTypeOnContours,
 } from "../../nodes";
+import { updateVectorContours } from "./editable-path-actions";
 import {
   deleteSelectedPointsFromContours,
   deleteVectorPoint,
@@ -172,16 +170,7 @@ export const deletePathPoints = (
       return;
     }
 
-    editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
-      if (!(currentNode.type === "path" || currentNode.type === "vector")) {
-        return currentNode;
-      }
-
-      return {
-        ...currentNode,
-        contours: result.contours,
-      } as NodeDocument;
-    });
+    updateVectorContours(editor, nodeId, result.contours);
     editor.getState().setPathEditingPoint(result.selectedPoint);
   });
 

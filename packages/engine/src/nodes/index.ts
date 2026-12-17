@@ -261,6 +261,7 @@ export {
   setVectorPointType,
   updateVectorPointHandle,
 } from "./vector/point-edit";
+export { constrainHandleAngle } from "./vector/point-handle-math";
 export {
   findVectorPathInsertTarget,
   insertVectorPoint,

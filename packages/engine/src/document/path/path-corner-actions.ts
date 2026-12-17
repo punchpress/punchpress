@@ -1,8 +1,4 @@
-import type {
-  NodeDocument,
-  ShapeNodeDocument,
-  VectorContourDocument,
-} from "@punchpress/punch-schema";
+import type { NodeDocument, ShapeNodeDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import {
   canRoundShapePoint,
@@ -12,6 +8,7 @@ import {
   setShapePointCornerRadius as setShapePointCornerRadiusValue,
   setVectorPointCornerRadius,
 } from "../../nodes";
+import { updateVectorContours } from "./editable-path-actions";
 import {
   getContourOwnedNodeContours,
   getScopedCornerPoints,
@@ -35,26 +32,6 @@ const resolvePathCornerSourceNode = (
   }
 
   return editor.nodes.get(nodeId);
-};
-
-const commitContoursUpdate = (
-  editor: Editor,
-  nodeId: string,
-  nodeType: "path" | "vector",
-  nextContours: VectorContourDocument[]
-) => {
-  editor.run(() => {
-    editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
-      if (currentNode.type !== nodeType) {
-        return currentNode;
-      }
-
-      return {
-        ...currentNode,
-        contours: nextContours,
-      } as NodeDocument;
-    });
-  });
 };
 
 const commitShapeCornerPatch = (
@@ -113,8 +90,7 @@ export const setPathPointCornerRadius = (
     return false;
   }
 
-  commitContoursUpdate(editor, nodeId, node.type, nextContours);
-  return true;
+  return updateVectorContours(editor, nodeId, nextContours);
 };
 
 export const setPathCornerRadius = (
@@ -161,6 +137,5 @@ export const setPathCornerRadius = (
     return false;
   }
 
-  commitContoursUpdate(editor, nodeId, node.type, nextContours);
-  return true;
+  return updateVectorContours(editor, nodeId, nextContours);
 };

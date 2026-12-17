@@ -1,7 +1,4 @@
-import type {
-  NodeDocument,
-  VectorContourDocument,
-} from "@punchpress/punch-schema";
+import type { VectorContourDocument } from "@punchpress/punch-schema";
 import type { Editor } from "../../editor";
 import {
   buildNodeCapabilityGeometry,
@@ -10,7 +7,6 @@ import {
   getNodeTransformForPinnedWorldPoint,
   getNodeWorldTransform,
   getShapePathEditResult,
-  type LegacyVectorNodeWithContours,
   type PathEditingPointRef,
   type Point,
   rotateVector,
@@ -28,114 +24,42 @@ export const updateVectorContours = (
   editor: Editor,
   nodeId: string,
   contours: VectorContourDocument[],
-  {
-    pinnedLocalPoint = null,
-    pinnedWorldPoint = null,
-  }: UpdateVectorContoursOptions = {}
+  options?: UpdateVectorContoursOptions
 ) => {
-  return measurePerf(PERF_SPANS.pathContoursUpdate, () =>
-    updateVectorContoursImpl(editor, nodeId, contours, {
-      pinnedLocalPoint,
-      pinnedWorldPoint,
-    })
-  );
-};
-
-const updateVectorContoursImpl = (
-  editor: Editor,
-  nodeId: string,
-  contours: VectorContourDocument[],
-  {
-    pinnedLocalPoint = null,
-    pinnedWorldPoint = null,
-  }: UpdateVectorContoursOptions = {}
-) => {
-  const node = editor.nodes.get(nodeId);
-
-  if (!(node && contours)) {
-    return false;
-  }
-
-  if (node.type === "path") {
-    if (!contours.length) {
+  return measurePerf(PERF_SPANS.pathContoursUpdate, () => {
+    const node = editor.nodes.get(nodeId);
+    if (!contours || !(node?.type === "path" || node?.type === "vector"))
       return false;
-    }
+    if (node.type === "path" && !contours.length) return false;
+
+    const next = { ...node, contours };
+    const geometry =
+      next.type === "path"
+        ? buildPathNodeGeometry(next)
+        : buildVectorNodeGeometry(next);
+    const { rotation, scaleX, scaleY } = node.transform;
+    const explicit = options?.pinnedLocalPoint && options.pinnedWorldPoint;
+    const transformed = rotation !== 0 || scaleX !== 1 || scaleY !== 1;
+    const bounds =
+      !explicit && transformed ? editor.nodes.getGeometry(nodeId)?.bbox : null;
+    const frame = bounds ? getNodeWorldTransform(node, bounds) : null;
+    const local = explicit ? options.pinnedLocalPoint : frame?.localCenter;
+    const world = explicit ? options.pinnedWorldPoint : frame?.worldCenter;
+    const position =
+      geometry?.bbox && local && world
+        ? getNodeTransformForPinnedWorldPoint(next, geometry.bbox, local, world)
+        : null;
 
     editor.run(() => {
-      editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
-        if (currentNode.type !== "path") {
-          return currentNode;
-        }
-
-        const nextNode = {
-          ...currentNode,
-          contours,
-        };
-        const nextGeometry = buildPathNodeGeometry(nextNode);
-        const nextTransform =
-          nextGeometry?.bbox && pinnedLocalPoint && pinnedWorldPoint
-            ? getNodeTransformForPinnedWorldPoint(
-                nextNode,
-                nextGeometry.bbox,
-                pinnedLocalPoint,
-                pinnedWorldPoint
-              )
-            : null;
-
-        return {
-          contours,
-          transform: nextTransform
-            ? {
-                ...currentNode.transform,
-                ...nextTransform,
-              }
-            : undefined,
-        };
+      editor.getState().updateNodeById(nodeId, {
+        contours,
+        transform: position
+          ? { ...node.transform, ...position }
+          : node.transform,
       });
     });
-
     return true;
-  }
-
-  if (node.type !== "vector") {
-    return false;
-  }
-
-  editor.run(() => {
-    editor.getState().updateNodeById(nodeId, (currentNode: NodeDocument) => {
-      if (currentNode.type !== "vector") {
-        return currentNode;
-      }
-
-      const nextNode: LegacyVectorNodeWithContours = {
-        ...currentNode,
-        contours,
-      };
-      const nextGeometry = buildVectorNodeGeometry(nextNode);
-      const nextTransform =
-        nextGeometry?.bbox && pinnedLocalPoint && pinnedWorldPoint
-          ? getNodeTransformForPinnedWorldPoint(
-              nextNode,
-              nextGeometry.bbox,
-              pinnedLocalPoint,
-              pinnedWorldPoint
-            )
-          : null;
-
-      return {
-        ...currentNode,
-        contours,
-        transform: nextTransform
-          ? {
-              ...currentNode.transform,
-              ...nextTransform,
-            }
-          : currentNode.transform,
-      } as LegacyVectorNodeWithContours;
-    });
   });
-
-  return true;
 };
 
 export const updateEditablePath = (

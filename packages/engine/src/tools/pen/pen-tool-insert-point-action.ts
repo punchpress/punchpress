@@ -79,7 +79,11 @@ const getInsertPointPlacementContours = (
   tool: PenTool,
   placement: InsertPointPlacement,
   point: Point | null | undefined,
-  { dragDistancePx = 0, spaceKey = false }: PenPlacementUpdateOptions = {}
+  {
+    dragDistancePx = 0,
+    preserveAspectRatio: constrainAngle,
+    spaceKey = false,
+  }: PenPlacementUpdateOptions = {}
 ) => {
   const node = tool.editor.nodes.get(placement.nodeId);
   const bbox = tool.editor.nodes.getGeometry(placement.nodeId)?.bbox;
@@ -120,15 +124,23 @@ const getInsertPointPlacementContours = (
     };
     placement.currentCanvasPoint = nextCanvasPoint;
 
+    placement.baseContours = replaceVectorContourSegment(
+      placement.baseContours,
+      {
+        contourIndex: placement.point.contourIndex,
+        point: placement.anchorLocalPoint,
+        segmentIndex: placement.point.segmentIndex,
+      }
+    );
     return replaceVectorContourSegment(getNodeContours(node), {
-      contourIndex: placement.point.contourIndex,
+      ...placement.point,
       point: placement.anchorLocalPoint,
-      segmentIndex: placement.point.segmentIndex,
     });
   }
 
   const currentLocalPoint = getNodeLocalPoint(node, bbox, point);
   const dragHandle = getPenDragHandle({
+    constrainAngle,
     anchorLocalPoint: placement.anchorLocalPoint,
     currentLocalPoint,
     dragDistancePx,

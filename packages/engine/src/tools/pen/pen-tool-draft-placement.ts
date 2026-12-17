@@ -197,7 +197,11 @@ const finishClosedContour = (
 export const updateDraftPlacement = (
   tool: PenTool,
   point: Point,
-  { dragDistancePx = 0, spaceKey = false }: PenPlacementUpdateOptions = {}
+  {
+    dragDistancePx = 0,
+    preserveAspectRatio: constrainAngle,
+    spaceKey = false,
+  }: PenPlacementUpdateOptions = {}
 ) => {
   const session = getActiveAuthoringSession(tool);
 
@@ -235,6 +239,7 @@ export const updateDraftPlacement = (
 
   if (draft.kind === "first-point") {
     const nextHandle = getPenDragHandle({
+      constrainAngle,
       anchorLocalPoint: draft.anchorLocalPoint,
       currentLocalPoint: localPoint,
       dragDistancePx,
@@ -263,6 +268,7 @@ export const updateDraftPlacement = (
   }
 
   draft.dragHandle = getPenDragHandle({
+    constrainAngle,
     anchorLocalPoint: draft.anchorLocalPoint,
     currentLocalPoint: localPoint,
     dragDistancePx,

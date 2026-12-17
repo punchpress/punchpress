@@ -168,6 +168,31 @@ describe("path point move selection", () => {
     expect(after.maxY).toBeCloseTo(before.maxY);
   });
 
+  for (const action of ["delete", "deleteMany"] as const) {
+    test(`${action} keeps the other anchors of a rotated open path in place`, () => {
+      const editor = new Editor();
+      const [container, path] = createVectorNodes();
+      path.closed = false;
+      path.appearance = createSolidAppearance({ fill: "#ffffff" });
+      path.transform.rotation = 90;
+      path.segments = path.segments.slice(0, 3);
+      path.segments[1].point = { x: 0, y: 0 };
+      editor.getState().loadNodes([container, path]);
+      const before = editor.nodes.getWorldBounds(path.id);
+      const first = { contourIndex: 0, segmentIndex: 0 };
+      if (action === "delete")
+        editor.document.paths.points.delete(path.id, first);
+      else editor.document.paths.points.deleteMany(path.id, [first]);
+      const after = editor.nodes.getWorldBounds(path.id);
+      expect(after.minX).toBeCloseTo(before.minX);
+      expect(after.maxY).toBeCloseTo(before.maxY);
+      expect(after.maxX).toBeCloseTo(320);
+      expect(after.minY).toBeCloseTo(220);
+      editor.history.undo();
+      expect(editor.nodes.getWorldBounds(path.id)).toEqual(before);
+    });
+  }
+
   test("arrow keys nudge all selected path anchors by one unit", () => {
     const editor = new Editor();
     const [containerNode, pathNode] = createVectorNodes();

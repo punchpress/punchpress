@@ -8,6 +8,7 @@ import {
 } from "@punchpress/engine/vector-path";
 import type { VectorContourDocument } from "@punchpress/punch-schema";
 import { useCallback, useEffect, useRef } from "react";
+import { onCanvasInterruption } from "./canvas-interruption";
 
 const toPersistentSyncOptions = (
   options?: VectorPaperSessionSyncOptions
@@ -82,19 +83,24 @@ export const useVectorPaperSession = ({
         onExitPathEditing: () => {
           onExitPathEditingRef.current();
         },
-        onHistoryCommit: (historyMark) => {
-          if (historyMark) {
-            editor.history.commit(historyMark);
-          }
-        },
-        onHistoryStart: () => editor.history.mark("edit vector path"),
         syncPathSelection,
       });
 
       sessionRef.current = session;
       session.render(sceneRef.current);
 
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key !== "Escape" || !session.cancelDrag()) return;
+        event.preventDefault();
+        event.stopPropagation();
+      };
+      const unsubscribe = onCanvasInterruption(session.cancelDrag);
+      canvas.addEventListener("pointercancel", session.cancelDrag, true);
+      window.addEventListener("keydown", onKeyDown, true);
       return () => {
+        unsubscribe();
+        canvas.removeEventListener("pointercancel", session.cancelDrag, true);
+        window.removeEventListener("keydown", onKeyDown, true);
         session.destroy();
         sessionRef.current = null;
       };

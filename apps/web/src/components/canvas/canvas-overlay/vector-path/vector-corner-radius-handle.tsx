@@ -26,7 +26,6 @@ import {
   CANVAS_HANDLE_DOT_WARNING_CLASS,
   CANVAS_HANDLE_WARNING_CLASS,
 } from "../visuals/handles";
-import { getHostCanvasPoint } from "./vector-path-host";
 
 export interface VectorCornerRadiusHandleProps {
   activeDragSession?: VectorCornerDragSession | null;
@@ -107,11 +106,6 @@ export const VectorCornerRadiusHandle = ({
       dragSession,
       dragStartClientPoint: { x: event.clientX, y: event.clientY },
       dragStartGeometry: geometry,
-      dragStartPoint: getHostCanvasPoint(
-        editor,
-        event.clientX,
-        event.clientY
-      ) || { x: 0, y: 0 },
       dragStartRadius: currentRadius,
       editor,
       nodeId,
@@ -130,13 +124,7 @@ export const VectorCornerRadiusHandle = ({
       onCancel: () => controller.finish(true),
       onFinish: () => controller.finish(false),
       onMove: (moveEvent: { clientX: number; clientY: number }) => {
-        controller.handleMove(
-          { x: moveEvent.clientX, y: moveEvent.clientY },
-          getHostCanvasPoint(editor, moveEvent.clientX, moveEvent.clientY) || {
-            x: 0,
-            y: 0,
-          }
-        );
+        controller.handleMove({ x: moveEvent.clientX, y: moveEvent.clientY });
       },
       pointerId: event.pointerId,
     });

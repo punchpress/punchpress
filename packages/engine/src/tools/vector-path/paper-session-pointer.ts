@@ -27,7 +27,6 @@ interface CreatePaperSessionPointerControllerOptions {
   nodeDrag: PaperSessionNodeDragController;
   nodeId: string;
   onExitPathEditing: () => void;
-  onHistoryStart: () => string | null;
   scope: paper.PaperScope;
   state: VectorPaperSessionState;
 }
@@ -60,7 +59,6 @@ export const createPaperSessionPointerController = ({
   nodeDrag,
   nodeId,
   onExitPathEditing,
-  onHistoryStart,
   scope,
   state,
 }: CreatePaperSessionPointerControllerOptions): PaperSessionPointerController => {
@@ -259,7 +257,7 @@ export const createPaperSessionPointerController = ({
 
     state.activeDrag = state.pendingPress;
     state.pendingPress = null;
-    state.historyMark = onHistoryStart();
+    state.historyMark = editor.history.mark("edit vector path");
     state.isGeometryDragging = true;
     chrome.setEndpointDragTarget(null);
     chrome.setHoveredPoint(null);

@@ -2590,6 +2590,77 @@ test(
 );
 
 test(
+  "cancelling an anchor drag discards the preview and ignores the later release",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadVectorDocument(page);
+    await clickNodeCenter(page, "vector-node");
+    await page.keyboard.press("a");
+    await expect(page.locator(".canvas-vector-paper").first()).toBeVisible();
+    const anchor = await getVectorSegmentScreenPoint(page, "vector-node", 0);
+    if (!anchor) throw new Error("Missing anchor");
+    const readDrag = () =>
+      page.evaluate(() => {
+        const editor = window.__PUNCHPRESS_EDITOR__;
+        return {
+          history: editor.history.getNumUndos(),
+          open: editor.history.hasOpenStep,
+          preview: !!editor.tools.pathEditing.getPreviewContours("vector-node"),
+          point: editor.nodes.get("vector-node").segments[0].point,
+        };
+      });
+    const before = await readDrag();
+    await page.mouse.move(anchor.x, anchor.y);
+    await page.mouse.down();
+    await page.mouse.move(anchor.x - 34, anchor.y - 22, { steps: 5 });
+    await expect.poll(readDrag).toMatchObject({ open: true, preview: true });
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await pauseForUi(page);
+    expect(await readDrag()).toEqual(before);
+  }
+);
+
+test(
+  "pen insertion respects Space release and Escape",
+  { tag: ["@vector"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadVectorDocument(page);
+    await clickNodeCenter(page, "vector-node");
+    await page.keyboard.press("a");
+    await page.keyboard.press("p");
+    await pauseForUi(page);
+    const start = await getNodeLocalPointScreenPoint(page, "vector-node", {
+      x: 100,
+      y: 0,
+    });
+    if (!start) throw new Error("Missing top edge");
+    const insert = async () => {
+      await page.mouse.move(start.x, start.y);
+      await page.mouse.down();
+      await page.mouse.move(start.x + 60, start.y + 16, { steps: 4 });
+    };
+    const original = await getVectorNodeDocument(page);
+    await insert();
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await pauseForUi(page);
+    expect(await getVectorNodeDocument(page)).toEqual(original);
+    await insert();
+    await page.keyboard.down("Space");
+    await page.mouse.move(start.x + 85, start.y + 51, { steps: 4 });
+    await page.keyboard.up("Space");
+    await page.mouse.up();
+    await pauseForUi(page);
+    const inserted = await getVectorSegmentDocument(page, 1);
+    expect(inserted?.point.x).toBeCloseTo(125, 0);
+    expect(inserted?.point.y).toBeCloseTo(35, 0);
+  }
+);
+
+test(
   "dragging a vector anchor edits the node through the paper session",
   { tag: ["@vector"] },
   async ({ page }) => {
@@ -2868,6 +2939,10 @@ test(
     await doubleClickNodeCenter(page, "vector-node");
     await pauseForUi(page);
 
+    await page.evaluate(() =>
+      window.__PUNCHPRESS_EDITOR__.viewport.moveTo({ x: 110, y: 90, zoom: 2 })
+    );
+    await pauseForUi(page);
     const anchorPoint = await getVectorSegmentScreenPoint(
       page,
       "vector-node",
@@ -2912,17 +2987,13 @@ test(
 
     await page.mouse.move(widgetPoint.x, widgetPoint.y);
     await page.mouse.down();
-    await page.mouse.move(
-      widgetPoint.x + widgetPoint.direction.x * 36,
-      widgetPoint.y + widgetPoint.direction.y * 36,
-      { steps: 8 }
-    );
+    await page.mouse.move(widgetPoint.x + 48, widgetPoint.y + 48, { steps: 8 });
     await page.mouse.up();
     await pauseForUi(page);
 
     await expect
       .poll(() => getVectorPointCornerRadius(page, 0))
-      .toBeGreaterThan(0);
+      .toBeCloseTo(24, 1);
   }
 );
 
