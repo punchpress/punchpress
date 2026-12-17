@@ -1,4 +1,5 @@
 import type { Bounds, Editor } from "@punchpress/engine";
+import { createOverviewRasters } from "./overview-rasters";
 import { paintNodeSubtreeToContext } from "./paint-canvas2d-node";
 
 const MAX_CACHE_EDGE = 320;
@@ -12,6 +13,7 @@ export interface CachedArtboardBitmap {
   nodesRef: readonly unknown[];
   pixelHeight: number;
   pixelWidth: number;
+  rasters: ReturnType<typeof createOverviewRasters>;
   worldBounds: Bounds;
 }
 
@@ -20,7 +22,7 @@ export interface ArtboardBitmapCache {
   getOrPaint(
     editor: Editor,
     artboardId: string,
-    onAsyncAssetReady: () => void,
+    requestFrame: () => void,
     allowPaint: boolean
   ): CachedArtboardBitmap | null;
 }
@@ -113,7 +115,7 @@ const paintArtboardBitmap = (
   bounds: Bounds,
   contentKey: string,
   existing: CachedArtboardBitmap | undefined,
-  onAsyncAssetReady: () => void
+  requestFrame: () => void
 ): CachedArtboardBitmap | null => {
   if (typeof document === "undefined") {
     return null;
@@ -154,8 +156,9 @@ const paintArtboardBitmap = (
   ctx.scale(scaleX, scaleY);
   ctx.translate(-bounds.minX, -bounds.minY);
 
+  const rasters = createOverviewRasters(editor, requestFrame);
   for (const childId of editor.nodes.getChildIds(artboardId)) {
-    paintNodeSubtreeToContext(editor, ctx, childId, onAsyncAssetReady);
+    paintNodeSubtreeToContext(editor, ctx, childId, rasters.draw);
   }
 
   ctx.restore();
@@ -167,6 +170,7 @@ const paintArtboardBitmap = (
     nodesRef: editor.nodes.all,
     pixelHeight,
     pixelWidth,
+    rasters,
     worldBounds: bounds,
   };
 };
@@ -183,22 +187,30 @@ const createArtboardBitmapCache = (): ArtboardBitmapCache => {
       if (!oldestKey) {
         break;
       }
+      entries.get(oldestKey)?.rasters.dispose();
       entries.delete(oldestKey);
     }
   };
 
   return {
     clear() {
+      for (const entry of entries.values()) {
+        entry.rasters.dispose();
+      }
       entries.clear();
     },
 
-    getOrPaint(editor, artboardId, onAsyncAssetReady, allowPaint) {
+    getOrPaint(editor, artboardId, requestFrame, allowPaint) {
       const state = editor.getState();
       const fontRevision = state.fontRevision ?? 0;
       const cached = entries.get(artboardId);
 
+      if (cached) {
+        cached.rasters.requestFrame = requestFrame;
+      }
+      const valid = cached && !cached.rasters.dirty;
       if (
-        cached &&
+        valid &&
         cached.nodesRef === state.nodes &&
         cached.fontRevision === fontRevision
       ) {
@@ -211,7 +223,7 @@ const createArtboardBitmapCache = (): ArtboardBitmapCache => {
       }
 
       const contentKey = computeArtboardContentKey(editor, artboardId, bounds);
-      if (cached && cached.contentKey === contentKey) {
+      if (valid && cached.contentKey === contentKey) {
         cached.nodesRef = state.nodes;
         cached.fontRevision = fontRevision;
         touch(artboardId, cached);
@@ -219,6 +231,7 @@ const createArtboardBitmapCache = (): ArtboardBitmapCache => {
       }
 
       if (!allowPaint) {
+        if (cached) requestFrame();
         return cached ?? null;
       }
 
@@ -228,12 +241,13 @@ const createArtboardBitmapCache = (): ArtboardBitmapCache => {
         bounds,
         contentKey,
         cached,
-        onAsyncAssetReady
+        requestFrame
       );
       if (!painted) {
         return null;
       }
 
+      cached?.rasters.dispose();
       touch(artboardId, painted);
       return painted;
     },

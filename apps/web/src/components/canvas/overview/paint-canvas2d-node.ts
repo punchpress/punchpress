@@ -4,10 +4,9 @@ import type {
   Editor,
   Paint,
 } from "@punchpress/engine";
+import type { createOverviewRasters } from "./overview-rasters";
 
 const path2dCache = new WeakMap<object, Map<string, Path2D>>();
-const imageCache = new Map<string, HTMLImageElement>();
-const imagePendingCallbacks = new Map<string, Set<() => void>>();
 
 const getCachedPath2d = (owner: object, d: string): Path2D | null => {
   if (!d) {
@@ -27,48 +26,6 @@ const getCachedPath2d = (owner: object, d: string): Path2D | null => {
   }
 
   return path;
-};
-
-const getCachedImage = (
-  src: string,
-  onLoad: () => void
-): HTMLImageElement | null => {
-  if (!src) {
-    return null;
-  }
-
-  const existing = imageCache.get(src);
-  if (existing) {
-    if (existing.complete && existing.naturalWidth > 0) {
-      return existing;
-    }
-
-    const callbacks = imagePendingCallbacks.get(src);
-    if (callbacks) {
-      callbacks.add(onLoad);
-    }
-    return null;
-  }
-
-  const image = new Image();
-  const callbacks = new Set<() => void>([onLoad]);
-  imagePendingCallbacks.set(src, callbacks);
-  imageCache.set(src, image);
-  image.onload = () => {
-    const waiting = imagePendingCallbacks.get(src);
-    imagePendingCallbacks.delete(src);
-    if (waiting) {
-      for (const callback of waiting) {
-        callback();
-      }
-    }
-  };
-  image.onerror = () => {
-    imagePendingCallbacks.delete(src);
-  };
-  image.src = src;
-
-  return image.complete && image.naturalWidth > 0 ? image : null;
 };
 
 const toCanvasPaint = (
@@ -166,7 +123,7 @@ export const paintNodeSubtreeToContext = (
   editor: Editor,
   ctx: CanvasRenderingContext2D,
   nodeId: string,
-  onAsyncAssetReady: () => void
+  drawRaster: ReturnType<typeof createOverviewRasters>["draw"]
 ) => {
   const node = editor.nodes.get(nodeId);
   if (!node || node.visible === false || node.type === "empty") {
@@ -189,7 +146,7 @@ export const paintNodeSubtreeToContext = (
     }
 
     for (const childId of editor.nodes.getChildIds(node.id)) {
-      paintNodeSubtreeToContext(editor, ctx, childId, onAsyncAssetReady);
+      paintNodeSubtreeToContext(editor, ctx, childId, drawRaster);
     }
     ctx.restore();
     return;
@@ -204,15 +161,7 @@ export const paintNodeSubtreeToContext = (
   }
 
   if (node.type === "image") {
-    const resident = editor.rasterSurface?.getPresentation?.(node.id);
-    if (resident?.canvas) {
-      ctx.drawImage(resident.canvas, 0, 0, node.width, node.height);
-    } else if (node.src) {
-      const image = getCachedImage(node.src, onAsyncAssetReady);
-      if (image) {
-        ctx.drawImage(image, 0, 0, node.width, node.height);
-      }
-    }
+    drawRaster(ctx, node);
     ctx.restore();
     return;
   }
