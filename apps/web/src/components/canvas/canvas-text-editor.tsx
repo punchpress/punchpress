@@ -3,6 +3,7 @@ import { useCallback, useRef } from "react";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useTargetEvent } from "../../platform/use-target-event";
+import { attachTextPointerSelection } from "./canvas-text-pointer-selection";
 import { CanvasTextSelectionMarks } from "./canvas-text-selection-marks";
 
 const toCharacterIndex = (value: string, offset: number) => {
@@ -70,11 +71,16 @@ export const CanvasTextEditor = () => {
         start: caretIndex,
       });
 
+      const detachPointer = attachTextPointerSelection(editor, input);
+      const beforeInput = () => syncEditingSelection(editor, input);
+      input.addEventListener("beforeinput", beforeInput);
       const timeoutId = window.setTimeout(() => {
         ignoreInitialBlurRef.current = false;
       }, 0);
 
       return () => {
+        detachPointer();
+        input.removeEventListener("beforeinput", beforeInput);
         window.clearTimeout(timeoutId);
         ignoreInitialBlurRef.current = false;
         if (inputRef.current === input) {
@@ -131,9 +137,20 @@ export const CanvasTextEditor = () => {
           editor.tools.textEditing.finalize();
         }}
         onChange={(event) => {
-          editor.tools.textEditing.setText(event.target.value);
+          const { value, selectionStart } = event.currentTarget;
+          const { inputType } = event.nativeEvent as InputEvent;
+          editor.tools.textEditing.setText(value, {
+            caret: toCharacterIndex(value, selectionStart ?? value.length),
+            history:
+              inputType === "historyUndo"
+                ? "undo"
+                : inputType === "historyRedo"
+                  ? "redo"
+                  : undefined,
+          });
           updateSelectionRange(event.currentTarget);
         }}
+        onClick={syncSelectionRange}
         onKeyDown={(event) => {
           updateSelectionRange(event.currentTarget);
           if (editor.tools.textEditing.handleKeyDown(event)) {

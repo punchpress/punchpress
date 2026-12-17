@@ -4,6 +4,7 @@ import type { Editor } from "../editor";
 import {
   buildNodeCapabilityGeometry,
   DEFAULT_EDITABLE_FONT_FAMILY,
+  getGraphemeEnds,
   getNodeFrameFromGeometry,
   getNodeX,
   getTextCaretStops,
@@ -23,12 +24,16 @@ import {
   commitEditing as commitEditorEditing,
   finalizeEditing as finalizeEditorEditing,
   finishEditingIfNeeded as finishEditorEditingIfNeeded,
-  setEditingText as setEditorEditingText,
   startEditing as startEditorEditing,
 } from "./editing/editing-actions";
+import {
+  createTextInputHistory,
+  type TextInputChange,
+} from "./editing/text-input-history";
 
 export interface EditorTextEditingApi {
   cancel(): void;
+  caretAt(x: number): number | null;
   readonly caretStops: number[] | null;
   commit(): void;
   finalize(): void;
@@ -52,7 +57,7 @@ export interface EditorTextEditingApi {
   readonly selection: TextEditingSelection;
   setCharacterStyle(key: "baselineShift" | "kerning", value: number): boolean;
   setSelection(range: { end: number; start: number }): void;
-  setText(value: string): void;
+  setText(value: string, input?: TextInputChange): void;
   shiftBaseline(amount: number): boolean;
   start(node: Parameters<typeof startEditorEditing>[1]): void;
   readonly text: string;
@@ -61,6 +66,7 @@ export interface EditorTextEditingApi {
 export const createEditorTextEditingApi = (
   editor: Editor
 ): EditorTextEditingApi => {
+  const inputHistory = createTextInputHistory();
   const api: EditorTextEditingApi = {
     get nodeId() {
       return editor.getState().editingNodeId;
@@ -140,6 +146,20 @@ export const createEditorTextEditingApi = (
       return getNodeFrameFromGeometry(api.previewNode, geometry, "render");
     },
 
+    caretAt(x) {
+      const stops = api.caretStops;
+      if (!stops?.length) return null;
+      let closest = 0;
+      for (const gap of getGraphemeEnds(api.text)) {
+        if (
+          gap < stops.length &&
+          Math.abs(stops[gap]! - x) < Math.abs(stops[closest]! - x)
+        )
+          closest = gap;
+      }
+      return closest;
+    },
+
     get caretStops() {
       const node = api.previewNode;
       const frame = api.renderFrame;
@@ -153,10 +173,12 @@ export const createEditorTextEditingApi = (
     },
 
     start(node) {
+      inputHistory.clear();
       startEditorEditing(editor, node);
     },
 
     cancel() {
+      inputHistory.clear();
       cancelEditorEditing(editor);
     },
 
@@ -165,6 +187,7 @@ export const createEditorTextEditingApi = (
     },
 
     finalize() {
+      inputHistory.clear();
       finalizeEditorEditing(editor);
     },
 
@@ -172,8 +195,14 @@ export const createEditorTextEditingApi = (
       finishEditorEditingIfNeeded(editor);
     },
 
-    setText(value) {
-      setEditorEditingText(editor, value);
+    setText(value, input) {
+      const styles = inputHistory.change(
+        { text: api.text, styles: api.node?.characterStyles },
+        value,
+        api.selection.start,
+        input
+      );
+      editor.getState().setEditingText(value, styles);
     },
 
     setSelection(range) {

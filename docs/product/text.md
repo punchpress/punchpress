@@ -40,7 +40,13 @@ source text.
   controls in Properties edit the same values without leaving edit mode (with
   the layer selected outside edit mode, Baseline shifts all characters and
   Kerning is unavailable). Adjustments travel with characters, scale with font
-  size, and follow warps.
+  size, and follow warps. Deleting or inserting a repeated letter preserves
+  the surviving letter’s adjustments. Undo and Redo while typing restore its
+  adjustments along with the text. Clicks, Shift-clicks, and drag selection
+  follow the displayed caret positions, including manually kerned gaps.
+  Zero-advance accents stay with their base letter without adding another
+  tracking gap. Clicking or kerning an accented letter treats it and its
+  combining marks as one character.
 
 ## Text Warping
 

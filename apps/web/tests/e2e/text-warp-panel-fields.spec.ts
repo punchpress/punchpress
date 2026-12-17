@@ -66,7 +66,7 @@ test(
     await page.locator('.canvas-node[data-node-id="plain-text-node"]').click();
     await pauseForUi(page);
 
-    await page.getByRole("button", { name: "Arch" }).click();
+    await page.getByRole("button", { name: "Arch", exact: true }).click();
     await expect(page.getByRole("slider", { name: "Bend" })).toBeVisible();
 
     await page.getByRole("button", { name: "Wave" }).click();

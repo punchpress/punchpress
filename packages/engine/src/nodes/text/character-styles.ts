@@ -36,27 +36,29 @@ export const getCharacterBaselineShiftPx = (
 export const remapCharacterStyles = (
   styles: readonly CharacterStyle[] | undefined,
   previousText: string,
-  nextText: string
+  nextText: string,
+  edit?: { caret: number; start: number }
 ) => {
   if (!styles?.length) {
-    return styles;
+    return undefined;
   }
 
   const previous = [...previousText];
   const next = [...nextText];
+  const tail = edit ? next.length - edit.caret : next.length;
+  const prefixLimit = edit
+    ? Math.min(edit.start, edit.caret, previous.length - tail)
+    : Math.min(previous.length, next.length);
   let prefix = 0;
 
-  while (
-    prefix < previous.length &&
-    prefix < next.length &&
-    previous[prefix] === next[prefix]
-  ) {
+  while (prefix < prefixLimit && previous[prefix] === next[prefix]) {
     prefix += 1;
   }
 
   let suffix = 0;
 
   while (
+    suffix < tail &&
     suffix < previous.length - prefix &&
     suffix < next.length - prefix &&
     previous[previous.length - 1 - suffix] === next[next.length - 1 - suffix]
@@ -73,18 +75,27 @@ export const remapCharacterStyles = (
   return normalizeCharacterStyles(remapped, next.length);
 };
 
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+export const getGraphemeEnds = (text: string) => {
+  const ends: number[] = [];
+  let offset = 0;
+  for (const { segment } of graphemes.segment(text)) {
+    offset += [...segment].length;
+    ends.push(offset);
+  }
+  return ends;
+};
+
 export const getKerningIndexes = (text: string, range: CharacterRange) => {
-  const length = [...text].length;
   const start = Math.min(range.start, range.end);
   const end = Math.max(range.start, range.end);
-
-  if (start === end) {
-    return start > 0 && start < length ? [start - 1] : [];
-  }
-
-  return Array.from({ length: Math.min(end, length) - start }, (_, index) => {
-    return start + index;
-  }).filter((index) => index < length - 1);
+  return getGraphemeEnds(text)
+    .slice(0, -1)
+    .filter((gap) =>
+      start === end ? gap === start : gap > start && gap <= end
+    )
+    .map((gap) => gap - 1);
 };
 
 export const getSelectedCharacterIndexes = (

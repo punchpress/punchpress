@@ -65,7 +65,7 @@ export const layoutGlyphs = (
     const path = glyph.getPath(0, 0, node.fontSize);
     const contours = commandsToContours(path.commands, 1);
     const bounds = getBounds(contours);
-    const naturalAdvance = (glyph.advanceWidth || font.unitsPerEm) * scale;
+    const naturalAdvance = (glyph.advanceWidth ?? font.unitsPerEm) * scale;
     const centerX =
       bounds.width > 0 ? (bounds.minX + bounds.maxX) / 2 : naturalAdvance / 2;
 
@@ -101,26 +101,20 @@ export const layoutGlyphs = (
   }
 
   const appliedTracking = resolveTrackingPx(node.tracking, node.fontSize);
-  const trackedGlyphCenters = naturalGlyphCenters.slice();
-
-  for (let index = 1; index < trackedGlyphCenters.length; index += 1) {
-    const naturalGap =
-      (naturalGlyphCenters[index] ?? 0) - (naturalGlyphCenters[index - 1] ?? 0);
-    const previousCenter = trackedGlyphCenters[index - 1] ?? 0;
-
-    trackedGlyphCenters[index] =
-      previousCenter + Math.max(0, naturalGap + appliedTracking);
-  }
-
-  const centerOrigin =
-    trackedGlyphCenters.length > 0
-      ? ((trackedGlyphCenters[0] ?? 0) + (trackedGlyphCenters.at(-1) ?? 0)) / 2
-      : 0;
-
+  let firstCenter: number | undefined;
+  let lastCenter = 0;
+  let shift = 0;
   for (const [index, glyph] of glyphs.entries()) {
-    glyph.baseX =
-      (trackedGlyphCenters[index] ?? 0) - centerOrigin - glyph.centerX;
+    const center = naturalGlyphCenters[index] ?? 0;
+    if (glyph.advance !== 0) {
+      if (firstCenter === undefined) firstCenter = center;
+      else shift += Math.max(lastCenter - (center + shift), appliedTracking);
+      lastCenter = center + shift;
+    }
+    glyph.baseX += shift;
   }
+  const centerOrigin = ((firstCenter ?? 0) + lastCenter) / 2;
+  for (const glyph of glyphs) glyph.baseX -= centerOrigin;
 
   const minX =
     glyphs.length > 0 ? Math.min(...glyphs.map((glyph) => glyph.baseX)) : 0;

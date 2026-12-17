@@ -1,4 +1,4 @@
-import type { NodeDocument } from "@punchpress/punch-schema";
+import type { NodeDocument, TextNodeDocument } from "@punchpress/punch-schema";
 import { remapCharacterStyles } from "../../../nodes";
 import { measurePerf } from "../../../perf-hooks";
 import { PERF_SPANS } from "../../../perf-labels";
@@ -72,7 +72,10 @@ export const createEditingStoreActions = (set: EditorStoreSet) => {
       });
     },
 
-    setEditingText: (value: string) => {
+    setEditingText: (
+      value: string,
+      characterStyles: TextNodeDocument["characterStyles"]
+    ) => {
       set((state) => {
         if (!state.editingNodeId) {
           return {
@@ -84,11 +87,7 @@ export const createEditingStoreActions = (set: EditorStoreSet) => {
           editingText: value,
           nodes: mapNodeById(state.nodes, state.editingNodeId, (node) => ({
             ...node,
-            characterStyles: remapCharacterStyles(
-              node.type === "text" ? node.characterStyles : undefined,
-              state.editingText,
-              value
-            ),
+            characterStyles,
             text: value.length > 0 ? value : " ",
           })),
         });

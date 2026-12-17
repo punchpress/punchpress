@@ -44,10 +44,6 @@ export const setActiveTool = (editor: Editor, toolId: string) => {
   }
 };
 
-export const setEditingText = (editor: Editor, value: string) => {
-  editor.getState().setEditingText(value);
-};
-
 export const startEditing = (editor: Editor, node: TextNodeDocument) => {
   if (
     editor.tools.textEditing.nodeId &&

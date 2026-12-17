@@ -205,6 +205,7 @@ export {
 } from "./shape/shape-engine";
 export {
   type CharacterStyle,
+  getGraphemeEnds,
   getKerningIndexes,
   getSelectedCharacterIndexes,
   remapCharacterStyles,

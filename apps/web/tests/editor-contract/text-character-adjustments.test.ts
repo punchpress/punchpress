@@ -17,11 +17,11 @@ const TRANSLATE_PATTERN = /^translate\(([-\d.]+) ([-\d.]+)\)/;
 
 // Every glyph advances 500/1000 em and draws a 40px-wide box.
 const createFixedWidthFont = () => ({
-  charToGlyph: () => ({
-    advanceWidth: 500,
+  charToGlyph: (char: string) => ({
+    advanceWidth: char === "\u0300" ? 0 : 500,
     getPath: (_x: number, _y: number, fontSize: number) => ({
       commands: [
-        { type: "M", x: 0, y: -0.8 * fontSize },
+        { type: "M", x: char === "\u0300" ? -140 : 0, y: -0.8 * fontSize },
         { type: "L", x: 40, y: -0.8 * fontSize },
         { type: "L", x: 40, y: 0.2 * fontSize },
         { type: "L", x: 0, y: 0.2 * fontSize },
@@ -97,6 +97,28 @@ const press = (
 };
 
 describe("Text character adjustments", () => {
+  test("zero-advance accents stay with the base letter and add no extra tracking", () => {
+    const plain = createEditingEditor("iZ");
+    const accented = createEditingEditor("i\u0300\u0300Z");
+    for (const tracking of [0, 100, -50]) {
+      plain.nodes.update(NODE_ID, { tracking });
+      accented.nodes.update(NODE_ID, { tracking });
+      const base = getGlyphOffsets(plain);
+      const marked = getGlyphOffsets(accented);
+      expect([marked[0], marked[3]]).toEqual(base);
+      expect(marked[1].x - marked[0].x).toBeCloseTo(50);
+      expect(marked[2].x).toBe(marked[1].x);
+    }
+  });
+
+  test("kerning a selected letter leaves its combining marks attached", () => {
+    const editor = createEditingEditor("i\u0300Z");
+    editor.tools.textEditing.setSelection({ end: 2, start: 0 });
+    const before = getGaps(editor);
+    press(editor, "ArrowRight", { metaKey: true });
+    expect(getGaps(editor)).toEqual([before[0], before[1] + 10]);
+  });
+
   test("Option+Right at the caret widens only the gap at the caret", () => {
     const editor = createEditingEditor();
     editor.tools.textEditing.setSelection({ end: 2, start: 2 });
