@@ -1,7 +1,7 @@
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, searchForWorkspaceRoot } from "vite";
 import { scopeCssToContainer } from "./build/scope-css-to-container";
 
 const MAGNIFIC_API_BASE_URL = "https://api.magnific.com";
@@ -180,8 +180,15 @@ const magnificAssetsPlugin = (apiKey) => ({
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, path.resolve(import.meta.dirname, "../.."), "");
   const apiKey = process.env.MAGNIFIC_API_KEY || env.MAGNIFIC_API_KEY;
+  const traceRoot =
+    process.env.PUNCHPRESS_VECTORIZER_PATH || env.PUNCHPRESS_VECTORIZER_PATH;
 
   return {
+    define: {
+      "import.meta.env.VITE_VECTORIZER_ENABLED": JSON.stringify(
+        String(Boolean(traceRoot))
+      ),
+    },
     css: {
       postcss: {
         plugins: [scopeCssToContainer()],
@@ -198,6 +205,9 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss(), magnificAssetsPlugin(apiKey)],
     resolve: {
       alias: {
+        "@punchpress/vectorizer": traceRoot
+          ? path.resolve(traceRoot, "src/vectorize.ts")
+          : path.resolve(import.meta.dirname, "build/vectorizer-disabled.js"),
         "@": path.resolve(import.meta.dirname, "./src"),
         "@xmldom/xmldom": path.resolve(
           import.meta.dirname,
@@ -206,6 +216,15 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
+      fs: traceRoot
+        ? {
+            allow: [
+              searchForWorkspaceRoot(import.meta.dirname),
+              path.resolve(traceRoot, "src"),
+              path.resolve(traceRoot, "vendor"),
+            ],
+          }
+        : undefined,
       host: "127.0.0.1",
       port: 5273,
       strictPort: true,

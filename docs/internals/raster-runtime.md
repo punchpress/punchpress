@@ -112,6 +112,32 @@ samples premultiplied colors from the original. Apply uses cubic filtering
 and groups the surface swap, any frame expansion and the selection change
 into one history step. Cancel drops the preview.
 
+## Local vectorization
+
+Set `PUNCHPRESS_VECTORIZER_PATH` in the repository's ignored `.env.local` to the
+absolute root of an authorized vectorizer checkout, then restart Vite. This
+integration was tested with vectorizer commit `95a1608`. Without the path the
+action stays hidden and the private implementation is absent from the bundle.
+Enabled builds contain the algorithm. Keep them private.
+
+Select a visible, unlocked image and choose **Vectorize** in Properties.
+Masked and clipped inputs, clipping bases and active raster operations are
+excluded. The preview captures the visible crop from the resident canvas or
+decoded source. It fits the long edge to at most 4096 pixels. A dedicated
+worker traces locally. Cancel terminates it. Changing trace options starts a
+fresh trace, while editing an ink reuses the existing geometry. Split compares
+the source with the proposed SVG. Radial gradients and ramps over eight stops
+use a flat palette because the document supports only linear ramps of up to
+eight stops.
+
+Apply creates an editable group above the source and hides the raster in one
+history operation. The new group inherits opacity and blend mode. Paths retain
+cubic handles, nonzero winding and holes. Separated marks of one color can
+share a path when moving them together crosses no overlapping paint. Exact
+rectangles and ellipses can become native shapes. Use **Selection colors** to
+recolor the group or select a child to edit its points. Regular documents store
+these nodes and reopen without the tracing package.
+
 ## Related
 
 - [Images & raster](../product/images-and-raster.md)

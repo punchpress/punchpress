@@ -27,6 +27,19 @@ read_when:
   pixel-preserving sampling at ≥2 logical screen pixels per source pixel; pixel
   grid appears above 5 logical screen pixels per source pixel.
 
+## Vectorize image
+
+In [enabled builds](../internals/raster-runtime.md#local-vectorization), select
+an unlocked, visible raster and choose **Vectorize** under Image. Auto chooses
+the trace from the artwork. Flat limits the palette. Ink uses a threshold.
+Choose Original, Split or Vector and zoom in to check the edges. Drag the split
+handle or pan the enlarged preview. Edit inks once the trace is ready. Changing
+trace settings clears ink edits.
+
+Cancel discards the preview. Apply selects an editable group in the same
+position and hides the source. One Undo restores it. In Selection colors,
+use **Show more** to reach inks beyond the first twelve.
+
 ## Brush (`B`), Eraser (`E`) & Crop
 
 - **Targeting:** Brush locks the active layer at pointer-down: paints writable

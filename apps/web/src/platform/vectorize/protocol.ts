@@ -1,0 +1,22 @@
+import type { Vectorization, VectorizeOptions } from "@punchpress/vectorizer";
+import type { TraceSource } from "./trace-source";
+
+export type TraceRequest =
+  | { type: "trace"; source: TraceSource; options: VectorizeOptions }
+  | { type: "paint"; edits: Map<string, string> }
+  | { type: "apply" };
+
+export interface TracePreview {
+  inks: string[];
+  svg: Blob;
+  anchors: number;
+  contours: number;
+  width: number;
+  height: number;
+}
+
+export type TraceReply =
+  | { type: "original"; image: Blob }
+  | { type: "preview"; preview: TracePreview }
+  | { type: "result"; result: Vectorization }
+  | { type: "error"; message: string };
