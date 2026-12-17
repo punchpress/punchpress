@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   dragLayerBelow,
   getDebugDump,
+  getLayerRows,
   getStateSnapshot,
   gotoEditor,
   loadDocumentFixture,
@@ -21,15 +22,22 @@ test(
     await waitForNodeReady(page, backNodeId);
     await waitForNodeReady(page, frontNodeId);
 
-    await dragLayerBelow(page, "Front layer", "Back layer");
-    await pauseForUi(page);
+    const expectOrder = async (top: string, bottom: string) => {
+      await expect
+        .poll(async () => ({
+          layers: (await getLayerRows(page)).map((row) => row.id),
+          paintOrder: (await getStateSnapshot(page)).nodes.map(
+            (node) => node.id
+          ),
+        }))
+        .toEqual({ layers: [top, bottom], paintOrder: [bottom, top] });
+    };
 
-    await expect
-      .poll(async () => {
-        const state = await getStateSnapshot(page);
-        return state.nodes.map((node) => node.id);
-      })
-      .toEqual([frontNodeId, backNodeId]);
+    await expectOrder(frontNodeId, backNodeId);
+    await dragLayerBelow(page, "Front layer", "Back layer");
+    await expectOrder(backNodeId, frontNodeId);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expectOrder(frontNodeId, backNodeId);
   }
 );
 

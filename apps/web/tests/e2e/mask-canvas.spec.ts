@@ -1,8 +1,14 @@
 import { expect, type Page, test } from "@playwright/test";
 import { createDefaultShapeNode, PERF_COUNTERS } from "@punchpress/engine";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
-import { clickNodeCenter } from "./helpers/canvas";
-import { gotoEditor, loadDocument, setViewport } from "./helpers/editor";
+import { observePoint } from "./helpers/appearance-sweep";
+import {
+  getLayerRows,
+  getSelectionSnapshot,
+  gotoEditor,
+  loadDocument,
+  setViewport,
+} from "./helpers/editor";
 import { decodePng, encodePngDataUrl } from "./helpers/png";
 import { MASK_SCENE_NODES } from "./mask-scene";
 
@@ -655,12 +661,14 @@ test(
   { tag: ["@layers", "@selection"] },
   async ({ page }) => {
     await open(page, [
-      image("back", 100, 160, GREEN_FILL),
+      { ...board(300, 200), transform: at(40, -10) },
+      image("back", 100, 160, GREEN_FILL, { parentId: "board" }),
       image(
         "front",
         100,
         160,
-        encodePngDataUrl(40, 40, () => [255, 0, 0, 255])
+        encodePngDataUrl(40, 40, () => [255, 0, 0, 255]),
+        { parentId: "board" }
       ),
     ]);
     await page.evaluate(async () => {
@@ -670,12 +678,24 @@ test(
       editor?.selection.clear();
     });
 
-    expect(await readCanvas(page, [[180, 80]])).toEqual([[0, 255, 0]]);
-    await clickNodeCenter(page, "back");
-    await expect(page.locator('[data-layer-node-id="back"]')).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    );
+    const { screen, ...observed } = await observePoint(page, "board", {
+      x: 180,
+      y: 80,
+    });
+    expect(observed).toEqual({
+      canvasPixel: [0, 255, 0],
+      exportPixel: [0, 255, 0],
+      hitTarget: "back",
+    });
+    await page.mouse.click(screen.x, screen.y);
+    expect((await getSelectionSnapshot(page)).selectedNodeIds).toEqual([
+      "back",
+    ]);
+    await expect
+      .poll(async () =>
+        (await getLayerRows(page)).filter((row) => row.selected || row.active)
+      )
+      .toEqual([{ id: "back", selected: true, active: true }]);
 
     await page
       .locator('[data-layer-row-id="front"] [data-layer-thumbnail="mask"]')

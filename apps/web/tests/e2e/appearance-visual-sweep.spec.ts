@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { type Page, test } from "@playwright/test";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   centerOn,
@@ -22,7 +22,7 @@ import { gotoEditor, loadDocument } from "./helpers/editor";
 test.use({ channel: "chromium" });
 
 const NODE_ID = "sweep-shape";
-const ARTBOARD = { height: 1200, width: 1600, x: 0, y: 0 };
+const ARTBOARD = { height: 1200, width: 1600 };
 const WIDE = 60;
 const THIN = 20;
 const COLORS = {
@@ -199,8 +199,8 @@ test.describe("appearance export parity", () => {
         page,
         "sweep-artboard",
         SAMPLES.map((sample) => ({
-          x: edge.x + sample.offset - ARTBOARD.x,
-          y: edge.y - ARTBOARD.y,
+          x: edge.x + sample.offset,
+          y: edge.y,
         }))
       );
 
@@ -291,13 +291,12 @@ const getGradientPoint = (fraction: number) => ({
 
 const expectGray = (actual: number[], fraction: number, label: string) => {
   const expected = Math.round(255 * fraction);
-  const delta = Math.max(
-    ...actual.map((channel) => Math.abs(channel - expected))
+  expectColor(
+    actual,
+    [expected, expected, expected],
+    label,
+    GRADIENT_TOLERANCE
   );
-
-  expect
-    .soft(delta, `${label}: got rgb(${actual.join(", ")}), want ~${expected}`)
-    .toBeLessThanOrEqual(GRADIENT_TOLERANCE);
 };
 
 const sweepGradient = async (page: Page, dpr: number, phase: string) => {

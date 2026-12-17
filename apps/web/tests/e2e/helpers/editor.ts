@@ -129,7 +129,7 @@ export const pauseForUi = async (page, duration = stepDelayMs) => {
 
 export const getNodeSnapshot = (page, nodeId) => {
   return getDebugDump(page).then((dump) => {
-    const node = dump?.nodes?.find((item) => item.id === nodeId);
+    const node = dump.nodes.find((item) => item.id === nodeId);
 
     if (!node) {
       return null;
@@ -142,30 +142,32 @@ export const getNodeSnapshot = (page, nodeId) => {
       height: node.height ?? null,
       id: node.id,
       ready: Boolean(node.geometry?.ready),
-      rotation: node.rotation || 0,
+      rotation: node.rotation ?? 0,
       shape: node.shape ?? null,
       strokeWidth: node.strokeWidth,
       text: node.text,
       tracking: node.tracking,
       width: node.width ?? null,
-      x: node.transform?.x || 0,
-      y: node.transform?.y || 0,
+      x: node.transform?.x ?? 0,
+      y: node.transform?.y ?? 0,
     };
   });
 };
 
 export const getDebugDump = (page) => {
   return page.evaluate(() => {
-    return window.__PUNCHPRESS_EDITOR__?.getDebugDump();
+    const editor = window.__PUNCHPRESS_EDITOR__;
+    if (!editor) throw new Error("Cannot inspect a missing editor");
+    return editor.getDebugDump();
   });
 };
 
 export const getSelectionSnapshot = (page) => {
   return getDebugDump(page).then((dump) => ({
-    handles: dump?.selection?.handleRects || {},
-    selectedNodeIds: dump?.selection?.ids || [],
-    selectedNodeId: dump?.selection?.primaryId || null,
-    zoom: dump?.viewport?.zoom || 1,
+    handles: dump.selection.handleRects,
+    selectedNodeIds: dump.selection.ids,
+    selectedNodeId: dump.selection.primaryId,
+    zoom: dump.viewport.zoom,
   }));
 };
 
@@ -188,54 +190,62 @@ export const panViewportBy = (page, delta) => {
 
 export const getStateSnapshot = (page) => {
   return getDebugDump(page).then((dump) => ({
-    activeTool: dump?.tool || "pointer",
-    editingNodeId: dump?.editing?.nodeId || null,
-    pathEditingNodeId: dump?.editing?.pathNodeId || null,
-    nodes:
-      dump?.nodes?.map((node) => ({
-        appearance: node.appearance ?? null,
-        fill: node.fill,
-        fontSize: node.fontSize,
-        font: node.font,
-        height: node.height ?? null,
-        id: node.id,
-        rotation: node.rotation || 0,
-        shape: node.shape ?? null,
-        stroke: node.stroke,
-        strokeLineCap: node.strokeLineCap,
-        strokeLineJoin: node.strokeLineJoin,
-        strokeMiterLimit: node.strokeMiterLimit,
-        strokeWidth: node.strokeWidth,
-        text: node.text,
-        tracking: node.tracking,
-        type: node.type,
-        visible: node.visible,
-        warp: node.warp,
-        width: node.width ?? null,
-        x: node.transform?.x || 0,
-        y: node.transform?.y || 0,
-      })) || [],
-    selectedNodeIds: dump?.selection?.ids || [],
-    selectedNodeId: dump?.selection?.primaryId || null,
-    zoom: dump?.viewport?.zoom || 1,
+    activeTool: dump.tool,
+    editingNodeId: dump.editing?.nodeId ?? null,
+    pathEditingNodeId: dump.editing?.pathNodeId ?? null,
+    nodes: dump.nodes.map((node) => ({
+      appearance: node.appearance ?? null,
+      fill: node.fill,
+      fontSize: node.fontSize,
+      font: node.font,
+      height: node.height ?? null,
+      id: node.id,
+      rotation: node.rotation ?? 0,
+      shape: node.shape ?? null,
+      stroke: node.stroke,
+      strokeLineCap: node.strokeLineCap,
+      strokeLineJoin: node.strokeLineJoin,
+      strokeMiterLimit: node.strokeMiterLimit,
+      strokeWidth: node.strokeWidth,
+      text: node.text,
+      tracking: node.tracking,
+      type: node.type,
+      visible: node.visible,
+      warp: node.warp,
+      width: node.width ?? null,
+      x: node.transform?.x ?? 0,
+      y: node.transform?.y ?? 0,
+    })),
+    selectedNodeIds: dump.selection.ids,
+    selectedNodeId: dump.selection.primaryId,
+    zoom: dump.viewport.zoom,
   }));
 };
 
-export const getCanvasNodeIds = (page) => {
-  return page.locator("[data-node-id]").evaluateAll((elements) => {
-    return elements
-      .map((element) => element.getAttribute("data-node-id"))
-      .filter(Boolean);
-  });
+export const getLayerRows = async (page) => {
+  const list = page.getByTestId("layers-list");
+  await expect(list).toBeVisible();
+  return list.locator("[data-layer-node-id]:visible").evaluateAll((rows) =>
+    rows.map((row) => {
+      const id = row.getAttribute("data-layer-node-id");
+      const pressed = row.getAttribute("aria-pressed");
+      if (!id || (pressed !== "true" && pressed !== "false")) {
+        throw new Error("Missing layer identity or selection state");
+      }
+      return {
+        id,
+        active: row.getAttribute("aria-current") === "true",
+        selected: pressed === "true",
+      };
+    })
+  );
 };
 
 export const loadDocument = async (page, contents) => {
   await page.evaluate(async (nextContents) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
-    if (!editor) {
-      return;
-    }
+    if (!editor) throw new Error("Cannot load a document without an editor");
 
     if (nextContents.trimStart().startsWith("<")) {
       return await editor.document.loadSvg(nextContents);
@@ -245,7 +255,7 @@ export const loadDocument = async (page, contents) => {
   }, contents);
 
   await page.waitForFunction(() => {
-    return !window.__PUNCHPRESS_EDITOR__?.pendingViewportFocusFrame;
+    return !window.__PUNCHPRESS_EDITOR__.pendingViewportFocusFrame;
   });
 };
 
@@ -255,7 +265,7 @@ export const resetViewport = (page) => {
 
 export const setViewport = (page, viewport) => {
   return page.evaluate((nextViewport) => {
-    return window.__PUNCHPRESS_EDITOR__?.viewport.moveTo(nextViewport) ?? false;
+    return window.__PUNCHPRESS_EDITOR__.viewport.moveTo(nextViewport);
   }, viewport);
 };
 
@@ -266,13 +276,13 @@ export const loadDocumentFixture = async (page, fileName) => {
 
 export const serializeDocument = (page) => {
   return page.evaluate(() => {
-    return window.__PUNCHPRESS_EDITOR__?.document.serialize();
+    return window.__PUNCHPRESS_EDITOR__.document.serialize();
   });
 };
 
 export const exportDocument = (page) => {
   return page.evaluate(() => {
-    return window.__PUNCHPRESS_EDITOR__?.document.export();
+    return window.__PUNCHPRESS_EDITOR__.document.export();
   });
 };
 
@@ -583,46 +593,20 @@ export const getSelectionBoxRect = async (page) => {
   };
 };
 
-export const dragLayerBelow = async (page, sourceLabel, targetLabel) => {
-  const source = page
-    .getByRole("button", { name: sourceLabel })
-    .first()
-    .locator("xpath=ancestor::*[@data-layer-row-id][1]");
-  const target = page
-    .getByRole("button", { name: targetLabel })
-    .first()
-    .locator("xpath=ancestor::*[@data-layer-row-id][1]");
-  const sourceBox = await source.boundingBox();
-  const targetBox = await target.boundingBox();
+export const dragLayerBelow = (page, sourceLabel, targetLabel) =>
+  dragLayer(page, sourceLabel, targetLabel, 0.8);
 
-  if (!(sourceBox && targetBox)) {
-    throw new Error("Missing layer row bounds for drag reorder");
-  }
+export const dragLayerOnto = (page, sourceLabel, targetLabel) =>
+  dragLayer(page, sourceLabel, targetLabel, 0.5);
 
-  const sourceX = sourceBox.x + Math.min(48, sourceBox.width / 2);
-  const sourceY = sourceBox.y + sourceBox.height / 2;
-  const targetX = targetBox.x + Math.min(48, targetBox.width / 2);
-  const targetY = targetBox.y + targetBox.height * 0.8;
-
-  await page.mouse.move(sourceX, sourceY);
-  await page.mouse.down();
-  await page.mouse.move(sourceX, sourceY + 12, { steps: 4 });
-  await page.mouse.move(targetX, targetY, { steps: 10 });
-  await page.mouse.up();
-};
-
-export const dragLayerOnto = async (page, sourceLabel, targetLabel) => {
-  const source = page
-    .getByRole("button", { name: sourceLabel })
-    .first()
-    .locator("xpath=ancestor::*[@data-layer-row-id][1]");
-  const target = page
-    .getByRole("button", { name: targetLabel })
-    .first()
-    .locator("xpath=ancestor::*[@data-layer-row-id][1]");
-  const sourceBox = await source.boundingBox();
-  const targetBox = await target.boundingBox();
-
+const dragLayer = async (page, sourceLabel, targetLabel, fraction) => {
+  const row = (label) =>
+    page
+      .getByTestId("layers-list")
+      .getByRole("button", { name: label, exact: true })
+      .locator("xpath=ancestor::*[@data-layer-row-id][1]");
+  const sourceBox = await row(sourceLabel).boundingBox();
+  const targetBox = await row(targetLabel).boundingBox();
   if (!(sourceBox && targetBox)) {
     throw new Error("Missing layer row bounds for drag move");
   }
@@ -630,7 +614,7 @@ export const dragLayerOnto = async (page, sourceLabel, targetLabel) => {
   const sourceX = sourceBox.x + Math.min(48, sourceBox.width / 2);
   const sourceY = sourceBox.y + sourceBox.height / 2;
   const targetX = targetBox.x + Math.min(48, targetBox.width / 2);
-  const targetY = targetBox.y + targetBox.height / 2;
+  const targetY = targetBox.y + targetBox.height * fraction;
 
   await page.mouse.move(sourceX, sourceY);
   await page.mouse.down();
@@ -714,7 +698,7 @@ export const waitForSelectionHandles = async (page) => {
 const getViewportZoom = async (page) => {
   const dump = await getDebugDump(page);
 
-  return dump?.viewport?.zoom || 1;
+  return dump.viewport.zoom;
 };
 
 const clickZoomControl = async (page, name, times) => {

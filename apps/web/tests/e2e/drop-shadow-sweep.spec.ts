@@ -10,7 +10,7 @@ import {
   centerOn,
   expectColor,
   MIN_RESOLVABLE_DEVICE_PX,
-  readExportPixels,
+  expectExportParity,
   readPixel,
   toScreen,
   ZOOM_LADDER,
@@ -52,32 +52,6 @@ const expectClippedAtArtboard = async (page: Page, phase: string) => {
   expect
     .soft(Math.max(r, g, b), `${phase} group shadow past the artboard edge`)
     .toBeGreaterThan(20);
-};
-
-const expectExportParity = async (page: Page, dpr: number) => {
-  const exported = await readExportPixels(
-    page,
-    SHADOW_ARTBOARD_ID,
-    SHADOW_SAMPLES.map((sample) => sample.point),
-    dpr
-  );
-
-  for (const [index, sample] of SHADOW_SAMPLES.entries()) {
-    await centerOn(page, sample.point, 1);
-
-    const canvas = await readPixel(page, await toScreen(page, sample.point));
-
-    expectColor(
-      exported[index],
-      sample.color,
-      `export DPR ${dpr} ${sample.name}`
-    );
-    expectColor(
-      canvas,
-      exported[index],
-      `canvas vs export DPR ${dpr} ${sample.name}`
-    );
-  }
 };
 
 // Mid-drag, the dragged groups move as presentation roots (one fractional
@@ -165,7 +139,7 @@ for (const dpr of [2, 1]) {
       async ({ page }) => {
         await gotoEditor(page);
         await loadDocument(page, SHADOW_DOCUMENT);
-        await expectExportParity(page, dpr);
+        await expectExportParity(page, SHADOW_ARTBOARD_ID, SHADOW_SAMPLES, dpr);
       }
     );
 
