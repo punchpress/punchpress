@@ -10,11 +10,13 @@ route yourself to the owning product, internals, reference, or ADR doc.
 
 ## Fast Refactoring Loop & Verification Commands
 
-Default to [focused tests](docs/operations/testing.md). During feature work,
-run a [targeted fuzz campaign](docs/operations/editor-fuzzing.md) only when
-you can name a meaningful user-visible failure that depends on combinations
-of inputs or actions a few focused tests would miss. Start with one small
-pilot. Stop after a clean run unless a distinct risk remains.
+Default to [focused tests](docs/operations/testing.md). For stateful changes,
+follow the edit to the code that uses its result. Look for two cases it
+could treat alike that should behave differently. Check the smallest example
+and what the user sees next. Run a [targeted fuzz campaign](docs/operations/editor-fuzzing.md)
+only if a meaningful failure still depends on combinations a few examples
+would miss. Force that interaction and vary only the relevant inputs. Stop
+after one clean pilot unless a distinct risk remains.
 Reuse or extend shared verifiers when the same check helps across campaigns.
 Keep one-off probes local and commit focused regressions for confirmed bugs.
 

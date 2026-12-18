@@ -12,19 +12,20 @@ read_when:
 
 ## Editor verification workflow
 
-Start with the behavior a user should see. Check what existing tests cover.
-If a few examples can prove the change, run or add those tests and stop
-there. For example, a layer reorder can often be checked by comparing the
-Layers panel and canvas before the drop, after it and after Undo.
+Start with the behavior a user should see. Follow the changed action to
+its next use and check what existing tests would miss. For example, a
+canceled drag can leave the canvas looking right but erase Redo. Undo a
+real edit, cancel the drag, then check that Redo still applies that edit.
 
-Fuzz when a meaningful failure depends on combinations that are hard to
-cover directly. A brush stroke might reveal hidden pixels only at certain
-crop boundaries, zoom levels and stroke angles.
+If a few examples settle the question, stop there. Fuzz on request or
+when a specific failure depends on combinations that are hard to cover
+directly. For example, force a stroke across a crop boundary, then vary
+zoom and angle to check whether hidden pixels reappear on release.
 
 ```mermaid
 flowchart TD
     A[Agent implements or reviews a feature] --> B[Run or add focused checks]
-    B --> J{Could varied inputs or action sequences expose a meaningful gap?}
+    B --> J{Does a specific risk still depend on combinations?}
     J -->|Yes| C[Run one small targeted campaign]
     J -->|No| D[Verify behavior]
     C --> D
@@ -37,13 +38,19 @@ flowchart TD
     E -->|No| G[Record evidence and finish]
 ```
 
+- **Routine checks** run with `bun run verify`. Keep a generated test when
+  it catches a failure the existing examples miss, runs cheaply and makes
+  each failing case easy to replay. The [layer reorder test](../../apps/web/tests/editor-contract/layer-reorder-picking.test.ts)
+  covers every disjoint pair of four layers, both remaining targets and
+  both drop directions in 12 moves. It checks the stack and click target
+  after the drop, Undo and Redo.
 - **Targeted campaigns** start with a small pilot around one risk. Predict
   the outcome independently and confirm the check ran. If it passes, stop
   unless you can name a different failure the next cases could expose.
 - **General sweeps** are separate. Use them for an explicit request for
   broad exploration or a specific risk to a shared rule across tools, such
-  as cancellation leaving an Undo entry. Neither kind of fuzzing runs in
-  `bun run verify`.
+  as cancellation leaving an Undo entry. Campaigns and general sweeps run
+  separately from `bun run verify`.
 - **Close the loop** by reducing each failure to a reproducible case. Write a
   failing regression first when practical, fix the bug, then rerun the case
   and nearby variations. Report what ran, what it proved and what remains
