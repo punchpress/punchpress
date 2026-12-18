@@ -39,8 +39,9 @@ import type {
   DesktopDocumentCommand,
   DesktopEditorCommand,
 } from "./menu-types";
+import type { VectorizerContract, VectorizerBridge } from "./vectorizer";
 
-export interface DesktopInvokeContract {
+export interface DesktopInvokeContract extends VectorizerContract {
   [DESKTOP_INVOKE_CHANNELS.agentWriteExport]: {
     args: [payload: DesktopAgentWriteExportPayload];
     result: string;
@@ -206,7 +207,7 @@ export type DesktopEventArgs<Channel extends DesktopEventChannel> =
 
 export type DesktopUnsubscribe = () => void;
 
-export interface PunchPressDesktopBridge {
+export interface PunchPressDesktopBridge extends VectorizerBridge {
   agentTools: {
     onRequest: (
       callback: (requestId: string, request: DesktopAgentBridgeRequest) => void

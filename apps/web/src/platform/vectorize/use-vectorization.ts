@@ -1,6 +1,7 @@
 import type { VectorizeOptions } from "@punchpress/vectorizer";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useEditor } from "@/editor-react/use-editor";
+import { isHosted } from "./hosted";
 import type { TracePreview } from "./protocol";
 import { startTrace } from "./session";
 
@@ -11,6 +12,7 @@ export const useVectorization = (nodeId: string, onClose: () => void) => {
   const [original, setOriginal] = useState<Blob>();
   const [error, setError] = useState("");
   const [edits, setEdits] = useState(new Map<string, string>());
+  const [requested, setRequested] = useState(false);
   const [applying, setApplying] = useState(false);
   const [painting, setPainting] = useState(false);
   const [session, setSession] = useState<ReturnType<typeof startTrace>>();
@@ -36,6 +38,8 @@ export const useVectorization = (nodeId: string, onClose: () => void) => {
 
   const update = (patch: VectorizeOptions) => {
     session?.cancel();
+    setRequested(false);
+    setOriginal(undefined);
     setOptions({ ...options, ...patch });
     setError("");
     setEdits(new Map());
@@ -49,6 +53,14 @@ export const useVectorization = (nodeId: string, onClose: () => void) => {
   };
   const canApply = Boolean(preview && !error && !painting && !applying);
   return {
+    cloud: isHosted,
+    uploading: isHosted && requested && !preview && !error,
+    waiting: isHosted && !requested && !error,
+    request: () => {
+      if (!original || !session || requested) return;
+      setRequested(true);
+      void session.request(original);
+    },
     apply: () => {
       if (!canApply) return;
       setApplying(true);

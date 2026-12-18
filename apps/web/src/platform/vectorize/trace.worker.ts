@@ -3,6 +3,8 @@ import {
   vectorize,
   type Vectorization,
 } from "@punchpress/vectorizer";
+import { isHosted } from "./hosted";
+import { prepareHostedColors } from "./paint";
 import type { TraceRequest, TraceReply } from "./protocol";
 import type { TraceSource } from "./trace-source";
 
@@ -21,6 +23,7 @@ const pixels = async ({ bitmap, frame, width, height }: TraceSource) => {
   ctx.drawImage(bitmap, frame.x, frame.y, frame.width, frame.height);
   bitmap.close();
   send({ type: "original", image: await ctx.canvas.convertToBlob() });
+  if (isHosted) return null;
   return { width, height, data: ctx.getImageData(0, 0, width, height).data };
 };
 
@@ -35,6 +38,7 @@ globalThis.onmessage = async ({ data }: MessageEvent<TraceRequest>) => {
     }
     if (data.type === "trace") {
       const rgba = await pixels(data.source);
+      if (!rgba) return;
       result = vectorize(rgba, data.options);
       if (
         result.layers.some(
@@ -46,6 +50,9 @@ globalThis.onmessage = async ({ data }: MessageEvent<TraceRequest>) => {
         result = vectorize(rgba, { ...data.options, mode: "flat", colors: 16 });
       }
       colors = prepareTraceColors(result);
+    } else if (data.type === "hosted") {
+      result = data.result;
+      colors = prepareHostedColors(result);
     } else {
       result = colors.paint(data.edits);
     }

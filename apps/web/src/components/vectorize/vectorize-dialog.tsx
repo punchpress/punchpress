@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CurveIcon } from "@/components/icons/paths";
 import { LoadingIcon } from "@/components/icons/status";
+import { KeyField } from "@/components/settings/vectorizer";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,6 +14,7 @@ import {
 import { useEditorValue } from "@/editor-react/use-editor-value";
 import { useEditorModalBlocking } from "@/embed/use-editor-modal-blocking";
 import { useVectorization } from "@/platform/vectorize/use-vectorization";
+import { useVectorizerKey } from "@/platform/vectorize/use-vectorizer-key";
 import { TraceInks, TraceSettings } from "./trace-settings";
 import { VectorPreview } from "./vector-preview";
 
@@ -64,6 +66,7 @@ const VectorizeDialog = ({
   ratio: number;
 }) => {
   useEditorModalBlocking(true);
+  const { configured, setConfigured } = useVectorizerKey();
   const trace = useVectorization(nodeId, onClose);
   const { applying, error, preview } = trace;
   return (
@@ -90,9 +93,12 @@ const VectorizeDialog = ({
           />
           <div
             className="flex min-h-0 min-w-0 flex-col gap-4 [--field-label-width:78px] [--sidebar-foreground:var(--foreground)] sm:overflow-y-auto sm:overscroll-contain"
-            inert={applying}
+            inert={applying || trace.uploading}
           >
             <TraceSettings options={trace.options} update={trace.update} />
+            {trace.waiting && configured === false && (
+              <KeyField configured={false} onChange={setConfigured} />
+            )}
             {preview && preview.inks.length > 0 && !error && (
               <TraceInks
                 edits={trace.edits}
@@ -101,8 +107,9 @@ const VectorizeDialog = ({
               />
             )}
             <DialogDescription className="mt-auto">
-              Creates editable paths and keeps the original image as a hidden
-              layer.
+              {trace.waiting
+                ? "Trace image sends this crop to api.punchpress.app. Your original stays in the document."
+                : "Creates editable paths and keeps the original image as a hidden layer."}
             </DialogDescription>
           </div>
         </div>
@@ -120,9 +127,15 @@ const VectorizeDialog = ({
                   {error}
                 </p>
                 <Button variant="outline" onClick={() => trace.update({})}>
-                  Retry
+                  {trace.cloud ? "Back" : "Retry"}
                 </Button>
               </>
+            ) : trace.waiting ? (
+              <span>
+                {configured === false
+                  ? "Save your API key to start."
+                  : "Cloud vectorization"}
+              </span>
             ) : applying || !preview ? (
               <>
                 <LoadingIcon className="size-3 motion-safe:animate-spin" />
@@ -143,9 +156,18 @@ const VectorizeDialog = ({
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
-          <Button disabled={!trace.canApply} onClick={trace.apply}>
-            Apply
-          </Button>
+          {trace.waiting ? (
+            <Button
+              disabled={!trace.original || !configured}
+              onClick={trace.request}
+            >
+              Trace image
+            </Button>
+          ) : (
+            <Button disabled={!trace.canApply} onClick={trace.apply}>
+              Apply
+            </Button>
+          )}
         </DialogFooter>
       </DialogPopup>
     </Dialog>

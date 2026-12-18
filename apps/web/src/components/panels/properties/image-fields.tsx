@@ -171,7 +171,8 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
         </FieldPair>
       </fieldset>
 
-      {import.meta.env.VITE_VECTORIZER_ENABLED === "true" && (
+      {(import.meta.env.VITE_VECTORIZER_ENABLED === "true" ||
+        window.electron?.vectorizer) && (
         <VectorizeAction
           key={nodeId}
           nodeId={nodeId}

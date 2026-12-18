@@ -127,12 +127,16 @@ export const VectorPreview = ({
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-1">
-        <Segments
-          label="Preview"
-          choices={views}
-          value={view}
-          onChange={setView}
-        />
+        {svg ? (
+          <Segments
+            label="Preview"
+            choices={views}
+            value={view}
+            onChange={setView}
+          />
+        ) : (
+          <span className="text-muted-foreground px-1">Original image</span>
+        )}
         <div className="flex items-center gap-0.5">
           <Button
             aria-label="Zoom out"

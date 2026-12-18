@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.25.0 - 2026-12-17
+
+- Turn an image into editable vector paths from **Properties → Vectorize**. Compare the original and trace side by side, recolor individual inks and apply the result in one undoable step.
+- Save your API key in **Settings → Vectorizer**. **Trace image** sends the visible crop to PunchPress for processing. Recoloring happens on your Mac, and the original image stays in the document as a hidden layer.
+
 ## v0.24.3 - 2026-12-17
 
 - Zoomed-out overview panning and pinch-zoom on large multi-artboard canvases (up to 100 artboards and 10,000 layers) now paint resting artboards from a cached 2D surface, running up to 16x faster in overview and up to 9x faster during pinch-zoom while keeping picking, layer stacking, crops, paint and Undo in sync.
