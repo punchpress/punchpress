@@ -36,6 +36,7 @@ import {
 import { extractOpenLinksFromArgv, OPEN_LINK_SCHEME } from "./open-links.js";
 import { registerMainIpcHandlers } from "./register-main-ipc.js";
 import { isDev } from "./utils/is-dev.js";
+import { registerVectorizer } from "./vectorizer.js";
 
 app.setName("PunchPress");
 app.setPath(
@@ -118,6 +119,7 @@ const launch = async () => {
   await syncApplicationMenu();
 
   registerAgentExportHandler();
+  registerVectorizer();
   const mcpPort = Number(process.env.PUNCHPRESS_MCP_PORT) || DEFAULT_MCP_PORT;
   const mcpServer = startMcpServer({
     bridge: createAgentToolBridge(() =>

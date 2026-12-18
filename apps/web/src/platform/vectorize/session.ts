@@ -1,5 +1,6 @@
 import type { Editor } from "@punchpress/engine";
 import type { VectorizeOptions } from "@punchpress/vectorizer";
+import { requestArtwork } from "./hosted";
 import type { TraceReply, TraceRequest, TracePreview } from "./protocol";
 import { readTraceSource } from "./trace-source";
 
@@ -22,9 +23,14 @@ export const startTrace = (
   let painting = false;
   let queued: Map<string, string> | undefined;
   let closed = false;
+  const controller = new AbortController();
+  const id = crypto.randomUUID();
+  let fetching = false;
   const cancel = () => {
     if (closed) return;
     closed = true;
+    controller.abort();
+    if (fetching) void window.electron?.vectorizer.cancel(id);
     worker?.terminate();
     unsubscribe?.();
   };
@@ -118,6 +124,25 @@ export const startTrace = (
     run().catch(() => fail("Could not read this image. Try a PNG or JPEG."));
   }, 120);
   return {
+    request: async (image: Blob) => {
+      if (closed || fetching) return;
+      fetching = true;
+      try {
+        const result = await requestArtwork(
+          id,
+          image,
+          options,
+          controller.signal
+        );
+        post({ type: "hosted", result });
+      } catch (error) {
+        fail(
+          error instanceof Error ? error.message : "Could not trace this image."
+        );
+      } finally {
+        fetching = false;
+      }
+    },
     apply: () => post({ type: "apply" }),
     cancel: () => {
       clearTimeout(timer);

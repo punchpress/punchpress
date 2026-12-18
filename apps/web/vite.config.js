@@ -181,7 +181,8 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, path.resolve(import.meta.dirname, "../.."), "");
   const apiKey = process.env.MAGNIFIC_API_KEY || env.MAGNIFIC_API_KEY;
   const traceRoot =
-    process.env.PUNCHPRESS_VECTORIZER_PATH || env.PUNCHPRESS_VECTORIZER_PATH;
+    process.env.PUNCHPRESS_VECTORIZER_PATH ??
+    (mode === "development" ? env.PUNCHPRESS_VECTORIZER_PATH : undefined);
 
   return {
     define: {

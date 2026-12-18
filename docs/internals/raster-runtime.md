@@ -106,18 +106,29 @@ samples premultiplied colors from the original. Apply uses cubic filtering
 and groups the surface swap, any frame expansion and the selection change
 into one history step. Cancel drops the preview.
 
-## Local vectorization
+## Vectorization
+
+Desktop releases expose **Settings → Vectorizer**. The Electron main process
+encrypts the user’s bearer key via safeStorage. The bridge provides status,
+save, remove, trace and cancel operations without a key getter. Only **Trace
+image** sends a PNG of the visible crop to the fixed HTTPS endpoint
+`api.punchpress.app/v1/vectorize`. Recoloring, comparisons and applying the
+returned layers stay local. Changing settings invalidates the preview and
+waits for an explicit new trace. Cancelling stops the request and discards
+late results. A server job already in progress may still finish.
+
+### Private local builds
 
 Set `PUNCHPRESS_VECTORIZER_PATH` in the repository's ignored `.env.local` to the
 absolute root of an authorized vectorizer checkout, then restart Vite. This
 integration was tested with vectorizer commit `95a1608`. Without the path the
-action stays hidden and the private implementation is absent from the bundle.
+web-only action stays hidden and the private implementation is absent from the bundle.
 Enabled builds contain the algorithm. Keep them private.
 
 Select a visible, unlocked image and choose **Vectorize** in Properties.
 Masked and clipped inputs, clipping bases and active raster operations are
 excluded. The preview captures the visible crop from the resident canvas or
-decoded source. It fits the long edge to at most 4096 pixels. A dedicated
+decoded source. It fits the long edge to at most 4096 pixels. In private local builds a dedicated
 worker traces locally. Cancel terminates it. Changing trace options starts a
 fresh trace, while editing an ink reuses the existing geometry. Split compares
 the source with the proposed SVG. Radial gradients and ramps over eight stops

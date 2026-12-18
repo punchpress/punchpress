@@ -3,6 +3,7 @@ import type { TraceSource } from "./trace-source";
 
 export type TraceRequest =
   | { type: "trace"; source: TraceSource; options: VectorizeOptions }
+  | { type: "hosted"; result: Vectorization }
   | { type: "paint"; edits: Map<string, string> }
   | { type: "apply" };
 

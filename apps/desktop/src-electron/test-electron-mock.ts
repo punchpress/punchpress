@@ -61,6 +61,7 @@ export const mockElectronModule = (overrides: ElectronMockOverrides = {}) => {
       send: noop,
     },
     net: overrides.net ?? {},
+    safeStorage: { isEncryptionAvailable: () => false },
     protocol: overrides.protocol ?? {
       handle: noop,
       registerSchemesAsPrivileged: noop,

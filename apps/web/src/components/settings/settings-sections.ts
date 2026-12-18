@@ -1,5 +1,6 @@
 import { PaletteIcon } from "@/components/icons/color";
 import { ExportIcon } from "@/components/icons/documents";
+import { CurveIcon } from "@/components/icons/paths";
 import { SendIcon } from "@/components/icons/status";
 import { BotIcon, BugIcon, CommandIcon } from "@/components/icons/system";
 import { SettingsAgentsPanel } from "../settings-agents/settings-agents-panel";
@@ -8,6 +9,7 @@ import { SettingsExportTargetsPanel } from "../settings-export-targets/settings-
 import { Diagnostics } from "./diagnostics";
 import { ShortcutSettings } from "./shortcut-settings";
 import { SizeSettings } from "./size-settings";
+import { VectorizerSettings } from "./vectorizer";
 
 export const sections = [
   {
@@ -64,6 +66,22 @@ export const sections = [
     icon: SendIcon,
     Panel: SettingsExportTargetsPanel,
     available: () => Boolean(window.electron?.exportTargets),
+  },
+  {
+    group: "Advanced",
+    label: "Vectorizer",
+    settings: [
+      {
+        id: "vectorizer-key",
+        name: "API key",
+        terms: "credentials image trace vectorize cloud",
+      },
+    ],
+    icon: CurveIcon,
+    Panel: VectorizerSettings,
+    available: () =>
+      Boolean(window.electron?.vectorizer) &&
+      import.meta.env.VITE_VECTORIZER_ENABLED !== "true",
   },
   {
     group: "Advanced",
