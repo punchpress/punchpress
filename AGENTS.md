@@ -10,9 +10,10 @@ route yourself to the owning product, internals, reference, or ADR doc.
 
 ## Fast Refactoring Loop & Verification Commands
 
-Follow the [testing workflow](docs/operations/testing.md). For editor bug
-discovery, favor targeted campaigns built around the behavior at risk. Keep
-one-off probes local and commit focused regressions for confirmed bugs.
+Follow the [testing workflow](docs/operations/testing.md). For requests like
+“fuzz raster brush strokes”, run a [targeted campaign](docs/operations/editor-fuzzing.md).
+Reuse or extend shared verifiers when the same check helps across campaigns.
+Keep one-off probes local and commit focused regressions for confirmed bugs.
 
 ```bash
 # 1. Identify & run targeted unit tests (or pass --git / --json)

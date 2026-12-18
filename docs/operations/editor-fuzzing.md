@@ -1,6 +1,7 @@
 ---
 summary: Design targeted campaigns, run and replay general editor sweeps, and verify candidate failures in the real UI.
 read_when:
+  - fuzzing or stress testing a specific feature, including what appears during a drag
   - testing interactions across selection, transforms, tools, history or document persistence
   - triaging saved editor traces or deciding whether to keep a new check
 ---
@@ -12,9 +13,15 @@ use the same public editor commands and queries as the app.
 
 ## Targeted campaign
 
+When a request names a feature, design a campaign for it. For example,
+“fuzz raster brush strokes” calls for real pointer input and [checks during
+the stroke](#during-a-drag). The general sweep can select Brush without
+ever drawing a stroke.
+
 1. Pick an interaction and a concrete failure the user would notice. Build a
    small starting scene that makes the failure possible. Vary one condition
-   at a time before combining them.
+   at a time before combining them. Use fresh seeds to vary the inputs
+   and save enough detail to replay each case.
 2. Predict the outcome from the starting scene and actions. For example,
    derive the top visible layer from the intended reorder, then compare it
    with the actual click target. Asking the hit tester for both answers
@@ -73,4 +80,33 @@ PUNCHPRESS_TEST_PORT=$(dev-port 3) bun run test:e2e -- -g 'passes through a hidd
 If Playwright stalls while saving `--trace=on` under Node 26, retry with
 Node 22 on `PATH` and confirm the ZIP opens.
 
-See [what belongs in the repo](../decisions/editor-verification.md) before promoting a campaign helper into the general fuzzer.
+### During a drag
+
+Use [`observeDrag(page, drag, measure)`](../../apps/web/tests/e2e/helpers/observe-drag.ts)
+in Chromium. Drive a single press, move and release in `drag`. Call its
+`waitForFrame()` argument at any position you need to see before continuing,
+such as the end of a stroke while the button is still down. The recorder
+waits for release automatically. Take screenshots outside the recording,
+since they can change the size of the captured frames.
+
+`measure(frame, previous)` receives the pixels and the latest pointer event
+painted into each frame. Keep the top-left 4×4 CSS pixels clear for that
+marker. Return small measurements. Chromium can skip frames, so require
+evidence for the phases and positions your claim depends on.
+
+For [Brush](../../apps/web/tests/e2e/raster-stroke-preview.spec.ts), vary
+frame size, zoom, crops and stroke paths. Check for gaps behind the pointer.
+Use [`changedPixelRatio`](../../apps/web/tests/e2e/helpers/frame-pixels.ts)
+on the part of the stroke that should stay still, then compare release and
+reopen. The same helper checks for abrupt changes while [panning](../../apps/web/tests/e2e/raster-space-pan-presentation.spec.ts).
+Use [performance tests](../reference/performance-tests.md) for timing claims.
+
+### Extending verification
+
+When campaigns repeat a measurement or miss the same kind of failure,
+extend the [shared helpers](../../apps/web/tests/e2e/helpers/) with the
+smallest useful check. Prove it on a clean case and a known or injected
+failure, then reuse it in the relevant tests. Keep the scene, expected
+result and tolerances specific to the campaign. Follow the
+[verification decision](../decisions/editor-verification.md) when deciding
+what to keep.
