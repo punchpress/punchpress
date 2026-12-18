@@ -10,11 +10,11 @@ route yourself to the owning product, internals, reference, or ADR doc.
 
 ## Fast Refactoring Loop & Verification Commands
 
-Follow the [testing workflow](docs/operations/testing.md). If a feature changes
-how editor actions interact or how views stay in sync, **run a small
-[targeted fuzz campaign](docs/operations/editor-fuzzing.md)** before finishing.
-For example, when Crop changes where Brush can paint, vary strokes across
-the crop edge and verify hidden pixels stay hidden on release and reopen.
+Default to [focused tests](docs/operations/testing.md). During feature work,
+run a [targeted fuzz campaign](docs/operations/editor-fuzzing.md) only when
+you can name a meaningful user-visible failure that depends on combinations
+of inputs or actions a few focused tests would miss. Start with one small
+pilot. Stop after a clean run unless a distinct risk remains.
 Reuse or extend shared verifiers when the same check helps across campaigns.
 Keep one-off probes local and commit focused regressions for confirmed bugs.
 

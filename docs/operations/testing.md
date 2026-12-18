@@ -12,18 +12,20 @@ read_when:
 
 ## Editor verification workflow
 
-Start with the behavior a user should see. Run the relevant existing checks.
-Run a targeted fuzz campaign as part of feature work when one action can
-change the outcome of another or multiple views must agree. A one-line
-change to layer ordering warrants a check that the Layers panel and canvas
-agree through Undo. A wording change across several panels can use the
-existing checks.
+Start with the behavior a user should see. Check what existing tests cover.
+If a few examples can prove the change, run or add those tests and stop
+there. For example, a layer reorder can often be checked by comparing the
+Layers panel and canvas before the drop, after it and after Undo.
+
+Fuzz when a meaningful failure depends on combinations that are hard to
+cover directly. A brush stroke might reveal hidden pixels only at certain
+crop boundaries, zoom levels and stroke angles.
 
 ```mermaid
 flowchart TD
-    A[Agent implements or reviews a feature] --> B[Run relevant existing checks]
-    B --> J{Does the change affect how actions combine or views stay in sync?}
-    J -->|Yes| C[Run a targeted fuzz campaign]
+    A[Agent implements or reviews a feature] --> B[Run or add focused checks]
+    B --> J{Could varied inputs or action sequences expose a meaningful gap?}
+    J -->|Yes| C[Run one small targeted campaign]
     J -->|No| D[Verify behavior]
     C --> D
     D --> H{Did the intended check run?}
@@ -35,13 +37,13 @@ flowchart TD
     E -->|No| G[Record evidence and finish]
 ```
 
-- **Targeted campaigns** are the default for editor bug discovery. Predict
-  the result independently, vary the conditions, and check the real outcome.
-  For example, start a layer drag, change window focus, then release. Check
-  the row order, artwork position, Undo history and the next drag.
-- **General sweeps** explore unexpected action sequences and shared editor
-  invariants. Add a sweep when a change affects many tools or you want broad
-  exploration. Agents run both kinds of fuzzing separately from `bun run verify`.
+- **Targeted campaigns** start with a small pilot around one risk. Predict
+  the outcome independently and confirm the check ran. If it passes, stop
+  unless you can name a different failure the next cases could expose.
+- **General sweeps** are separate. Use them for an explicit request for
+  broad exploration or a specific risk to a shared rule across tools, such
+  as cancellation leaving an Undo entry. Neither kind of fuzzing runs in
+  `bun run verify`.
 - **Close the loop** by reducing each failure to a reproducible case. Write a
   failing regression first when practical, fix the bug, then rerun the case
   and nearby variations. Report what ran, what it proved and what remains

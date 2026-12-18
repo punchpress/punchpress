@@ -13,7 +13,7 @@ use the same public editor commands and queries as the app.
 
 ## Targeted campaign
 
-When a request names a feature, design a campaign for it. For example,
+When asked to fuzz a feature, target that behavior. For example,
 “fuzz raster brush strokes” calls for real pointer input and [checks during
 the stroke](#during-a-drag). The general sweep can select Brush without
 ever drawing a stroke.
@@ -51,7 +51,7 @@ Choose a new run ID and seed range each time. Keep the original ledger, JSONL tr
 - Compare attempts, document and session changes, and successful checks. A canceled drag should leave the artwork untouched. Resizes that never change geometry indicate a coverage gap.
 - Read `coverage.skipped` for the reasons a check could not run. A sequence can pass its invariants while skipping a hit probe. A replay that skips the original failing action check is `uncertain` and exits nonzero.
 - Replay representative actions in their original scene. Minimization starts with the shortest reproduced trace per signature. Check the causes before counting duplicates. Investigate divergent hashes and invalid inputs separately.
-- Once the pilot exercises the intended behavior, try up to 50,000 steps on fresh seeds. Stop at three unresolved high-severity findings. Scale further only when more steps are likely to reach new states.
+- Stop after the pilot if it checked the intended behavior. Expand only when you can name a remaining risk and explain how fresh sequences could reach it. Limit the first expansion to 50,000 steps and stop at three unresolved high-severity findings.
 
 ### What the general sweep checks
 
