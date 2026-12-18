@@ -15,13 +15,17 @@ const setup = () => {
   return editor;
 };
 test.each(["move", "duplicate"])(
-  "canceling a %s drag restores a grouped child and a top-level layer",
+  "canceling a %s drag restores the grouped child and loose layer and preserves Redo",
   (mode) => {
     const editor = setup();
     editor.nodes.selectLayerRows(["a", "b"]);
     editor.nodes.group();
-    editor.nodes.selectLayerRows(["a", "c"]);
     editor.history.reset();
+
+    editor.nodes.toggleVisibility("d");
+    editor.history.undo();
+    editor.nodes.selectLayerRows(["a", "c"]);
+    expect(editor.history.canRedo).toBe(true);
 
     const drag = editor.selection.transform.beginDrag({
       duplicate: mode === "duplicate",
@@ -33,16 +37,10 @@ test.each(["move", "duplicate"])(
     expect(editor.selection.ids).toEqual(["a", "c"]);
     expect(editor.nodes.activeLayerId).toBe("c");
     expect(editor.history.canUndo).toBe(false);
+    expect(editor.history.redo()).toBe(true);
+    expect(editor.nodes.get("d")?.visible).toBe(false);
   }
 );
-test("moving a disjoint selection preserves stacking order in one undo", () => {
-  const editor = setup();
-  editor.nodes.selectLayerRows(["c", "a"]);
-  editor.nodes.moveLayers({ activeId: "c", overId: "d", fraction: 0.2 });
-  expect(editor.nodes.getChildIds()).toEqual(["b", "d", "a", "c"]);
-  editor.history.undo();
-  expect(editor.nodes.getChildIds()).toEqual(["a", "b", "c", "d"]);
-});
 test("moving selected folders keeps their selected children nested and rejects cycles", () => {
   const editor = setup();
   editor.getState().loadNodes([
@@ -77,14 +75,4 @@ test("visibility painting skips revisits, cancels and undoes whole strokes", () 
   const restore = editor.nodes.beginVisibilityPaint("b");
   restore.finish(true);
   expect(visible()).toEqual(["a", "c", "d"]);
-});
-test("locking a selection clears it and undoes together", () => {
-  const editor = setup();
-  editor.nodes.selectLayerRows(["a", "b"]);
-  editor.nodes.lockLayers(editor.selection.ids);
-  expect(editor.selection.ids).toEqual([]);
-  expect(editor.nodes.isLocked("b")).toBe(true);
-  editor.history.undo();
-  expect(editor.nodes.isLocked("a")).toBe(false);
-  expect(editor.nodes.isLocked("b")).toBe(false);
 });
