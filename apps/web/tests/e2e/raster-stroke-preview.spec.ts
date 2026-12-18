@@ -6,6 +6,8 @@ import {
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { centerOn, toScreen } from "./helpers/appearance-sweep";
 import { gotoEditor, loadDocument } from "./helpers/editor";
+import { changedPixelRatio } from "./helpers/frame-pixels";
+import { observeDrag } from "./helpers/observe-drag";
 import { decodePng, encodePngDataUrl } from "./helpers/png";
 
 test.beforeEach(async ({ page }) => {
@@ -40,7 +42,7 @@ test(
 );
 
 test(
-  "a one-pixel Brush stroke keeps its screen coverage on release and reopen",
+  "a one-pixel Brush stroke keeps its screen coverage during drawing, release and reopen",
   { tag: ["@raster"] },
   async ({ page }) => {
     const frame = createDefaultArtboardNode("Print");
@@ -61,25 +63,82 @@ test(
     const profile = () =>
       greenChannel(page, { x, y: y - 3, width: 1, height: 6 });
 
-    await page.mouse.move(x - 116, y);
-    await page.mouse.down();
-    await page.mouse.move(x + 116, y, { steps: 5 });
-    const held = await profile();
-    expect(Math.min(...held)).toBeLessThan(245);
-    await page.mouse.up();
-    expect(await profile()).toEqual(held);
+    const start = x - 116;
+    const end = x + 116;
+    const tipClearance = 6;
+    const left = start + tipClearance;
+    const samples = await observeDrag(
+      page,
+      async (waitForFrame) => {
+        await page.mouse.move(start, y);
+        await page.mouse.down();
+        await page.mouse.move(end, y, { steps: 16 });
+        await waitForFrame();
+        await page.mouse.up();
+      },
+      (frame, previous) => {
+        const { pointer, index, image } = frame;
+        const right = Math.floor(pointer.x) - tipClearance;
+        if (right < left) return null;
+        const green = (column: number) =>
+          Array.from(
+            { length: 6 },
+            (_, i) => image.data[4 * ((y - 3 + i) * image.width + column) + 1]
+          );
+        const trail = Array.from({ length: right - left + 1 }, (_, i) =>
+          Math.min(...green(left + i))
+        );
+        const width =
+          Math.floor(previous?.pointer.x ?? start) - tipClearance - left + 1;
+        return {
+          index,
+          pointer,
+          line: green(x),
+          lightest: Math.max(...trail),
+          changed:
+            previous && width > 0
+              ? changedPixelRatio(previous, frame, {
+                  x: left,
+                  y: y - 3,
+                  width,
+                  height: 6,
+                })
+              : 0,
+        };
+      }
+    );
+    const ink = samples.filter((sample) => sample !== null);
+    const held = ink.findLast(
+      ({ pointer }) => pointer.phase === "move" && pointer.x === end
+    );
+    if (
+      !held ||
+      !ink.some(({ pointer }) => pointer.phase === "move" && pointer.x < end) ||
+      ink.at(-1)?.pointer.phase !== "up"
+    ) {
+      throw new Error(
+        "Inconclusive recording. Expected moving, held and released Brush frames"
+      );
+    }
+    for (const sample of ink) {
+      expect(sample.lightest, JSON.stringify(sample)).toBeLessThan(245);
+      expect(sample.changed, JSON.stringify(sample)).toBe(0);
+    }
+    expect(await profile()).toEqual(held.line);
 
     await page.evaluate(async () => {
       const editor = window.__PUNCHPRESS_EDITOR__;
+      if (!editor) throw new Error("Expected the editor to be ready");
       const file = await editor.document.design.save("Fine line");
       await editor.document.design.load(file);
       editor.tools.setActive("brush");
     });
-    await page.waitForFunction(
-      () => !window.__PUNCHPRESS_EDITOR__.pendingViewportFocusFrame
-    );
+    await page.waitForFunction(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      return editor && !editor.pendingViewportFocusFrame;
+    });
     await centerOn(page, center, 0.32);
-    expect(await profile()).toEqual(held);
+    expect(await profile()).toEqual(held.line);
   }
 );
 
@@ -95,6 +154,7 @@ test(
     const { id, center } = await loadImage(page, src);
     await page.evaluate((nodeId) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
+      if (!editor) throw new Error("Expected the editor to be ready");
       editor.selection.select(nodeId);
       editor.raster.startCrop();
       editor.raster.updateCrop({ x: 47, y: 0, width: 162, height: 256 });
@@ -142,6 +202,7 @@ const selectBrush = (page: Page, id: string, size: number) =>
   page.evaluate(
     ({ nodeId, brushSize }) => {
       const editor = window.__PUNCHPRESS_EDITOR__;
+      if (!editor) throw new Error("Expected the editor to be ready");
       editor.selection.select(nodeId);
       editor.tools.setActive("brush");
       editor.tools.setBrushSettings(

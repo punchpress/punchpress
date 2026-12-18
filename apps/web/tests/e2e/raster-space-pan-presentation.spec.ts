@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import {
   gotoEditor,
@@ -6,7 +6,8 @@ import {
   serializeDocument,
   setViewport,
 } from "./helpers/editor";
-import { decodePng } from "./helpers/png";
+import { changedPixelRatio, type ScreenFrame } from "./helpers/frame-pixels";
+import { observeDrag } from "./helpers/observe-drag";
 
 const RASTER_ID = "space-pan-presentation-raster";
 const RASTER_SIZE = 720;
@@ -66,9 +67,8 @@ test(
     );
     const textureProbeInstalled = await installDelayedRasterUploadProbe(page);
     const hostBox = await host.boundingBox();
-    const viewport = page.viewportSize();
 
-    if (!(hostBox && viewport)) {
+    if (!hostBox) {
       throw new Error("Expected canvas host");
     }
 
@@ -77,100 +77,85 @@ test(
       x: hostBox.x + hostBox.width / 2,
       y: hostBox.y + hostBox.height / 2,
     };
-    const client = await page.context().newCDPSession(page);
-    const frames: Buffer[] = [];
+    const region = {
+      x: hostBox.x + hostBox.width * 0.1,
+      y: hostBox.y + hostBox.height * 0.1,
+      width: hostBox.width * 0.8,
+      height: hostBox.height * 0.8,
+    };
     let splitPublicationObserved = false;
+    const frames = await observeDrag(
+      page,
+      async () => {
+        await page.keyboard.down("Space");
+        await expect(host).toHaveAttribute("data-panning", "true");
+        await page.mouse.move(start.x, start.y);
+        await page.mouse.down();
 
-    client.on("Page.screencastFrame", (event) => {
-      frames.push(Buffer.from(event.data, "base64"));
-      client
-        .send("Page.screencastFrameAck", { sessionId: event.sessionId })
-        .catch(() => undefined);
-    });
-    // Flush the setup zoom before recording pan frames.
-    await page.screenshot();
-    await client.send("Page.startScreencast", {
-      everyNthFrame: 1,
-      format: "png",
-    });
+        try {
+          for (let frame = 0; frame < 120; frame += 1) {
+            const phase = frame / 8;
 
-    await page.keyboard.down("Space");
-    await expect(host).toHaveAttribute("data-panning", "true");
-    await page.mouse.move(start.x, start.y);
-    await page.mouse.down();
+            if (frame > 0 && frame % 30 === 0) {
+              await page.keyboard.down("Space");
+            }
+            if (frame === 60 && textureProbeInstalled) {
+              await page.evaluate(() => {
+                (
+                  window as typeof window & {
+                    __PUNCHPRESS_DELAY_RASTER_UPLOADS__?: number;
+                  }
+                ).__PUNCHPRESS_DELAY_RASTER_UPLOADS__ = 8;
+              });
+            }
 
-    try {
-      for (let frame = 0; frame < 120; frame += 1) {
-        const phase = frame / 8;
-
-        if (frame > 0 && frame % 30 === 0) {
-          await page.keyboard.down("Space");
-        }
-        if (frame === 60 && textureProbeInstalled) {
-          await page.evaluate(() => {
-            (
-              window as typeof window & {
-                __PUNCHPRESS_DELAY_RASTER_UPLOADS__?: number;
-              }
-            ).__PUNCHPRESS_DELAY_RASTER_UPLOADS__ = 8;
+            await page.mouse.move(
+              start.x + Math.sin(phase) * 300,
+              start.y + Math.sin(frame / 10) * 250
+            );
+            await page.evaluate(
+              async (count) => {
+                for (let index = 0; index < count; index += 1) {
+                  await new Promise((resolve) =>
+                    requestAnimationFrame(resolve)
+                  );
+                }
+              },
+              frame === 60 ? 6 : 1
+            );
+          }
+        } finally {
+          await page.mouse.up();
+          await page.keyboard.up("Space");
+          splitPublicationObserved = await page.evaluate(() => {
+            return Boolean(
+              (
+                window as typeof window & {
+                  __PUNCHPRESS_SPLIT_RASTER_PUBLICATION__?: boolean;
+                }
+              ).__PUNCHPRESS_SPLIT_RASTER_PUBLICATION__
+            );
           });
         }
-
-        await page.mouse.move(
-          start.x + Math.sin(phase) * 300,
-          start.y + Math.sin(frame / 10) * 250
-        );
-        await page.evaluate(
-          async (count) => {
-            for (let index = 0; index < count; index += 1) {
-              await new Promise((resolve) => requestAnimationFrame(resolve));
-            }
-          },
-          frame === 60 ? 6 : 1
-        );
-      }
-    } finally {
-      await page.mouse.up();
-      await page.keyboard.up("Space");
-      await client.send("Page.stopScreencast");
-      await client.detach();
-      splitPublicationObserved = await page.evaluate(() => {
-        return Boolean(
-          (
-            window as typeof window & {
-              __PUNCHPRESS_SPLIT_RASTER_PUBLICATION__?: boolean;
-            }
-          ).__PUNCHPRESS_SPLIT_RASTER_PUBLICATION__
-        );
-      });
-      await removeDelayedRasterUploadProbe(page);
-    }
-
+      },
+      (frame, previous) => ({
+        frame: frame.index,
+        coordinate: getDominantSourceCoordinate(frame, start),
+        changedRatio: previous
+          ? changedPixelRatio(previous, frame, region, {
+              step: 4,
+              threshold: 96,
+            })
+          : 0,
+      })
+    ).finally(() => removeDelayedRasterUploadProbe(page));
     expect(textureProbeInstalled).toBe(true);
     expect(frames.length).toBeGreaterThan(30);
-    const decodedFrames = frames.map((frame) => decodePng(frame));
-    const frameChanges = decodedFrames.slice(1).map((frame, index) => ({
-      changedRatio: getChangedPixelRatio({
-        current: frame,
-        hostBox,
-        previous: decodedFrames[index],
-        viewport,
-      }),
-      frame: index + 1,
-    }));
-    const abruptChanges = frameChanges.filter(
+    const abruptChanges = frames.filter(
       ({ changedRatio }) => changedRatio > 0.5
     );
-    const sourceCoordinates = decodedFrames.map((frame, index) => ({
-      coordinate: getDominantSourceCoordinate(frame, hostBox, viewport),
-      frame: index,
-    }));
-    const sourceJumps = sourceCoordinates.slice(1).flatMap((current, index) => {
-      const previous = sourceCoordinates[index];
-
-      if (!(current.coordinate && previous.coordinate)) {
-        return [];
-      }
+    const sourceJumps = frames.slice(1).flatMap((current, index) => {
+      const previous = frames[index];
 
       const delta = {
         x: current.coordinate.x - previous.coordinate.x,
@@ -182,8 +167,8 @@ test(
         : [{ current, delta, previous }];
     });
 
-    expect(abruptChanges, JSON.stringify(frameChanges, null, 2)).toEqual([]);
-    expect(sourceJumps, JSON.stringify(sourceCoordinates, null, 2)).toEqual([]);
+    expect(abruptChanges, JSON.stringify(frames, null, 2)).toEqual([]);
+    expect(sourceJumps, JSON.stringify(frames, null, 2)).toEqual([]);
     expect(splitPublicationObserved).toBe(false);
     await expect(pixelGrid).toBeVisible();
     await expect(samplingSurface).toHaveAttribute(
@@ -194,7 +179,7 @@ test(
   }
 );
 
-const createCheckerSource = (page) => {
+const createCheckerSource = (page: Page) => {
   return page.evaluate((size) => {
     const canvas = document.createElement("canvas");
 
@@ -222,7 +207,7 @@ const createCheckerSource = (page) => {
   }, RASTER_SIZE);
 };
 
-const installDelayedRasterUploadProbe = (page) => {
+const installDelayedRasterUploadProbe = (page: Page) => {
   return page.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>(
       '[data-node-id="space-pan-presentation-raster"] canvas[data-raster-exact-backing="true"]'
@@ -289,7 +274,7 @@ const installDelayedRasterUploadProbe = (page) => {
   });
 };
 
-const removeDelayedRasterUploadProbe = (page) => {
+const removeDelayedRasterUploadProbe = (page: Page) => {
   return page.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>(
       '[data-node-id="space-pan-presentation-raster"] canvas[data-raster-exact-backing="true"]'
@@ -363,57 +348,22 @@ const createRasterDocument = (src: string) =>
     },
   ] as never);
 
-const getChangedPixelRatio = ({ current, hostBox, previous, viewport }) => {
-  const scaleX = current.width / viewport.width;
-  const scaleY = current.height / viewport.height;
-  const minX = Math.max(
-    0,
-    Math.floor((hostBox.x + hostBox.width * 0.1) * scaleX)
-  );
-  const maxX = Math.min(
-    current.width,
-    Math.ceil((hostBox.x + hostBox.width * 0.9) * scaleX)
-  );
-  const minY = Math.max(
-    0,
-    Math.floor((hostBox.y + hostBox.height * 0.1) * scaleY)
-  );
-  const maxY = Math.min(
-    current.height,
-    Math.ceil((hostBox.y + hostBox.height * 0.9) * scaleY)
-  );
-  let changed = 0;
-  let sampled = 0;
-
-  for (let y = minY; y < maxY; y += 4) {
-    for (let x = minX; x < maxX; x += 4) {
-      const index = (y * current.width + x) * 4;
-      const delta =
-        Math.abs(current.data[index] - previous.data[index]) +
-        Math.abs(current.data[index + 1] - previous.data[index + 1]) +
-        Math.abs(current.data[index + 2] - previous.data[index + 2]);
-
-      changed += delta > 96 ? 1 : 0;
-      sampled += 1;
-    }
-  }
-
-  return changed / sampled;
-};
-
-const getDominantSourceCoordinate = (screenshot, hostBox, viewport) => {
-  const scaleX = screenshot.width / viewport.width;
-  const scaleY = screenshot.height / viewport.height;
-  const centerX = Math.round((hostBox.x + hostBox.width / 2) * scaleX);
-  const centerY = Math.round((hostBox.y + hostBox.height / 2) * scaleY);
+const getDominantSourceCoordinate = (
+  { image, viewport }: ScreenFrame,
+  center: { x: number; y: number }
+) => {
+  const scaleX = image.width / viewport.width;
+  const scaleY = image.height / viewport.height;
+  const centerX = Math.round(center.x * scaleX);
+  const centerY = Math.round(center.y * scaleY);
   const candidates = new Map<string, number>();
 
   for (let y = centerY - 8; y <= centerY + 8; y += 1) {
     for (let x = centerX - 8; x <= centerX + 8; x += 1) {
-      const index = (y * screenshot.width + x) * 4;
-      const red = screenshot.data[index];
-      const green = screenshot.data[index + 1];
-      const blue = screenshot.data[index + 2];
+      const index = (y * image.width + x) * 4;
+      const red = image.data[index];
+      const green = image.data[index + 1];
+      const blue = image.data[index + 2];
 
       if ((red * 17 + green * 31) % 251 !== blue) {
         continue;
@@ -430,7 +380,7 @@ const getDominantSourceCoordinate = (screenshot, hostBox, viewport) => {
   )[0];
 
   if (!dominant) {
-    return null;
+    throw new Error("Inconclusive recording. Missing raster source coordinate");
   }
 
   const [x, y] = dominant[0].split(":").map(Number);
