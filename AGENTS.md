@@ -10,8 +10,11 @@ route yourself to the owning product, internals, reference, or ADR doc.
 
 ## Fast Refactoring Loop & Verification Commands
 
-Follow the [testing workflow](docs/operations/testing.md). For requests like
-“fuzz raster brush strokes”, run a [targeted campaign](docs/operations/editor-fuzzing.md).
+Follow the [testing workflow](docs/operations/testing.md). If a feature changes
+how editor actions interact or how views stay in sync, **run a small
+[targeted fuzz campaign](docs/operations/editor-fuzzing.md)** before finishing.
+For example, when Crop changes where Brush can paint, vary strokes across
+the crop edge and verify hidden pixels stay hidden on release and reopen.
 Reuse or extend shared verifiers when the same check helps across campaigns.
 Keep one-off probes local and commit focused regressions for confirmed bugs.
 

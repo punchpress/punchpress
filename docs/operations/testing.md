@@ -13,14 +13,18 @@ read_when:
 ## Editor verification workflow
 
 Start with the behavior a user should see. Run the relevant existing checks.
-When exploring how features interact or how an action can fail, also design
-a targeted campaign around that risk.
+Run a targeted fuzz campaign as part of feature work when one action can
+change the outcome of another or multiple views must agree. A one-line
+change to layer ordering warrants a check that the Layers panel and canvas
+agree through Undo. A wording change across several panels can use the
+existing checks.
 
 ```mermaid
 flowchart TD
     A[Agent implements or reviews a feature] --> B[Run relevant existing checks]
-    A --> C[Design targeted fuzz campaign]
-    B --> D[Verify behavior]
+    B --> J{Does the change affect how actions combine or views stay in sync?}
+    J -->|Yes| C[Run a targeted fuzz campaign]
+    J -->|No| D[Verify behavior]
     C --> D
     D --> H{Did the intended check run?}
     H -->|No| I[Fix the setup or report inconclusive]
@@ -36,8 +40,8 @@ flowchart TD
   For example, start a layer drag, change window focus, then release. Check
   the row order, artwork position, Undo history and the next drag.
 - **General sweeps** explore unexpected action sequences and shared editor
-  invariants. Use them when a change affects many tools or you want broad
-  exploration. Both kinds of fuzzing run on demand, outside `bun run verify`.
+  invariants. Add a sweep when a change affects many tools or you want broad
+  exploration. Agents run both kinds of fuzzing separately from `bun run verify`.
 - **Close the loop** by reducing each failure to a reproducible case. Write a
   failing regression first when practical, fix the bug, then rerun the case
   and nearby variations. Report what ran, what it proved and what remains
