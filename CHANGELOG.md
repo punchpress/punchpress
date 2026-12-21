@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.27.0 - 2026-12-20
+
+- The Navigator now shows your artwork in color. Open Settings → Appearance → Navigator to preview Miniature or Pixel art. PunchPress remembers your choice on this device.
+- Drag the viewport to any corner of the Navigator and the entire outline stays visible.
+
 ## v0.26.0 - 2026-12-20
 
 - The Navigator replaces the zoom controls in the bottom-right corner. Drag the outlined rectangle to pan or click anywhere on the map to jump there.
