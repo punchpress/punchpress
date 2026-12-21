@@ -14,8 +14,9 @@ read_when:
   the pointer (momentum tail stays zoom, never pan); two-finger scroll and
   `Cmd/Ctrl+Option` wheel pan. Equal opposite pinch deltas restore the zoom
   unless a limit intervenes. Use `=` and `-` for fixed zoom stops.
-- **Navigator:** The artwork and viewport outline sit directly on the canvas
-  at bottom right. Drag the outline to pan from the grab point or click
+- **Navigator:** The bottom-right map has a fixed size and an opaque background.
+  Shapes represent visible Frames and layers. The tinted rectangle shows the
+  unobscured viewport. Drag it to pan from the grab point or click
   elsewhere on the map to recenter. The map keeps its scale during navigation.
   **Hide Navigator** and **Show Navigator** in command search remember the
   preference locally.

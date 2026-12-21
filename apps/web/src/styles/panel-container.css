@@ -151,17 +151,39 @@
   bottom: 0;
 }
 [data-designer-content]:has(.navigator-map) aside[data-side="right"] {
-  bottom: 144px;
+  bottom: 140px;
 }
 @container pp-studio (width < 1120px) {
   .studio-dock .studio-navigator {
     bottom: calc(100% + 10px);
   }
   [data-designer-content]:has(.navigator-map) aside[data-side="right"] {
-    bottom: 204px;
+    bottom: 200px;
   }
 }
-.navigator-map .layer-transparency {
-  padding: 0;
-  background: transparent;
+.navigator-map {
+  background: var(--pane-surface);
+  border-radius: var(--pane-radius);
+  box-shadow:
+    0 0 0 1px var(--pane-border),
+    var(--pane-shadow);
+}
+.navigator-item {
+  fill: var(--foreground);
+  fill-opacity: 0.09;
+}
+.navigator-item[data-frame] {
+  fill-opacity: 0.04;
+  stroke: var(--pane-border);
+}
+.navigator-item[data-selected] {
+  fill: var(--canvas-selected);
+  fill-opacity: 0.45;
+}
+[data-navigator-view] {
+  fill: var(--foreground);
+  fill-opacity: 0.06;
+  stroke: var(--foreground);
+  stroke-opacity: 0.55;
+  stroke-width: 1.25;
 }

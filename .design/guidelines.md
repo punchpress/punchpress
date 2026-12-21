@@ -74,7 +74,8 @@ controls, and `--surface-radius` (8px) for floating surfaces.
 - The selection toolbar (the `Toolbar` primitive) and Studio tool rail (`Rail`)
   share the `--toolbar-radius` surface, `--toolbar-pad`, and 28px `icon-toolbar`
   buttons (`toolbar` for text actions).
-- The Navigator shows only the artwork and viewport outline directly on the canvas.
+- The Navigator is one opaque 176 × 112 px map with a hairline edge, soft
+  shapes and a lightly tinted viewport. Keep the map free of toolbar controls.
 - Layers rows read `--layer-row-height`, `--layer-indent`, and `--layer-icon`.
 
 Button sizes: `chrome` / `icon-chrome` (24px, the default), `toolbar` /

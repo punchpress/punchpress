@@ -75,6 +75,34 @@ test(
 );
 
 test(
+  "Navigator keeps its footprint when a second frame extends the canvas",
+  { tag: ["@workspace"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const map = page.getByRole("img", { name: "Canvas overview" });
+    const addFrame = (x: number) =>
+      page.evaluate((left) => {
+        const editor = window.__PUNCHPRESS_EDITOR__;
+        editor.nodes.addArtboard({ x: left, y: 0 });
+        editor.viewport.fitDocument();
+      }, x);
+    await addFrame(0);
+    await expect(map).toBeVisible();
+    const before = await map.boundingBox();
+    const jumpX = Math.round(before.width * 0.8);
+    await addFrame(12000);
+    await page.keyboard.press("Shift+Digit0");
+    await map.click({
+      position: { x: jumpX, y: before.height / 2 },
+    });
+    expect(await map.boundingBox()).toEqual(before);
+    const view = await page.locator("[data-navigator-view]").boundingBox();
+    expect(view.x + view.width / 2).toBeCloseTo(before.x + jumpX, 0);
+  }
+);
+
+test(
   "Navigator jumps, remembers visibility and honors reduced motion",
   { tag: ["@workspace"] },
   async ({ page }) => {
