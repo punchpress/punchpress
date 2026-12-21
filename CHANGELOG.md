@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.28.0 - 2026-12-20
+
+- Open View → Zoom to fit your artwork, selection or active Frame. Right-click a layer to see the Zoom to Layer shortcut, Shift+2.
+- Use the new Layer menu to group, arrange, mask and merge layers. Choose a font size or warp text from Type, and switch tools from Tools.
+- Open Window to switch documents or show and hide Layers, Properties and Navigator.
+- Find a command or look up a keyboard shortcut in Help.
+
 ## v0.27.0 - 2026-12-20
 
 - The Navigator now shows your artwork in color. Open Settings → Appearance → Navigator to preview Miniature or Pixel art. PunchPress remembers your choice on this device.
