@@ -1,3 +1,4 @@
+import { useState } from "react";
 import sample from "@/assets/settings-print.svg";
 import {
   HandIcon,
@@ -8,6 +9,7 @@ import {
   ArtboardIcon,
   BrushIcon,
 } from "@/components/canvas/tool-glyphs";
+import { NavigatorCanvas } from "@/components/layouts/studio/navigator-canvas";
 import { useTabPreview } from "@/editor-react/use-tab-preview";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/workspace/use-workspace";
@@ -16,6 +18,7 @@ export const ThemePreview = ({ color }: { color: string }) => {
   const { activeEditor, isHome } = useWorkspace();
   const { ref, preview } = useTabPreview(activeEditor);
   const artwork = isHome ? null : preview;
+  const [image, setImage] = useState<HTMLImageElement | null>(null);
   return (
     <div
       className={cn("settings-preview", "pp-selection-" + color)}
@@ -27,7 +30,13 @@ export const ThemePreview = ({ color }: { color: string }) => {
         data-light-ink={artwork?.dark}
       >
         <span className="settings-selection">
-          <img src={artwork?.src ?? sample} draggable={false} alt="" />
+          <img
+            key={artwork?.src ?? sample}
+            src={artwork?.src ?? sample}
+            draggable={false}
+            alt=""
+            onLoad={(event) => setImage(event.currentTarget)}
+          />
           {[
             "top-0 left-0",
             "top-0 left-full",
@@ -59,6 +68,32 @@ export const ThemePreview = ({ color }: { color: string }) => {
         <TextIcon className="size-3.5" />
         <RectangleIcon className="size-3.5" />
         <ArtboardIcon className="size-3.5" />
+      </span>
+      <span className="settings-navigator">
+        <NavigatorCanvas
+          width={96}
+          height={60}
+          paint={(canvas) => {
+            const ctx = canvas.getContext("2d");
+            if (!image || !ctx) return;
+            const scale =
+              Math.min(
+                canvas.width / image.naturalWidth,
+                canvas.height / image.naturalHeight
+              ) * 0.84;
+            const width = image.naturalWidth * scale;
+            const height = image.naturalHeight * scale;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(
+              image,
+              (canvas.width - width) / 2,
+              (canvas.height - height) / 2,
+              width,
+              height
+            );
+          }}
+        />
       </span>
     </div>
   );

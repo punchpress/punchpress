@@ -10,12 +10,17 @@ export const selectionColors = [
   "Teal",
 ] as const;
 type SelectionColor = (typeof selectionColors)[number];
+export const navigatorStyles = ["Miniature", "Pixel art"] as const;
+type NavigatorStyle = (typeof navigatorStyles)[number];
+const navigatorKey = "punchpress.navigator.style";
 const colorKey = "punchpress.selectionColor";
 const THEME_STORAGE_KEY = "punchpress-theme";
 
 export type ThemePreference = PunchColorScheme;
 
 const ThemePreferenceContext = createContext<{
+  navigatorStyle: NavigatorStyle;
+  setNavigatorStyle: (style: NavigatorStyle) => void;
   selectionColor: SelectionColor;
   setSelectionColor: (value: SelectionColor) => void;
   theme: ThemePreference;
@@ -44,6 +49,16 @@ export const ThemePreferenceProvider = ({
 }: {
   children: ReactNode;
 }) => {
+  const [navigatorStyle, changeNavigatorStyle] = useState<NavigatorStyle>(() =>
+    typeof window !== "undefined" &&
+    window.localStorage.getItem(navigatorKey) === "Pixel art"
+      ? "Pixel art"
+      : "Miniature"
+  );
+  const setNavigatorStyle = (style: NavigatorStyle) => {
+    window.localStorage.setItem(navigatorKey, style);
+    changeNavigatorStyle(style);
+  };
   const [selectionColor, changeColor] = useState<SelectionColor>(() =>
     typeof window === "undefined"
       ? "Blue"
@@ -63,7 +78,14 @@ export const ThemePreferenceProvider = ({
 
   return (
     <ThemePreferenceContext.Provider
-      value={{ setTheme, theme, selectionColor, setSelectionColor }}
+      value={{
+        setTheme,
+        theme,
+        selectionColor,
+        setSelectionColor,
+        navigatorStyle,
+        setNavigatorStyle,
+      }}
     >
       {children}
     </ThemePreferenceContext.Provider>

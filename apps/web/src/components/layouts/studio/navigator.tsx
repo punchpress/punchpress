@@ -1,14 +1,20 @@
-import { type ReactNode, useRef } from "react";
+import { useRef } from "react";
+import {
+  mapWidth as width,
+  mapHeight as height,
+  renderNavigator,
+} from "@/components/canvas/overview/navigator-artwork";
 import { useEditor } from "@/editor-react/use-editor";
 import { useEditorValue } from "@/editor-react/use-editor-value";
 import { useEditorViewportValue } from "@/editor-react/use-editor-viewport-value";
 import { useFitArea } from "@/editor-react/use-fit-area";
 import { useNavigationAnnouncement } from "@/editor-react/use-navigation-announcement";
 import { useTargetEvent } from "@/platform/use-target-event";
+import { NavigatorCanvas } from "./navigator-canvas";
 import { useStudioPanels } from "./studio-panels";
 
-const width = 176;
-const height = 112;
+const inset = 6;
+const minimumSize = 6;
 const padding = 0.08;
 
 export const Navigator = () => {
@@ -26,8 +32,7 @@ export const Navigator = () => {
 
 const Overview = () => {
   const editor = useEditor();
-  useEditorValue((_, state) => state.nodes);
-  const selected = new Set(useEditorValue((e) => e.selection.ids));
+  useEditorValue((_, state) => [state.nodes, state.fontRevision]);
   const ids = editor.nodes
     .getChildIds()
     .filter((id) => editor.nodes.isEffectivelyVisible(id));
@@ -39,51 +44,18 @@ const Overview = () => {
   const left = width / 2 - ((bounds.minX + bounds.maxX) * scale) / 2;
   const top = height / 2 - ((bounds.minY + bounds.maxY) * scale) / 2;
 
-  const item = (id: string, offsetX = left, offsetY = top): ReactNode => {
-    const box = editor.nodes.getWorldBounds(id);
-    if (!box) return null;
-    const frame = editor.nodes.get(id)?.type === "artboard";
-    const rect = {
-      x: offsetX + box.minX * scale,
-      y: offsetY + box.minY * scale,
-      width: Math.max(1, box.width * scale),
-      height: Math.max(1, box.height * scale),
-    };
-    const shape = (
-      <rect
-        key={id}
-        {...rect}
-        rx={Math.min(2, rect.width / 4)}
-        className="navigator-item"
-        data-frame={frame || undefined}
-        data-selected={selected.has(id) || undefined}
-      />
-    );
-    if (!frame) return shape;
-    return (
-      <g key={id}>
-        {shape}
-        <svg {...rect} overflow="hidden">
-          {editor.nodes
-            .getChildIds(id)
-            .map((child) =>
-              editor.nodes.isEffectivelyVisible(child)
-                ? item(child, -box.minX * scale, -box.minY * scale)
-                : null
-            )}
-        </svg>
-      </g>
-    );
-  };
-
   return (
     <div
       className="navigator-map pointer-events-auto relative overflow-hidden select-none"
       style={{ width, height }}
     >
-      <svg aria-hidden="true" width={width} height={height}>
-        {ids.map((id) => item(id))}
-      </svg>
+      <NavigatorCanvas
+        width={width}
+        height={height}
+        paint={(canvas) =>
+          renderNavigator(editor, canvas, { ids, scale, left, top })
+        }
+      />
       <ViewBox scale={scale} left={left} top={top} />
     </div>
   );
@@ -123,8 +95,21 @@ const ViewBox = ({
   const boxHeight = (area.height * scale) / zoom;
   const boxX = left + (x + area.x / zoom) * scale;
   const boxY = top + (y + area.y / zoom) * scale;
-  const startX = Math.max(1, Math.min(width - 6, boxX));
-  const startY = Math.max(1, Math.min(height - 6, boxY));
+  const startX = Math.max(inset, Math.min(width - inset - minimumSize, boxX));
+  const startY = Math.max(inset, Math.min(height - inset - minimumSize, boxY));
+  const view = {
+    x: startX,
+    y: startY,
+    rx: 4,
+    width: Math.max(
+      minimumSize,
+      Math.min(width - inset, boxX + boxWidth) - startX
+    ),
+    height: Math.max(
+      minimumSize,
+      Math.min(height - inset, boxY + boxHeight) - startY
+    ),
+  };
   return (
     <svg
       width={width}
@@ -170,14 +155,11 @@ const ViewBox = ({
         stopDrag();
       }}
     >
+      <rect {...view} className="navigator-contrast pointer-events-none" />
       <rect
+        {...view}
         className="cursor-grab active:cursor-grabbing"
         data-navigator-view=""
-        rx={3}
-        x={startX}
-        y={startY}
-        width={Math.max(5, Math.min(width - 1, boxX + boxWidth) - startX)}
-        height={Math.max(5, Math.min(height - 1, boxY + boxHeight) - startY)}
       />
     </svg>
   );

@@ -168,22 +168,13 @@
     0 0 0 1px var(--pane-border),
     var(--pane-shadow);
 }
-.navigator-item {
-  fill: var(--foreground);
-  fill-opacity: 0.09;
-}
-.navigator-item[data-frame] {
-  fill-opacity: 0.04;
-  stroke: var(--pane-border);
-}
-.navigator-item[data-selected] {
-  fill: var(--canvas-selected);
-  fill-opacity: 0.45;
+.navigator-contrast {
+  fill: none;
+  stroke: rgb(0 0 0 / 60%);
+  stroke-width: 3;
 }
 [data-navigator-view] {
-  fill: var(--foreground);
-  fill-opacity: 0.06;
-  stroke: var(--foreground);
-  stroke-opacity: 0.55;
-  stroke-width: 1.25;
+  fill: transparent;
+  stroke: white;
+  stroke-width: 1.5;
 }

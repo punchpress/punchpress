@@ -19,11 +19,11 @@ export interface CachedArtboardBitmap {
 
 export interface ArtboardBitmapCache {
   clear(): void;
+  subscribe(listener: () => void): () => void;
   getOrPaint(
     editor: Editor,
     artboardId: string,
-    requestFrame: () => void,
-    allowPaint: boolean
+    defer?: () => void
   ): CachedArtboardBitmap | null;
 }
 
@@ -177,6 +177,10 @@ const paintArtboardBitmap = (
 
 const createArtboardBitmapCache = (): ArtboardBitmapCache => {
   const entries = new Map<string, CachedArtboardBitmap>();
+  const listeners = new Set<() => void>();
+  const invalidate = () => {
+    for (const listener of listeners) listener();
+  };
 
   const touch = (key: string, entry: CachedArtboardBitmap) => {
     entries.delete(key);
@@ -200,14 +204,16 @@ const createArtboardBitmapCache = (): ArtboardBitmapCache => {
       entries.clear();
     },
 
-    getOrPaint(editor, artboardId, requestFrame, allowPaint) {
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+
+    getOrPaint(editor, artboardId, defer) {
       const state = editor.getState();
       const fontRevision = state.fontRevision ?? 0;
       const cached = entries.get(artboardId);
 
-      if (cached) {
-        cached.rasters.requestFrame = requestFrame;
-      }
       const valid = cached && !cached.rasters.dirty;
       if (
         valid &&
@@ -230,8 +236,8 @@ const createArtboardBitmapCache = (): ArtboardBitmapCache => {
         return cached;
       }
 
-      if (!allowPaint) {
-        if (cached) requestFrame();
+      if (defer) {
+        defer();
         return cached ?? null;
       }
 
@@ -241,7 +247,7 @@ const createArtboardBitmapCache = (): ArtboardBitmapCache => {
         bounds,
         contentKey,
         cached,
-        requestFrame
+        invalidate
       );
       if (!painted) {
         return null;

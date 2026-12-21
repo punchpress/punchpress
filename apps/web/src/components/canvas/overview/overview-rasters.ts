@@ -14,13 +14,12 @@ export const createOverviewRasters = (
     if (!rasters.dirty) {
       rasters.dirty = true;
       rasters.dispose();
-      rasters.requestFrame();
+      requestFrame();
     }
   };
 
   const rasters = {
     dirty: false,
-    requestFrame,
     dispose() {
       for (const stop of cleanup) {
         stop();

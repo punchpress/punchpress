@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { ImageIcon } from "@/components/icons/documents";
 import { CheckIcon } from "@/components/icons/editing";
+import { GridIcon } from "@/components/icons/navigation";
 import { MonitorIcon, MoonIcon, SunIcon } from "@/components/icons/system";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,7 +11,11 @@ import {
 import { ToggleGroup, Toggle } from "@/components/ui/toggle-group";
 import { setVolume, useVolume } from "@/sound/interface-audio";
 import { SoundSettings } from "@/sound/sound-settings";
-import { selectionColors, useThemePreference } from "@/theme/theme-provider";
+import {
+  navigatorStyles,
+  selectionColors,
+  useThemePreference,
+} from "@/theme/theme-provider";
 import { PreferenceLabel } from "./settings/preference-label";
 import { SettingsHeader } from "./settings/settings-header";
 import { ThemePreview } from "./settings/theme-preview";
@@ -26,19 +32,30 @@ export const SettingsDialogAppearancePanel = () => {
   const volume = useVolume();
   const preferences = useThemePreference();
   if (!preferences) return null;
-  const { theme, setTheme, selectionColor, setSelectionColor } = preferences;
+  const {
+    theme,
+    setTheme,
+    selectionColor,
+    setSelectionColor,
+    navigatorStyle,
+    setNavigatorStyle,
+  } = preferences;
   return (
     <>
       <SettingsHeader
         title="Appearance"
         action={
-          (theme !== "system" || selectionColor !== "Blue" || volume !== 0) && (
+          (theme !== "system" ||
+            selectionColor !== "Blue" ||
+            navigatorStyle !== "Miniature" ||
+            volume !== 0) && (
             <Button
               variant="ghost"
               onClick={() => {
                 setPreview(null);
                 setTheme("system");
                 setSelectionColor("Blue");
+                setNavigatorStyle("Miniature");
                 setVolume(0);
               }}
             >
@@ -113,6 +130,29 @@ export const SettingsDialogAppearancePanel = () => {
               </Toggle>
             ))}
           </ToggleGroup>
+        </div>
+        <div className="settings-row" data-setting="navigator">
+          <PreferenceLabel
+            name="Navigator"
+            changed={navigatorStyle !== "Miniature"}
+            reset={() => setNavigatorStyle("Miniature")}
+          />
+          <IconSegmentedControl
+            className="settings-segments grid-cols-2"
+            aria-label="Navigator"
+            value={[navigatorStyle]}
+            onValueChange={([value]) => {
+              const next = navigatorStyles.find((style) => style === value);
+              if (next) setNavigatorStyle(next);
+            }}
+          >
+            {navigatorStyles.map((style) => (
+              <IconSegmentedControlItem key={style} value={style}>
+                {style === "Miniature" ? <ImageIcon /> : <GridIcon />}
+                {style}
+              </IconSegmentedControlItem>
+            ))}
+          </IconSegmentedControl>
         </div>
         <SoundSettings />
       </div>

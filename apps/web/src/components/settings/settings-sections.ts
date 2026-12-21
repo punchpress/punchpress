@@ -22,6 +22,11 @@ export const sections = [
         name: "Selection color",
         terms: "accent handles guides outline colour",
       },
+      {
+        id: "navigator",
+        name: "Navigator",
+        terms: "map minimap overview preview miniature pixel art",
+      },
       { id: "volume", name: "Interface sounds", terms: "volume mute audio" },
     ],
     icon: PaletteIcon,

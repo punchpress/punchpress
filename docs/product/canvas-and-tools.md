@@ -15,8 +15,8 @@ read_when:
   `Cmd/Ctrl+Option` wheel pan. Equal opposite pinch deltas restore the zoom
   unless a limit intervenes. Use `=` and `-` for fixed zoom stops.
 - **Navigator:** The bottom-right map has a fixed size and an opaque background.
-  Shapes represent visible Frames and layers. The tinted rectangle shows the
-  unobscured viewport. Drag it to pan from the grab point or click
+  It shows visible artwork as a Miniature or as Pixel art. The viewport outline
+  moves smoothly in both styles and stays inside the rounded corners. Drag it to pan from the grab point or click
   elsewhere on the map to recenter. The map keeps its scale during navigation.
   **Hide Navigator** and **Show Navigator** in command search remember the
   preference locally.

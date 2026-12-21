@@ -123,9 +123,10 @@ windows it fills the window and uses a section picker.
   focused search before closing.
 - Appearance previews the open document thumbnail, or a sample on Home
   and empty canvases. Hover or keyboard-focus a swatch to preview a
-  selection color. Click to apply it. Theme, selection color and interface
-  volume apply immediately on this device. Reset individual changes or
-  restore System, Blue and muted sounds with Reset to defaults.
+  selection color. Click to apply it. Choose Miniature or Pixel art for the
+  Navigator. Appearance changes apply immediately on this device. Reset
+  individual changes or restore System, Blue, Miniature and muted sounds
+  with Reset to defaults.
 - Shortcuts lists canvas tools by group. Search by tool name or key,
   or choose Press keys and type a combination to find exact matches.
 - Size presets manages the same longest edge, dimensions and percentage

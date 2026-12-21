@@ -31,7 +31,8 @@
   justify-items: center;
   align-content: center;
   gap: 16px;
-  padding: 22px 0 14px;
+  position: relative;
+  padding: 16px 0 12px;
   border-radius: var(--surface-radius);
   border: 1px solid var(--pane-border);
   background:
@@ -44,11 +45,36 @@
     var(--background);
   margin-bottom: 14px;
 }
+.settings-navigator {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  width: 96px;
+  height: 60px;
+  background: var(--pane-surface);
+  border-radius: var(--surface-radius);
+  box-shadow:
+    0 0 0 1px var(--pane-border),
+    var(--pane-shadow);
+}
+.settings-navigator::after {
+  content: "";
+  position: absolute;
+  inset: 22px 26px 10px 26px;
+  border: 1px solid white;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 60%);
+}
+@media (max-width: 660px) {
+  .settings-navigator {
+    display: none;
+  }
+}
 .settings-paper {
   display: grid;
   place-items: center;
   width: 166px;
-  height: 184px;
+  height: 172px;
   background: white;
   box-shadow:
     0 1px 1px #0001,
@@ -82,7 +108,7 @@
   display: grid;
   align-items: center;
   grid-template-columns: minmax(120px, 1fr) 246px;
-  min-height: 53px;
+  min-height: 49px;
   gap: 8px;
 }
 .settings-row + .settings-row {

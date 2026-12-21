@@ -139,3 +139,21 @@ test(
     await expect(button("Edit 75% scale")).toBeFocused();
   }
 );
+
+test(
+  "Navigator style persists and resets with Appearance",
+  { tag: "@workspace" },
+  async ({ page }) => {
+    const button = await openSettings(page);
+    await expect(button("Miniature")).toHaveAttribute("aria-pressed", "true");
+    await button("Pixel art").click();
+    await expect(button("Pixel art")).toHaveAttribute("aria-pressed", "true");
+    await openSettings(page);
+    await expect(button("Pixel art")).toHaveAttribute("aria-pressed", "true");
+    await button("Reset navigator").click();
+    await expect(button("Miniature")).toHaveAttribute("aria-pressed", "true");
+    await button("Pixel art").click();
+    await button("Reset to defaults").click();
+    await expect(button("Miniature")).toHaveAttribute("aria-pressed", "true");
+  }
+);

@@ -120,7 +120,6 @@ export const CanvasOverviewSurface = ({
 
       const domMounted = controller.getDomMountedArtboardIds();
       const startedAt = performance.now();
-      let hasDeferred = false;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, hostWidth, hostHeight);
@@ -153,15 +152,13 @@ export const CanvasOverviewSurface = ({
         const cached = cache.getOrPaint(
           editor,
           artboardId,
-          scheduleFrame,
-          allowPaint
+          allowPaint ? undefined : scheduleFrame
         );
 
         if (cached) {
           ctx.drawImage(cached.canvas, sx, sy, sw, sh);
         } else {
           drawPlaceholderArtboard(ctx, editor, artboardId, sx, sy, sw, sh);
-          hasDeferred = true;
         }
 
         ctx.strokeStyle = "rgba(15, 23, 42, 0.14)";
@@ -186,10 +183,6 @@ export const CanvasOverviewSurface = ({
           }
         }
       }
-
-      if (hasDeferred) {
-        scheduleFrame();
-      }
     };
 
     let resizeObserver: ResizeObserver | null = null;
@@ -207,6 +200,7 @@ export const CanvasOverviewSurface = ({
     }
 
     paint();
+    const unsubscribeCache = cache.subscribe(scheduleFrame);
     const unsubscribeMounts = controller.subscribe(scheduleFrame);
     const unsubscribeViewport = editor.viewport.subscribePresentation(paint);
     const unsubscribeSession = subscribeEditorSession(editor, scheduleFrame);
@@ -217,6 +211,7 @@ export const CanvasOverviewSurface = ({
       disposed = true;
       window.cancelAnimationFrame(pendingFrameId);
       resizeObserver?.disconnect();
+      unsubscribeCache();
       unsubscribeMounts();
       unsubscribeViewport();
       unsubscribeSession();
