@@ -26,6 +26,30 @@ test.describe("Desktop shortcuts", { tag: "@workspace" }, () => {
     });
   });
 
+  test("native actions follow the editor and leave the shortcuts dialog alone", async ({
+    page,
+  }) => {
+    await gotoEditor(page);
+    await send(page, { type: "action", action: "artboard" });
+    await expect(page.locator(".navigator-map")).toBeVisible();
+    await send(page, { type: "panel", action: "navigator" });
+    await expect(page.locator(".navigator-map")).toHaveCount(0);
+    await send(page, { type: "action", action: "actual" });
+    const zoom = () =>
+      page.evaluate(() => window.__PUNCHPRESS_EDITOR__.viewport.zoom);
+    await expect.poll(zoom).toBeCloseTo(1);
+    await send(page, { type: "workspace", action: "shortcuts" });
+    await expect(
+      page.getByRole("heading", { name: "Shortcuts" })
+    ).toBeVisible();
+    await send(page, { type: "action", action: "in" });
+    expect(await zoom()).toBeCloseTo(1);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await send(page, { type: "action", action: "in" });
+    await expect.poll(zoom).toBeGreaterThan(1);
+  });
+
   test("Fill settings accept history commands and keep unrelated commands off the canvas", async ({
     page,
   }) => {
@@ -104,6 +128,10 @@ test.describe("Desktop shortcuts", { tag: "@workspace" }, () => {
         ])
       ).resolves.toEqual([0, 9]);
       const before = await snapshot();
+      await send(page, { type: "workspace", action: "commands" });
+      await expect(
+        page.getByPlaceholder("Type a command or search...")
+      ).toHaveCount(0);
       await send(page, { type: "selection", action: "flip-horizontal" });
       await send(page, { type: "selection", action: "flip-vertical" });
       await send(page, { type: "view", action: "toggle-snapping" });

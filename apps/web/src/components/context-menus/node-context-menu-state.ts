@@ -2,7 +2,7 @@ import type { Editor } from "@punchpress/engine";
 import { ROOT_PARENT_ID } from "@punchpress/punch-schema";
 import { getCompoundVectorOperationTarget } from "@/lib/vector-compound-operation";
 
-const getCanGroupSelection = (editor: Editor, nodeIds: string[]) => {
+export const getCanGroupSelection = (editor: Editor, nodeIds: string[]) => {
   return (
     nodeIds.length > 1 &&
     new Set(

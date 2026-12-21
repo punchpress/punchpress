@@ -1,5 +1,5 @@
 import type {
-  DesktopAppMenuState,
+  DesktopEditorMenuState,
   DesktopEditorCommand,
   DesktopPixelSelectionCommand,
 } from "@punchpress/desktop-ipc";
@@ -42,7 +42,7 @@ const SELECT_MENU_TAIL: (PixelSelectionMenuEntry | "separator")[] = [
 ];
 
 export const buildSelectSubmenu = (
-  appMenuState: DesktopAppMenuState | null,
+  appMenuState: DesktopEditorMenuState | null,
   sendEditorCommand: SendEditorCommand
 ): MenuItemConstructorOptions[] => {
   const toItem = (
@@ -65,7 +65,7 @@ export const buildSelectSubmenu = (
 };
 
 export const buildImageSubmenu = (
-  appMenuState: DesktopAppMenuState | null,
+  appMenuState: DesktopEditorMenuState | null,
   sendEditorCommand: SendEditorCommand
 ): MenuItemConstructorOptions[] => [
   buildPixelSelectionItem(
@@ -92,7 +92,7 @@ export const buildImageSubmenu = (
 ];
 
 export const buildFillMenuItem = (
-  appMenuState: DesktopAppMenuState | null,
+  appMenuState: DesktopEditorMenuState | null,
   sendEditorCommand: SendEditorCommand
 ) =>
   buildPixelSelectionItem(
@@ -103,7 +103,7 @@ export const buildFillMenuItem = (
 
 export const buildPixelSelectionItem = (
   [command, label, accelerator]: PixelSelectionMenuEntry,
-  appMenuState: DesktopAppMenuState | null,
+  appMenuState: DesktopEditorMenuState | null,
   sendEditorCommand: SendEditorCommand
 ): MenuItemConstructorOptions => ({
   accelerator,

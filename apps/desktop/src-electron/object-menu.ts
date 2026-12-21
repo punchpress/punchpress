@@ -1,5 +1,5 @@
 import type {
-  DesktopAppMenuState,
+  DesktopEditorMenuState,
   DesktopEditorCommand,
 } from "@punchpress/desktop-ipc";
 import type { MenuItemConstructorOptions } from "electron";
@@ -9,7 +9,7 @@ import {
 } from "./object-menu-choices.js";
 
 export const buildObjectSubmenu = (
-  appMenuState: DesktopAppMenuState | null,
+  appMenuState: DesktopEditorMenuState | null,
   sendEditorCommand: (command: DesktopEditorCommand) => void
 ): MenuItemConstructorOptions[] => {
   const objectMenuState = appMenuState ?? {
@@ -54,60 +54,9 @@ export const buildObjectSubmenu = (
     },
     { type: "separator" },
     {
-      label: "Layer operations",
-      submenu: [
-        {
-          label: "Merge Down / Merge Layers",
-          accelerator: "CmdOrCtrl+E",
-          registerAccelerator: false,
-          click: () =>
-            sendEditorCommand({ action: "merge", type: "selection" }),
-        },
-        {
-          label: "Merge Visible",
-          accelerator: "CmdOrCtrl+Shift+E",
-          registerAccelerator: false,
-          click: () =>
-            sendEditorCommand({ action: "merge-visible", type: "selection" }),
-        },
-        {
-          label: "Stamp Visible",
-          accelerator: "CmdOrCtrl+Alt+Shift+E",
-          registerAccelerator: false,
-          click: () =>
-            sendEditorCommand({ action: "stamp-visible", type: "selection" }),
-        },
-        {
-          label: "Copy Merged",
-          accelerator: "CmdOrCtrl+Shift+C",
-          registerAccelerator: false,
-          click: () =>
-            sendEditorCommand({ action: "copy-merged", type: "selection" }),
-        },
-        {
-          label: "Rasterize",
-          click: () =>
-            sendEditorCommand({ action: "rasterize", type: "selection" }),
-        },
-        {
-          label: "Lock Transparent Pixels",
-          accelerator: "/",
-          registerAccelerator: false,
-          click: () =>
-            sendEditorCommand({ action: "alpha-lock", type: "selection" }),
-        },
-      ],
-    },
-    {
-      accelerator: "Alt+CmdOrCtrl+G",
-      click: () =>
-        sendEditorCommand({ action: "toggle-clipping", type: "selection" }),
-      enabled: objectMenuState.clippingAction !== null,
-      label:
-        objectMenuState.clippingAction === "release"
-          ? "Release Clipping Mask"
-          : "Create Clipping Mask",
-      registerAccelerator: false,
+      label: "Convert Shape to Path",
+      enabled: !!appMenuState?.actions?.convert?.enabled,
+      click: () => sendEditorCommand({ type: "action", action: "convert" }),
     },
     { type: "separator" },
     {
@@ -176,16 +125,6 @@ export const buildObjectSubmenu = (
       enabled: isSubmenuEnabled(strokeJoinSubmenu),
       label: "Stroke Join",
       submenu: strokeJoinSubmenu,
-    },
-    { type: "separator" },
-    {
-      click: () =>
-        sendEditorCommand({
-          action: "delete-selected",
-          type: "selection",
-        }),
-      enabled: objectMenuState.canDelete,
-      label: "Delete",
     },
   ];
 };

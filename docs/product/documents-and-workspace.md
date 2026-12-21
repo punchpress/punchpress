@@ -7,6 +7,27 @@ read_when:
 
 # Documents, Workspace & Desktop
 
+## Desktop menu bar
+
+| Menu       | What you can do                                                                                                      |
+| ---------- | -------------------------------------------------------------------------------------------------------------------- |
+| PunchPress | Open Settings or check for updates.                                                                                  |
+| File       | Create, open, reopen, close, save, import, export, or send artwork to a configured destination.                      |
+| Edit       | Undo, redo, use the clipboard, copy merged artwork, fill, transform pixels, or swap and reset paint colors.          |
+| Image      | Adjust brightness, contrast, hue, saturation, and levels or crop artwork.                                            |
+| Layer      | Create layers and artboards, duplicate, group, arrange, label, blend, mask, rasterize, and merge.                    |
+| Object     | Flip artwork, convert shapes to paths, edit curves and compound paths, and set fill rules and stroke ends and joins. |
+| Type       | Edit text, choose a font size, reset tracking, or change the warp.                                                   |
+| Select     | Make, modify, save, or load pixel selections, toggle Quick Mask, or deselect layers.                                 |
+| Tools      | Switch tools and choose shape, marquee, and lasso variants.                                                          |
+| View       | Zoom the canvas, toggle snapping, show resolved comments, or enter full screen.                                      |
+| Window     | Show Layers, Properties, Navigator, or available Assets and switch between Home, Scratchpad, and documents.          |
+| Help       | Search commands, look up keyboard shortcuts, or open diagnostics.                                                    |
+
+**View → Zoom** offers zoom in and out, actual size, fit all, fit the active Frame,
+and **Zoom to Layer** (Shift+2). With multiple layers selected, the same command
+reads **Zoom to Selection**. Window → Navigator toggles the overview.
+
 ## Studio Workspace & Tabs
 
 PunchPress has one layout (Studio): full-bleed canvas, top title bar (document

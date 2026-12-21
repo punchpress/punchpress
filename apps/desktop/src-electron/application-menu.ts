@@ -13,6 +13,7 @@ import {
   buildSelectSubmenu,
 } from "./pixel-selection-menus.js";
 import { getRecentDocuments } from "./recent-documents.js";
+import { studioMenus } from "./studio-menus.js";
 
 interface InstallApplicationMenuOptions {
   appMenuState: DesktopAppMenuState | null;
@@ -73,18 +74,34 @@ const buildOpenRecentSubmenu = async ({
   ];
 };
 
+let revision = 0;
+
 export const installApplicationMenu = async ({
-  appMenuState,
+  appMenuState: snapshot,
   checkForUpdates,
   clearRecentDocumentsFromMenu,
   openRecentDocumentFromMenu,
   sendDocumentCommand,
   sendEditorCommand,
 }: InstallApplicationMenuOptions) => {
+  const request = ++revision;
+  const appMenuState = snapshot?.editor ?? null;
   const openRecentSubmenu = await buildOpenRecentSubmenu({
     clearRecentDocumentsFromMenu,
     openRecentDocumentFromMenu,
   });
+  if (request !== revision) return;
+  const {
+    action,
+    command,
+    editing,
+    view,
+    windows,
+    tools,
+    destinations,
+    type,
+    layers,
+  } = studioMenus(snapshot, sendEditorCommand);
   const template: MenuItemConstructorOptions[] = [
     {
       label: "PunchPress",
@@ -92,10 +109,9 @@ export const installApplicationMenu = async ({
         { role: "about" },
         { label: "Check for Updates...", click: checkForUpdates },
         { type: "separator" },
-        {
-          label: "Open Recent",
-          submenu: openRecentSubmenu,
-        },
+        command("settings", "Settings…", "CmdOrCtrl+,"),
+        { type: "separator" },
+        { role: "services" },
         { type: "separator" },
         { role: "hide" },
         { role: "hideOthers" },
@@ -121,29 +137,44 @@ export const installApplicationMenu = async ({
           click: () => sendDocumentCommand("open-folder"),
           label: "Open Folder...",
         },
-        {
-          click: () => sendDocumentCommand("import-svg"),
-          label: "Import SVG...",
-        },
+        { label: "Open Recent", submenu: openRecentSubmenu },
+        { type: "separator" },
+        command(
+          "close",
+          "Close",
+          "CmdOrCtrl+W",
+          !!snapshot?.workspace?.closable
+        ),
         {
           accelerator: "CmdOrCtrl+S",
+          enabled: editing,
           click: () => sendDocumentCommand("save"),
           label: "Save",
         },
         {
           accelerator: "CmdOrCtrl+Shift+S",
+          enabled: editing,
           click: () => sendDocumentCommand("save-as"),
           label: "Save As...",
         },
         {
+          enabled: editing,
           click: () => sendDocumentCommand("save-folder"),
           label: "Save as Folder...",
         },
+        { type: "separator" },
+        {
+          enabled: editing,
+          click: () => sendDocumentCommand("import-svg"),
+          label: "Import SVG...",
+        },
         {
           accelerator: "CmdOrCtrl+Alt+Shift+S",
+          enabled: editing,
           click: () => sendDocumentCommand("export"),
           label: "Export...",
         },
+        { label: "Send To", submenu: destinations },
       ],
     },
     {
@@ -170,6 +201,7 @@ export const installApplicationMenu = async ({
         { type: "separator" },
         { role: "cut" },
         { role: "copy" },
+        action("copy-merged", "Copy Merged", "CmdOrCtrl+Shift+C"),
         { role: "paste" },
         { role: "pasteAndMatchStyle" },
         { role: "delete" },
@@ -186,41 +218,43 @@ export const installApplicationMenu = async ({
           appMenuState,
           sendEditorCommand
         ),
+        { type: "separator" },
+        action("swap", "Swap Foreground and Background", "X"),
+        action("reset", "Default Colors", "D"),
       ],
-    },
-    {
-      label: "Select",
-      submenu: buildSelectSubmenu(appMenuState, sendEditorCommand),
     },
     {
       label: "Image",
       submenu: buildImageSubmenu(appMenuState, sendEditorCommand),
     },
     {
+      label: "Layer",
+      submenu: layers,
+    },
+    {
       label: "Object",
       submenu: buildObjectSubmenu(appMenuState, sendEditorCommand),
     },
+    { label: "Type", submenu: type },
     {
-      label: "View",
+      label: "Select",
       submenu: [
-        {
-          accelerator: "CmdOrCtrl+Shift+;",
-          checked: appMenuState?.snappingEnabled ?? true,
-          click: () =>
-            sendEditorCommand({ action: "toggle-snapping", type: "view" }),
-          registerAccelerator: false,
-          label: "Snap",
-          type: "checkbox",
-        },
+        ...buildSelectSubmenu(appMenuState, sendEditorCommand),
+        { type: "separator" },
+        action("clear-layers", "Deselect Layers"),
       ],
     },
+    { label: "Tools", enabled: editing, submenu: tools },
+    { label: "View", submenu: view },
+    { label: "Window", submenu: windows },
     {
-      label: "Window",
+      label: "Help",
+      role: "help",
       submenu: [
-        { role: "minimize" },
-        { role: "zoom" },
+        command("commands", "Search Commands…", "CmdOrCtrl+K", editing),
+        command("shortcuts", "Keyboard Shortcuts…"),
         { type: "separator" },
-        { role: "front" },
+        command("diagnostics", "Diagnostics…"),
       ],
     },
   ];

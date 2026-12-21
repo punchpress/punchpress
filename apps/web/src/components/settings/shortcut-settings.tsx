@@ -149,11 +149,12 @@ export const ShortcutSettings = () => {
                 >
                   <tool.icon className="text-muted-foreground size-(--chrome-icon) shrink-0" />
                   {tool.label}
-                  {tool.shortcut.startsWith("⇧") && (
-                    <span className="text-muted-foreground text-(length:--chrome-text-sm)">
-                      Cycle tools
-                    </span>
-                  )}
+                  {group.label === "Selection" &&
+                    tool.shortcut.startsWith("⇧") && (
+                      <span className="text-muted-foreground text-(length:--chrome-text-sm)">
+                        Cycle tools
+                      </span>
+                    )}
                   <KbdGroup className="ms-auto">
                     {(tool.shortcut === "⌘1–8"
                       ? ["⌘", "1–8"]

@@ -75,7 +75,8 @@ until export and expose a `sourceKind` through `NodeCapabilities`:
   first/last selectable row and Shift extends a range. Left collapses or
   moves to the parent. Right expands or enters a folder. Enter starts rename.
 - Right-click selected rows to zoom to the selection, change their color
-  label, lock them or change visibility. Drag down or up the eye column
+  label, lock them or change visibility. Press `Shift+2` to zoom to one or
+  more selected layers. Drag down or up the eye column
   to apply the first toggle across rows in one undo step.
 - Double-click the name to rename in place. The thumbnail and details stay
   visible. Blend and opacity controls stay in place, disabled when unavailable.

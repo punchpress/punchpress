@@ -32,7 +32,7 @@ Tool shortcuts do not fire with Meta, Ctrl, or Alt.
 | ----------------- | ------------------------------- |
 | `Shift+0`         | Actual size (100%)              |
 | `Shift+1`         | Fit all visible artwork         |
-| `Shift+2`         | Fit selection                   |
+| `Shift+2`         | Zoom to layer or selection      |
 | `Shift+3`         | Fit the active layer’s Frame    |
 | `=` / `-`         | Next larger / smaller zoom stop |
 | Middle mouse drag | Pan without switching tools     |
@@ -123,7 +123,7 @@ it when open. Space activates dialog buttons without starting a canvas pan.
 | `Cmd/Ctrl+Shift+N`                 | New layer                                                                                |
 | `Cmd/Ctrl+G`                       | Group                                                                                    |
 | `Cmd/Ctrl+Shift+G`                 | Ungroup                                                                                  |
-| `Cmd/Ctrl+Alt+G`                   | Create or release clipping mask (also Object menu on desktop)                            |
+| `Cmd/Ctrl+Alt+G`                   | Create or release clipping mask (also Layer menu on desktop)                             |
 | `Delete` / `Backspace`             | Delete selection or selected path points, depending on active mode                       |
 | `Esc`                              | Clear inner edit selection, exit tool/session, or return to Pointer depending on context |
 | `Enter`                            | Commit supported editing sessions                                                        |
@@ -153,13 +153,23 @@ route through the same app command path.
 
 ### Electron Editor Command Bridge
 
-| Type                        | Actions                                                                                                            |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `edit`                      | `select-all`                                                                                                       |
-| `history`                   | `undo`, `redo`                                                                                                     |
-| `selection`                 | `delete-selected`, `merge-curves`, `separate-curves`, `join-curves`, `make-compound-path`, `release-compound-path` |
-| `vector-compound-operation` | `unite`, `subtract`, `intersect`, `exclude`                                                                        |
-| `selection-property`        | `fillRule`, `strokeLineCap`, `strokeLineJoin`                                                                      |
+The [desktop menu inventory](../product/documents-and-workspace.md#desktop-menu-bar)
+lists commands by menu. The active renderer publishes the workspace and editor
+state. Home clears the editor portion so commands cannot target a background tab.
+Printable tool and zoom shortcuts stay with the editor so text fields can type
+the same characters.
+
+| Type                          | Actions                                                                                                                             |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `action`                      | Canvas navigation, layer operations, masks, paint colors, text editing and resolved comments                                        |
+| `choice`                      | Blend mode, layer color label, font size and text warp                                                                              |
+| `view`, `panel`, `tool`       | Snapping, panel visibility and tool variants                                                                                        |
+| `workspace`, `tab`, `send-to` | Dialogs, document switching and closing, export destinations                                                                        |
+| `pixel-selection`             | Select, Edit and Image commands                                                                                                     |
+| `edit`                        | `select-all`                                                                                                                        |
+| `history`                     | `undo`, `redo`                                                                                                                      |
+| `selection`                   | `delete-selected`, flips, clipping, `merge-curves`, `separate-curves`, `join-curves`, `make-compound-path`, `release-compound-path` |
+| `vector-compound-operation`   | `unite`, `subtract`, `intersect`, `exclude`                                                                                         |
+| `selection-property`          | `fillRule`, `strokeLineCap`, `strokeLineJoin`                                                                                       |
 
 - `merge-curves` combines compatible selected curves into one multi-contour result (confirms first when styles differ); `separate-curves` splits multi-contour paths; `join-curves` connects eligible open endpoints.
-- Native menu enabled state is derived solely from editor selection state (`none`/`single`/`multi`/`group`, selected node type, vector fill/stroke/compound/curve availability); menus never own editor policy.

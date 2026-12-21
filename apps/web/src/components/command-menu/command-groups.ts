@@ -23,7 +23,7 @@ export interface CommandGroupModel {
   value: string;
 }
 
-const canUseAssetSearch = () => {
+export const canUseAssetSearch = () => {
   return (
     import.meta.env.DEV || Boolean(window.electron?.assets?.isSearchAvailable)
   );
@@ -60,7 +60,10 @@ export const getCommandGroups = (
             icon,
             shortcut,
             value: "view-" + id,
-            keywords: ["zoom", "canvas", "navigator"],
+            keywords:
+              id === "selection"
+                ? ["fit selection", "zoom to selection", "canvas", "navigator"]
+                : ["zoom", "canvas", "navigator"],
             onSelect: () => {
               closeMenu();
               editor.viewport.navigate(id);

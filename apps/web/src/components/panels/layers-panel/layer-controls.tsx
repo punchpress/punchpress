@@ -3,22 +3,12 @@ import { ChevronsIcon } from "@/components/icons/navigation";
 import { selectTriggerVariants } from "@/components/ui/select-styles";
 import { useEditor } from "@/editor-react/use-editor";
 import { useEditorValue } from "@/editor-react/use-editor-value";
+import { layerControlTarget } from "./layer-control-target";
 import { LayerPercentage } from "./layer-percentage";
 
 export const LayerControls = () => {
   const editor = useEditor();
-  const node = useEditorValue((e) =>
-    e.nodes.activeLayerId && e.nodes.isLocked(e.nodes.activeLayerId)
-      ? null
-      : e.nodes.activeLayer
-  );
-  const isVectorChild = useEditorValue((e) =>
-    node ? e.nodes.get(node.parentId)?.type === "vector" : false
-  );
-  const target =
-    !isVectorChild && node && node.type !== "empty" && node.type !== "artboard"
-      ? node
-      : null;
+  const target = useEditorValue(layerControlTarget);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_minmax(78px,34%)] items-center gap-1.5 px-2.5 pt-1 pb-2">
       <div className="relative flex min-w-0">

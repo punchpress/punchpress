@@ -51,7 +51,9 @@ const StandaloneEditor = () => {
       editor={activeEditor}
     >
       <PerformanceProvider>
-        <DesktopNativeMenuBridge isHome={isHome} />
+        {window.electron?.editorCommands && (
+          <DesktopNativeMenuBridge isHome={isHome} />
+        )}
         <DesktopAgentBridge isHome={isHome} />
         {!isHome && <PerformanceHudHost />}
         {roomLink ? (

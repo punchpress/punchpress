@@ -30,6 +30,7 @@ import { useEditor } from "@/editor-react/use-editor";
 import { useFocusedEditorKeyDown } from "@/embed/use-focused-editor-key-down";
 import { round } from "@/lib/math";
 import type { Asset, ImportedAsset } from "@/platform/assets/magnific-assets";
+import { useWorkspaceCommand } from "@/platform/desktop-menu/use-workspace-command";
 import { createImageNodeFromDataUrl } from "@/platform/image-import";
 import { shouldIgnoreGlobalShortcutTarget } from "@/platform/shortcut-target";
 import {
@@ -111,6 +112,11 @@ export const CommandMenu = () => {
     setView("assets");
   }, [reset]);
 
+  useWorkspaceCommand((action) => {
+    if (action !== "assets" && action !== "commands") return;
+    if (action === "assets") openAssets();
+    setOpen(true);
+  });
   const commandGroups = useMemo(
     () =>
       open ? getCommandGroups(editor, { closeMenu, openAssets }, panels) : [],

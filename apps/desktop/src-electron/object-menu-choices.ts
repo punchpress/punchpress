@@ -1,5 +1,5 @@
 import type {
-  DesktopAppMenuState,
+  DesktopEditorMenuState,
   DesktopEditorCommand,
   DesktopMenuChoiceState,
   DesktopVectorCompoundOperation,
@@ -150,7 +150,7 @@ export const isSubmenuEnabled = (submenu: MenuItemConstructorOptions[]) => {
 
 export const buildObjectChoiceSubmenus = (
   objectMenuState: Pick<
-    DesktopAppMenuState,
+    DesktopEditorMenuState,
     "compoundOperation" | "vectorStyle"
   >,
   sendEditorCommand: (command: DesktopEditorCommand) => void

@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import { EditIcon } from "@/components/icons/editing";
 import { HomeIcon } from "@/components/icons/navigation";
 import { MenuGroup, MenuItem, MenuSeparator } from "@/components/ui/menu";
+import { useWorkspaceCommand } from "@/platform/desktop-menu/use-workspace-command";
 import { loadSettingsDialog } from "@/platform/idle-prefetch";
 import { useWindowEvent } from "@/platform/use-window-event";
 import type { PunchRecentDocument } from "@/platform/web-document-files";
@@ -31,6 +32,24 @@ interface DocumentMenuProps {
 export const DocumentMenu = ({ documentCommands }: DocumentMenuProps) => {
   const { isHome, focusTab, roomEditor } = useWorkspace();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [section, setSection] = useState<string>();
+  useWorkspaceCommand((action) => {
+    const sections = {
+      settings: undefined,
+      shortcuts: "Shortcuts",
+      diagnostics: "Diagnostics",
+      destinations: "Send To",
+    };
+    if (
+      action === "settings" ||
+      action === "shortcuts" ||
+      action === "diagnostics" ||
+      action === "destinations"
+    ) {
+      setSection(sections[action]);
+      setIsSettingsOpen(true);
+    }
+  });
   useWindowEvent("keydown", (event) => {
     if (
       (event.metaKey || event.ctrlKey) &&
@@ -93,7 +112,11 @@ export const DocumentMenu = ({ documentCommands }: DocumentMenuProps) => {
       {isSettingsOpen && (
         <Suspense fallback={null}>
           <LazySettingsDialog
-            onOpenChange={setIsSettingsOpen}
+            initialSection={section}
+            onOpenChange={(open) => {
+              if (!open) setSection(undefined);
+              setIsSettingsOpen(open);
+            }}
             open={isSettingsOpen}
           />
         </Suspense>

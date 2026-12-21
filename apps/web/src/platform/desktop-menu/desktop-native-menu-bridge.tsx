@@ -4,20 +4,15 @@ import {
   isInputElement,
   shouldIgnoreGlobalShortcutTarget,
 } from "@punchpress/engine";
-import { useEffect, useEffectEvent } from "react";
+import { useEffectEvent } from "react";
 import { useContainer } from "@/embed/container-context";
 import { isEditorModalBlocking } from "@/embed/use-editor-modal-blocking";
 import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
 import { useMergeCurves } from "../../components/editor/merge-curves-confirmation";
 import { runSelectCommand } from "../../components/pixel-selection/select-commands";
 import { useEditor } from "../../editor-react/use-editor";
-import { useEditorSurfaceValue } from "../../editor-react/use-editor-surface-value";
-import { useEditorValue } from "../../editor-react/use-editor-value";
 import { getDesktopCompoundVectorSelection } from "./desktop-native-menu-compound";
-import {
-  getDesktopAppMenuState,
-  getPixelSelectionCommandState,
-} from "./desktop-native-menu-state";
+import { useNativeWorkspace } from "./use-native-workspace";
 
 const handleHistoryCommand = (
   editor: Editor,
@@ -141,20 +136,6 @@ const handleSelectionCommand = (
     return true;
   }
 
-  if (command.action === "alpha-lock") {
-    editor.nodes.toggleAlphaLock();
-    return true;
-  }
-  if (
-    command.action === "merge" ||
-    command.action === "merge-visible" ||
-    command.action === "stamp-visible" ||
-    command.action === "copy-merged" ||
-    command.action === "rasterize"
-  ) {
-    void editor.nodes.composite(command.action);
-    return true;
-  }
   if (command.action === "toggle-clipping") {
     editor.appearance.masks.toggleClipping();
     return true;
@@ -169,30 +150,19 @@ export const DesktopNativeMenuBridge = ({ isHome }: { isHome: boolean }) => {
   const editor = useEditor();
   const container = useContainer();
   const mergeCurves = useMergeCurves();
-  const menuStateJson = useEditorValue((editor, state) =>
-    !isHome && window.electron?.appMenu
-      ? JSON.stringify(getDesktopAppMenuState(editor, state.selectedNodeIds))
-      : null
-  );
-
-  const pixelCommandsJson = useEditorSurfaceValue((activeEditor) =>
-    !isHome && window.electron?.appMenu
-      ? JSON.stringify(getPixelSelectionCommandState(activeEditor))
-      : null
-  );
-
-  useEffect(() => {
-    if (menuStateJson && pixelCommandsJson) {
-      window.electron?.appMenu?.updateState({
-        ...JSON.parse(menuStateJson),
-        pixelSelectionCommands: JSON.parse(pixelCommandsJson),
-      });
-    }
-  }, [menuStateJson, pixelCommandsJson]);
+  const runNativeCommand = useNativeWorkspace();
 
   const handleEditorCommand = useEffectEvent(
     (command: DesktopEditorCommand) => {
       const field = document.activeElement;
+      if (
+        command.type === "tab" &&
+        !isEditorModalBlocking(container) &&
+        !document.querySelector('[role="dialog"],[role="alertdialog"]')
+      ) {
+        runNativeCommand(command);
+        return;
+      }
       if (field && isInputElement(field)) {
         handleFieldCommand(field, command);
         return;
@@ -211,6 +181,7 @@ export const DesktopNativeMenuBridge = ({ isHome }: { isHome: boolean }) => {
         return;
       }
       if (
+        runNativeCommand(command) ||
         handleHistoryCommand(editor, command) ||
         handleViewCommand(editor, command) ||
         handlePixelSelectionCommand(editor, command) ||

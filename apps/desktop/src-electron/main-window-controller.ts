@@ -116,6 +116,11 @@ export const createMainWindowController = () => {
     isMainWindowRendererReady = false;
     mainWindow = nextWindow;
 
+    nextWindow.webContents.on("before-input-event", (_, input) => {
+      nextWindow.webContents.setIgnoreMenuShortcuts(
+        !input.control && !input.meta && !input.alt && input.key.length === 1
+      );
+    });
     nextWindow.webContents.setWindowOpenHandler(({ url }) => {
       if (isAllowedExternalUrl(url)) {
         void shell.openExternal(url);

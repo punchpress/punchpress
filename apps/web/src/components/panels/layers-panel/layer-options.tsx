@@ -2,8 +2,10 @@ import { layerColorSchema, type NodeDocument } from "@punchpress/punch-schema";
 import { SwatchesIcon } from "@/components/icons/color";
 import { LockIcon, UnlockIcon } from "@/components/icons/layers";
 import { FitIcon } from "@/components/icons/navigation";
+import { fitSelectionShortcut } from "@/components/layouts/studio/navigation-commands";
 import {
   ContextMenuItem,
+  ContextMenuShortcut,
   ContextMenuSub,
   ContextMenuSubTrigger,
   ContextMenuSubPopup,
@@ -72,10 +74,12 @@ export const LayerMenuOptions = ({ node }: { node: NodeDocument }) => {
   return (
     <>
       <ContextMenuItem
+        aria-keyshortcuts="Shift+2"
         onClick={() => editor.viewport.navigate("selection", ids)}
       >
         <LayerGlyph icon={FitIcon} strokeWidth={1.7} />
-        {multiple ? "Zoom to selection" : "Zoom to layer"}
+        <span>{multiple ? "Zoom to selection" : "Zoom to layer"}</span>
+        <ContextMenuShortcut>{fitSelectionShortcut}</ContextMenuShortcut>
       </ContextMenuItem>
       <ContextMenuItem onClick={() => editor.nodes.lockLayers(ids)}>
         <LayerGlyph icon={LockIcon} strokeWidth={1.7} />

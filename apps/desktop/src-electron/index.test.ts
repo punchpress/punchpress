@@ -448,6 +448,54 @@ describe("desktop index bootstrap", () => {
     });
   });
 
+  test("routes the active document's zoom, layer and panel commands", async () => {
+    await importDesktopIndex();
+    await flushTasks();
+    const window = createdWindows[0];
+    const menu = (name: string) =>
+      buildFromTemplateMock.mock.calls
+        .at(-1)?.[0]
+        .find((item) => item.label === name)?.submenu;
+    expect(menu("File")?.find((item) => item.label === "Save")?.enabled).toBe(
+      false
+    );
+    ipcHandlers.get(APP_MENU_STATE_CHANNEL)?.(
+      { sender: window.webContents },
+      {
+        workspace: {
+          tabs: [],
+          tools: [],
+          targets: [],
+          navigator: true,
+        },
+        editor: {
+          actions: { selection: { enabled: true }, group: { enabled: false } },
+        },
+      }
+    );
+    await flushTasks();
+    const zoom = menu("View")?.find((item) => item.label === "Zoom")?.submenu;
+    const fit = zoom?.find((item) => item.accelerator === "Shift+2");
+    expect(fit?.enabled).toBe(true);
+    fit?.click?.();
+    expect(window.webContents.send).toHaveBeenCalledWith(
+      EDITOR_COMMAND_CHANNEL,
+      { type: "action", action: "selection" }
+    );
+    expect(
+      menu("Layer")?.find((item) => item.label === "Group Layers")?.enabled
+    ).toBe(false);
+    const navigator = menu("Window")?.find(
+      (item) => item.label === "Navigator"
+    );
+    expect(navigator?.checked).toBe(true);
+    navigator?.click?.();
+    expect(window.webContents.send).toHaveBeenCalledWith(
+      EDITOR_COMMAND_CHANNEL,
+      { type: "panel", action: "navigator" }
+    );
+  });
+
   test("rebuilds the native object menu from renderer state and routes editor commands back", async () => {
     await importDesktopIndex();
     await flushTasks();
@@ -459,37 +507,39 @@ describe("desktop index bootstrap", () => {
         sender: mainWindow.webContents,
       },
       {
-        canDelete: true,
-        canFlip: true,
-        canJoinCurves: false,
-        compoundOperation: {
-          enabled: true,
-          isMixed: false,
-          value: "unite",
-        },
-        canMakeCompoundPath: true,
-        canMergeCurves: false,
-        canReleaseCompoundPath: false,
-        canSeparateCurves: false,
-        clippingAction: null,
-        selectedNodeType: "vector",
-        selectionKind: "single",
-        snappingEnabled: false,
-        vectorStyle: {
-          fillRule: {
+        editor: {
+          canDelete: true,
+          canFlip: true,
+          canJoinCurves: false,
+          compoundOperation: {
             enabled: true,
             isMixed: false,
-            value: "evenodd",
+            value: "unite",
           },
-          strokeLineCap: {
-            enabled: true,
-            isMixed: false,
-            value: "round",
-          },
-          strokeLineJoin: {
-            enabled: true,
-            isMixed: true,
-            value: null,
+          canMakeCompoundPath: true,
+          canMergeCurves: false,
+          canReleaseCompoundPath: false,
+          canSeparateCurves: false,
+          clippingAction: null,
+          selectedNodeType: "vector",
+          selectionKind: "single",
+          snappingEnabled: false,
+          vectorStyle: {
+            fillRule: {
+              enabled: true,
+              isMixed: false,
+              value: "evenodd",
+            },
+            strokeLineCap: {
+              enabled: true,
+              isMixed: false,
+              value: "round",
+            },
+            strokeLineJoin: {
+              enabled: true,
+              isMixed: true,
+              value: null,
+            },
           },
         },
       }
@@ -530,9 +580,9 @@ describe("desktop index bootstrap", () => {
         return item.label === "Subtract";
       }
     );
-    const deleteItem = objectMenu?.submenu?.find(
-      (item) => item.label === "Delete"
-    );
+    const deleteItem = template
+      .find((menu) => menu.label === "Layer")
+      ?.submenu?.find((item) => item.label === "Delete Layers");
     const fillRuleMenu = objectMenu?.submenu?.find(
       (item) => item.label === "Fill Rule"
     );
@@ -547,8 +597,7 @@ describe("desktop index bootstrap", () => {
       "Flip Horizontal",
       "Flip Vertical",
       "---",
-      "Layer operations",
-      "Create Clipping Mask",
+      "Convert Shape to Path",
       "---",
       "Merge Curves",
       "Separate Curves",
@@ -561,8 +610,6 @@ describe("desktop index bootstrap", () => {
       "Fill Rule",
       "Stroke Cap",
       "Stroke Join",
-      "---",
-      "Delete",
     ]);
     expect(makeCompoundPathItem?.enabled).toBe(true);
     expect(releaseCompoundPathItem?.enabled).toBe(false);

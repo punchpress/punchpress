@@ -4,6 +4,8 @@ import {
   getDesktopAppMenuState,
   getPixelSelectionCommandState,
 } from "../../src/platform/desktop-menu/desktop-native-menu-state";
+import { getEditorActions } from "../../src/platform/desktop-menu/editor-actions";
+import { getEditorChoices } from "../../src/platform/desktop-menu/editor-choices";
 
 const createShapeNode = (id: string) => {
   return {
@@ -27,6 +29,33 @@ const createShapeNode = (id: string) => {
 };
 
 describe("desktop native menu state", () => {
+  test("layer commands and choices follow the current selection", () => {
+    const editor = new Editor();
+    editor
+      .getState()
+      .loadNodes([createShapeNode("one"), createShapeNode("two")]);
+    editor.selection.select("one");
+    const actions = () => getEditorActions(editor);
+    expect(actions().selection).toMatchObject({
+      enabled: true,
+      label: "Zoom to Layer",
+    });
+    expect(actions().group.enabled).toBe(false);
+    editor.nodes.selectLayerRows(["one", "two"]);
+    expect(actions().selection.label).toBe("Zoom to Selection");
+    expect(actions().group.enabled).toBe(true);
+    getEditorChoices(editor)
+      .color.find((entry) => entry.value === "blue")
+      ?.run();
+    expect(editor.nodes.get("one")?.layerColor).toBe("blue");
+    expect(editor.nodes.get("two")?.layerColor).toBe("blue");
+    actions().group.run();
+    expect(actions().ungroup.enabled).toBe(true);
+    actions()["clear-layers"].run();
+    expect(actions().selection.enabled).toBe(false);
+    expect(getEditorChoices(editor).color).toHaveLength(0);
+  });
+
   test("does not expose path editing as a native menu command", () => {
     const editor = new Editor();
     const shapeNode = createShapeNode("shape-node");

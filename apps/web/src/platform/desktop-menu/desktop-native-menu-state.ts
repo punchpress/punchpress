@@ -1,5 +1,5 @@
 import type {
-  DesktopAppMenuState,
+  DesktopEditorMenuState,
   DesktopMenuChoiceState,
   DesktopPixelSelectionCommand,
   DesktopVectorCompoundOperation,
@@ -45,7 +45,10 @@ export const getPixelSelectionCommandState = (editor: Editor) =>
 export const getDesktopAppMenuState = (
   editor: Editor,
   selectedNodeIds: string[]
-): Omit<DesktopAppMenuState, "pixelSelectionCommands"> => {
+): Omit<
+  DesktopEditorMenuState,
+  "pixelSelectionCommands" | "actions" | "choices"
+> => {
   const selectionProperties =
     editor.selection.getPropertiesSnapshot(selectedNodeIds).selectionProperties;
   const selectedNode = selectionProperties.selectedNode;
@@ -85,7 +88,8 @@ export const getDesktopAppMenuState = (
     canSeparateCurves: editor.document.paths.canSeparateCurves(selectedNodeIds),
     clippingAction: editor.appearance.masks.getClippingAction(selectedNodeIds),
     selectedNodeType:
-      (selectedNode?.type as DesktopAppMenuState["selectedNodeType"]) || null,
+      (selectedNode?.type as DesktopEditorMenuState["selectedNodeType"]) ||
+      null,
     selectionKind: selectionProperties.selectionKind,
     snappingEnabled: editor.selection.snappingEnabled,
     vectorStyle:

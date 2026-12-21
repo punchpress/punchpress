@@ -59,7 +59,79 @@ export interface DesktopVectorStyleMenuState {
   strokeLineJoin: DesktopMenuChoiceState<DesktopVectorStrokeLineJoin> | null;
 }
 
+type DesktopAction =
+  | "in"
+  | "out"
+  | "all"
+  | "selection"
+  | "frame"
+  | "actual"
+  | "new-layer"
+  | "artboard"
+  | "duplicate"
+  | "via-cut"
+  | "group"
+  | "ungroup"
+  | "front"
+  | "back"
+  | "visibility"
+  | "lock"
+  | "convert"
+  | "clear-layers"
+  | "mask-reveal"
+  | "mask-hide"
+  | "mask-selection"
+  | "mask-transparency"
+  | "mask-apply"
+  | "mask-enable"
+  | "mask-link"
+  | "mask-invert"
+  | "mask-delete"
+  | "vector-reveal"
+  | "vector-hide"
+  | "vector-path"
+  | "vector-delete"
+  | "merge"
+  | "merge-visible"
+  | "stamp-visible"
+  | "copy-merged"
+  | "rasterize"
+  | "alpha-lock"
+  | "swap"
+  | "reset"
+  | "edit-text"
+  | "reset-tracking"
+  | "resolved";
+
+interface MenuActionState {
+  enabled: boolean;
+  checked?: boolean;
+  label?: string;
+}
+
 export interface DesktopAppMenuState {
+  editor: DesktopEditorMenuState | null;
+  workspace: {
+    layers: boolean;
+    inspector: boolean;
+    navigator: boolean;
+    assets: boolean;
+    closable: boolean;
+    tabs: { id: string; title: string; active: boolean }[];
+    tools: {
+      key: string;
+      label: string;
+      shortcut: string;
+      isActive: boolean;
+    }[][];
+    targets: { id: string; label: string }[];
+  };
+}
+type Choice = "blend" | "color" | "warp" | "size";
+
+export interface DesktopEditorMenuState {
+  choices: Record<Choice, { label: string; checked: boolean; value: string }[]>;
+  actions: Record<DesktopAction, MenuActionState>;
   canDelete: boolean;
   canFlip: boolean;
   canJoinCurves: boolean;
@@ -77,6 +149,23 @@ export interface DesktopAppMenuState {
 }
 
 export type DesktopEditorCommand =
+  | { type: "choice"; key: Choice; value: string }
+  | { type: "action"; action: DesktopAction }
+  | { type: "panel"; action: "layers" | "inspector" | "navigator" }
+  | { type: "tool" | "tab" | "send-to"; id: string }
+  | {
+      type: "workspace";
+      action:
+        | "close"
+        | "next"
+        | "previous"
+        | "commands"
+        | "assets"
+        | "settings"
+        | "shortcuts"
+        | "diagnostics"
+        | "destinations";
+    }
   | { action: "redo" | "undo"; type: "history" }
   | { action: "select-all"; type: "edit" }
   | { action: "toggle-snapping"; type: "view" }
@@ -95,13 +184,7 @@ export type DesktopEditorCommand =
         | "merge-curves"
         | "release-compound-path"
         | "separate-curves"
-        | "toggle-clipping"
-        | "merge"
-        | "merge-visible"
-        | "stamp-visible"
-        | "copy-merged"
-        | "rasterize"
-        | "alpha-lock";
+        | "toggle-clipping";
       type: "selection";
     }
   | {

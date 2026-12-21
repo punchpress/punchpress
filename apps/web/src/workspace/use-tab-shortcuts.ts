@@ -1,4 +1,5 @@
 import { useFocusedEditorKeyDown } from "@/embed/use-focused-editor-key-down";
+import { useWorkspaceCommand } from "@/platform/desktop-menu/use-workspace-command";
 import { shouldIgnoreGlobalShortcutTarget } from "@/platform/shortcut-target";
 import { useWorkspace } from "./use-workspace";
 
@@ -15,9 +16,16 @@ export const useTabShortcuts = (closeTab: (id: string) => void) => {
       return;
 
     event.preventDefault();
+    if (action !== "close" || !event.repeat) run(action);
+  });
+  useWorkspaceCommand((action) => {
+    if (action === "close" || action === "previous" || action === "next")
+      run(action);
+  });
+  function run(action: NonNullable<ReturnType<typeof tabShortcut>>) {
     if (action === "close") {
       const active = tabs.find((tab) => tab.isActive && tab.isClosable);
-      if (active && !event.repeat) closeTab(active.id);
+      if (active) closeTab(active.id);
       return;
     }
 
@@ -25,7 +33,7 @@ export const useTabShortcuts = (closeTab: (id: string) => void) => {
     const active = documents.findIndex((tab) => tab.isActive);
     const target = documents.at(tabIndex(action, active, documents.length));
     if (target && !target.isActive) focusTab(target.id);
-  });
+  }
 };
 
 const tabShortcut = (event: KeyboardEvent) => {

@@ -1,4 +1,3 @@
-import type { Editor } from "@punchpress/engine";
 import type { WarpDocument } from "@punchpress/punch-schema";
 import { Icon as GlyphView } from "@/components/icons/icon";
 import { EditPathIcon } from "@/components/icons/paths";
@@ -17,6 +16,7 @@ import { clamp, toNumber } from "@/lib/math";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { FieldPair, FieldRow } from "./field-primitives";
+import { startWarpPathEditing } from "./text-warp";
 
 const CIRCLE_RADIUS_RANGE = { min: 1, max: 5000 };
 const CIRCLE_SWEEP_RANGE = { min: -360, max: 360 };
@@ -27,12 +27,6 @@ const FINITE_NUMBER_RANGE = {
   max: Number.POSITIVE_INFINITY,
 };
 const formatWarpValue = (value: number) => value.toString();
-
-export const startWarpPathEditing = (editor: Editor, nodeId: string) => {
-  if (editor.tools.pathEditing.start(nodeId)) {
-    editor.tools.setActive("node");
-  }
-};
 
 export const TextWarpKindFields = ({
   disabled,

@@ -26,11 +26,15 @@ import {
   sections,
 } from "./settings/settings-sections";
 
-const SettingsPage = () => {
+const SettingsPage = ({ initialSection }: { initialSection?: string }) => {
   const available = sections.filter(
     (section) => !section.available || section.available()
   );
-  const [active, setActive] = useState(() => lastSection(available));
+  const [active, setActive] = useState(
+    () =>
+      available.find((section) => section.label === initialSection) ??
+      lastSection(available)
+  );
   const body = useRef<HTMLElement>(null);
   const [revision, setRevision] = useState(0);
   const search = useRef<HTMLInputElement>(null);
@@ -179,8 +183,10 @@ const SettingsPage = () => {
 };
 export const SettingsDialog = ({
   open,
+  initialSection,
   onOpenChange,
 }: {
+  initialSection?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) => {
@@ -247,7 +253,7 @@ export const SettingsDialog = ({
         }}
       >
         <SettingsNavigation.Provider value={actions}>
-          <SettingsPage />
+          <SettingsPage initialSection={initialSection} />
         </SettingsNavigation.Provider>
       </DialogPopup>
       {prompt}

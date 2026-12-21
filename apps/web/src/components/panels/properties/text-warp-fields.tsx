@@ -9,30 +9,17 @@ import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { usePerformanceRenderCounter } from "../../../performance/use-performance-render-counter";
 import { FieldRow, Section } from "./field-primitives";
 import { useSectionLook } from "./section-look";
-import {
-  startWarpPathEditing,
-  TextWarpKindFields,
-} from "./text-warp-kind-fields";
+import { setTextWarp, textWarpState } from "./text-warp";
+import { TextWarpKindFields } from "./text-warp-kind-fields";
 import { warpIcons } from "./warp-icons";
 
 export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
   usePerformanceRenderCounter(PERF_COUNTERS.renderPanelPropertiesSection);
   const editor = useEditor();
   const isCard = useSectionLook() === "card";
-  const { warp, warpAvailable } = useEditorValue((editor) => {
-    const rawNode = editor.nodes.get(nodeId);
-    const textNode = rawNode?.type === "text" ? rawNode : null;
-
-    return {
-      warp: textNode?.warp ?? null,
-      warpAvailable: Boolean(
-        textNode &&
-        editor.nodes.fonts.getAvailability(textNode.font) === "available" &&
-        editor.nodes.fonts.getPreviewState(textNode.font) === "ready"
-      ),
-    };
-  });
-
+  const { warp, warpAvailable } = useEditorValue((editor) =>
+    textWarpState(editor, nodeId)
+  );
   if (!warp) {
     return null;
   }
@@ -42,21 +29,9 @@ export const TextWarpFields = ({ nodeId }: { nodeId: string }) => {
     <IconSegmentedControl
       className={isCard ? "grid-cols-4" : "grid-cols-3"}
       disabled={!warpAvailable}
-      onValueChange={(values) => {
-        const nextKind = values[0] ?? "none";
-        editor.nodes.updateSelected({
-          warp: editor.nodes.getDefaultWarp(nextKind, editor.nodes.get(nodeId)),
-        });
-
-        if (nextKind === "circle") {
-          startWarpPathEditing(editor, node.id);
-          return;
-        }
-
-        if (editor.tools.pathEditing.isActive(node.id)) {
-          editor.tools.pathEditing.stop();
-        }
-      }}
+      onValueChange={(values) =>
+        setTextWarp(editor, nodeId, values[0] ?? "none")
+      }
       value={node.warp.kind === "none" ? [] : [node.warp.kind]}
       variant="unframed"
     >

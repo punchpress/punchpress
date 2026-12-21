@@ -63,6 +63,7 @@ export type {
 } from "./document-types";
 export type {
   DesktopAppMenuState,
+  DesktopEditorMenuState,
   DesktopDocumentCommand,
   DesktopEditorCommand,
   DesktopMenuChoiceState,

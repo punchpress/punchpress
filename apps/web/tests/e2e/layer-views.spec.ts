@@ -319,7 +319,7 @@ test(
     );
     await halo.click({ button: "right" });
     await expect(
-      page.getByText("Zoom to selection", { exact: true })
+      page.getByRole("menuitem", { name: /Zoom to selection Shift\s*2/ })
     ).toBeVisible();
     await page.getByText("Color label", { exact: true }).hover();
     await page.getByRole("menuitemradio", { name: "Blue" }).click();
@@ -448,7 +448,7 @@ test(
     await expect(close).toHaveCount(0);
     await label.click({ button: "right" });
     await expect(
-      page.getByText("Zoom to layer", { exact: true })
+      page.getByRole("menuitem", { name: /Zoom to layer Shift\s*2/ })
     ).toBeVisible();
     expect(
       await page
