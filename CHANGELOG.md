@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.26.0 - 2026-12-20
+
+- The Navigator replaces the zoom controls in the bottom-right corner. Drag the outlined rectangle to pan or click anywhere on the map to jump there.
+- Press Shift+1 to fit all artwork, Shift+2 to fit your selection or Shift+3 to fit the active Frame. The view glides into place. Press Shift+0 for actual size.
+- Drag with the middle mouse button to pan without switching tools. Pinch to zoom around the pointer, or use = and - to zoom in steps.
+- Fine brush strokes stay visible after you lift the brush and reopen the document. Brush and Eraser respect the crop on layers inside a Frame.
+- Undo and Redo keep your Brush or Eraser active so you can keep painting.
+
 ## v0.25.0 - 2026-12-17
 
 - Turn an image into editable vector paths from **Properties → Vectorize**. Compare the original and trace side by side, recolor individual inks and apply the result in one undoable step.
