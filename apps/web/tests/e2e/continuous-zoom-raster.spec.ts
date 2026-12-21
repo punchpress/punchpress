@@ -3,7 +3,7 @@ import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor, loadDocument, setViewport } from "./helpers/editor";
 import { decodePng } from "./helpers/png";
 
-// Continuous zoom (pinch, ctrl-wheel, zoom scrub) hints the top-level art
+// Continuous zoom (pinch, ctrl-wheel) hints the top-level art
 // roots for raster reuse and removes the hints when it ends or is
 // interrupted; after it settles, the canvas matches an exact render at the
 // same camera.
@@ -343,21 +343,28 @@ test(
 );
 
 test(
-  "the zoom scrub reuses raster until release",
+  "WebKit pinch reuses raster until the gesture ends",
   { tag: ["@raster", "@workspace"] },
   async ({ page }) => {
-    const control = page.getByRole("slider", { name: "Canvas zoom" });
-    const box = await control.boundingBox();
-    const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
-    const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
-
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x + 40, y, { steps: 4 });
-
-    expect((await readReuse(page)).owner).toBe("scrub");
-
-    await page.mouse.up();
+    const gesture = (type: string, scale: number) =>
+      page.locator(".canvas-host").evaluate(
+        (host, input) =>
+          host.dispatchEvent(
+            Object.assign(
+              new Event(input.type, { cancelable: true, bubbles: true }),
+              {
+                clientX: 500,
+                clientY: 350,
+                scale: input.scale,
+              }
+            )
+          ),
+        { type, scale }
+      );
+    await gesture("gesturestart", 1);
+    await gesture("gesturechange", 1.2);
+    expect((await readReuse(page)).owner).toBe("pinch");
+    await gesture("gestureend", 1.2);
 
     expect(await readReuse(page)).toEqual({
       hinted: [],

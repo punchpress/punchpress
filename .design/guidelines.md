@@ -71,9 +71,10 @@ controls, and `--surface-radius` (8px) for floating surfaces.
 - Use `Progress` for tasks with a known percentage. Pass a value from 0 to 100
   and an accessible label. The rounded bar uses the information color and
   skips its fill transition when reduced motion is enabled.
-- The selection toolbar (the `Toolbar` primitive) and the Studio tool rail and
-  zoom dock (`Rail`) share the `--toolbar-radius` surface, `--toolbar-pad`, and
-  28px `icon-toolbar` buttons (`toolbar` for text actions).
+- The selection toolbar (the `Toolbar` primitive) and Studio tool rail (`Rail`)
+  share the `--toolbar-radius` surface, `--toolbar-pad`, and 28px `icon-toolbar`
+  buttons (`toolbar` for text actions).
+- The Navigator shows only the artwork and viewport outline directly on the canvas.
 - Layers rows read `--layer-row-height`, `--layer-indent`, and `--layer-icon`.
 
 Button sizes: `chrome` / `icon-chrome` (24px, the default), `toolbar` /

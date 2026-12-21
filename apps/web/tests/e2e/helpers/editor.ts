@@ -702,30 +702,15 @@ export const waitForSelectionHandles = async (page) => {
   return getSelectionSnapshot(page);
 };
 
-const getViewportZoom = async (page) => {
-  const dump = await getDebugDump(page);
+const scaleViewport = (page, factor: number) =>
+  page.evaluate((scale) => {
+    const { viewport } = window.__PUNCHPRESS_EDITOR__;
+    viewport.zoomTo(viewport.zoom * scale);
+  }, factor);
 
-  return dump.viewport.zoom;
-};
+export const zoomIn = (page, times = 1) => scaleViewport(page, 1.18 ** times);
 
-const clickZoomControl = async (page, name, times) => {
-  for (let index = 0; index < times; index += 1) {
-    const before = await getViewportZoom(page);
-
-    await page.getByRole("button", { name }).click();
-    await expect
-      .poll(async () => Math.abs((await getViewportZoom(page)) - before))
-      .toBeGreaterThan(0.001);
-  }
-};
-
-export const zoomIn = async (page, times = 1) => {
-  await clickZoomControl(page, "Zoom in", times);
-};
-
-export const zoomOut = async (page, times = 1) => {
-  await clickZoomControl(page, "Zoom out", times);
-};
+export const zoomOut = (page, times = 1) => scaleViewport(page, 1.18 ** -times);
 
 export const expectRectShift = (
   beforeRect,

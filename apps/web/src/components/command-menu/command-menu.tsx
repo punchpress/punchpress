@@ -6,6 +6,7 @@ import {
   ArrowUpIcon,
   ReturnIcon,
 } from "@/components/icons/navigation";
+import { useStudioPanels } from "@/components/layouts/studio/studio-panels";
 import { useAutocompleteFilter } from "@/components/ui/autocomplete";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,6 +42,7 @@ type CommandView = "commands" | "assets";
 
 export const CommandMenu = () => {
   const editor = useEditor();
+  const panels = useStudioPanels();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<CommandView>("commands");
   const [searchQuery, setSearchQuery] = useState("");
@@ -110,8 +112,9 @@ export const CommandMenu = () => {
   }, [reset]);
 
   const commandGroups = useMemo(
-    () => (open ? getCommandGroups(editor, { closeMenu, openAssets }) : []),
-    [closeMenu, editor, open, openAssets]
+    () =>
+      open ? getCommandGroups(editor, { closeMenu, openAssets }, panels) : [],
+    [closeMenu, editor, open, openAssets, panels]
   );
 
   const filterItem = useCallback(

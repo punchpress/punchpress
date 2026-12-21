@@ -2,6 +2,7 @@ import type { Editor } from "@punchpress/engine";
 import { MarqueeIcon } from "@/components/canvas/tool-glyphs";
 import { ImagesIcon } from "@/components/icons/documents";
 import { navigationCommands } from "../layouts/studio/navigation-commands";
+import type { useStudioPanels } from "../layouts/studio/studio-panels";
 import {
   canRunSelectCommand,
   runSelectCommand,
@@ -30,7 +31,8 @@ const canUseAssetSearch = () => {
 
 export const getCommandGroups = (
   editor: Editor,
-  { closeMenu, openAssets }: { closeMenu: () => void; openAssets: () => void }
+  { closeMenu, openAssets }: { closeMenu: () => void; openAssets: () => void },
+  panels: ReturnType<typeof useStudioPanels>
 ): CommandGroupModel[] =>
   [
     {
@@ -50,19 +52,34 @@ export const getCommandGroups = (
     },
     {
       value: "View",
-      items: navigationCommands
-        .filter(({ id }) => editor.viewport.canNavigate(id))
-        .map(({ id, icon, label, shortcut }) => ({
-          label,
-          icon,
-          shortcut,
-          value: "view-" + id,
-          keywords: ["zoom", "canvas", "navigator"],
-          onSelect: () => {
-            closeMenu();
-            editor.viewport.navigate(id);
-          },
-        })),
+      items: [
+        ...navigationCommands
+          .filter(({ id }) => editor.viewport.canNavigate(id))
+          .map(({ id, icon, label, shortcut }) => ({
+            label,
+            icon,
+            shortcut,
+            value: "view-" + id,
+            keywords: ["zoom", "canvas", "navigator"],
+            onSelect: () => {
+              closeMenu();
+              editor.viewport.navigate(id);
+            },
+          })),
+        ...(panels
+          ? [
+              {
+                label: panels.navigator ? "Hide Navigator" : "Show Navigator",
+                value: "toggle-navigator",
+                keywords: ["overview", "minimap", "canvas"],
+                onSelect: () => {
+                  closeMenu();
+                  panels.toggleNavigator();
+                },
+              },
+            ]
+          : []),
+      ],
     },
     ...["Select", "Edit", "Image"].map((group) => ({
       items: SELECT_COMMANDS.filter(

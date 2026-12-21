@@ -6,12 +6,12 @@ import {
   addArtboardToCurrentView,
 } from "../../canvas/canvas-tools";
 import { HistoryButtons } from "./history-buttons";
+import { Navigator } from "./navigator";
 import { Rail, RailSeparator } from "./rail";
 import { RailToolGroup } from "./rail-tool-group";
 import { ShowResolvedCommentsToggle } from "./show-resolved-comments-toggle";
 import { StudioColorWell } from "./studio-color-well";
 import { useToolItems } from "./use-tool-items";
-import { ZoomPill } from "./zoom-pill";
 
 export const StudioToolRail = () => (
   <div className="studio-dock pointer-events-none absolute inset-x-(--pane-inset) bottom-4 z-30 grid items-center">
@@ -22,7 +22,7 @@ export const StudioToolRail = () => (
       <HistoryButtons />
     </Rail>
     <ToolDock />
-    <ZoomPill />
+    <Navigator />
   </div>
 );
 

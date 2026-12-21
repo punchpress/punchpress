@@ -15,7 +15,9 @@ export const useFitArea = () => {
     observer.observe(host);
     for (const panel of host
       .closest("[data-designer-content]")
-      ?.querySelectorAll("aside, [data-titlebar], .studio-dock") ?? [])
+      ?.querySelectorAll(
+        "aside, [data-titlebar], .studio-dock, .navigator-map"
+      ) ?? [])
       observer.observe(panel);
     update();
     return () => observer.disconnect();

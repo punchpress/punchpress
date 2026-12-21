@@ -8,21 +8,14 @@ const getViewportZoom = (page) => {
 };
 
 test(
-  "rapid Zoom In clicks apply every requested zoom step",
+  "rapid Zoom In shortcuts apply every requested zoom step",
   { tag: ["@workspace"] },
   async ({ page }) => {
     await gotoEditor(page);
     await resetViewport(page);
 
-    const zoomIn = page.getByRole("button", { name: "Zoom in" });
-    const box = await zoomIn.boundingBox();
-
-    if (!box) {
-      throw new Error("Missing Zoom In control");
-    }
-
     for (let index = 0; index < 5; index += 1) {
-      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await page.keyboard.press("=");
     }
 
     await expect.poll(() => getViewportZoom(page)).toBeCloseTo(32, 2);
@@ -52,77 +45,6 @@ test(
 );
 
 test(
-  "dragging the zoom percentage horizontally scrubs zoom",
-  { tag: ["@workspace"] },
-  async ({ page }) => {
-    await gotoEditor(page);
-    await resetViewport(page);
-
-    const zoom = page.getByRole("slider", { name: "Canvas zoom" });
-    const box = await zoom.boundingBox();
-
-    if (!box) {
-      throw new Error("Missing canvas zoom scrub control");
-    }
-
-    const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-
-    await page.mouse.move(start.x, start.y);
-    await page.mouse.down();
-    await page.mouse.move(start.x + 120, start.y, { steps: 8 });
-    await page.mouse.up();
-
-    await expect.poll(() => getViewportZoom(page)).toBeCloseTo(2, 2);
-    await expect(zoom).toHaveAttribute("aria-valuenow", "200");
-    await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible();
-  }
-);
-
-test(
-  "a zoom scrub interrupted by window blur settles the camera",
-  { tag: ["@workspace"] },
-  async ({ page }) => {
-    await gotoEditor(page);
-    await resetViewport(page);
-
-    const zoom = page.getByRole("slider", { name: "Canvas zoom" });
-    const box = await zoom.boundingBox();
-
-    if (!box) {
-      throw new Error("Missing canvas zoom scrub control");
-    }
-
-    const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-
-    await page.mouse.move(start.x, start.y);
-    await page.mouse.down();
-    await page.mouse.move(start.x + 120, start.y, { steps: 8 });
-    await expect(zoom).toHaveAttribute("data-scrubbing", "true");
-
-    // The pointer is released outside the window: no pointer end arrives.
-    await page.evaluate(() => {
-      window.dispatchEvent(new Event("blur"));
-    });
-
-    await expect(zoom).not.toHaveAttribute("data-scrubbing", "true");
-    const settled = await page.evaluate(() => {
-      const editor = window.__PUNCHPRESS_EDITOR__;
-
-      return {
-        interacting: editor?.viewport.isInteracting,
-        live: editor?.viewport.zoom,
-        store: editor?.getState().viewport.zoom,
-      };
-    });
-
-    expect(settled.interacting).toBe(false);
-    expect(settled.store).toBe(settled.live);
-    expect(settled.live).toBeCloseTo(2, 2);
-    await page.mouse.up();
-  }
-);
-
-test(
   "Navigator pans without changing zoom and can refit the artwork",
   { tag: ["@workspace"] },
   async ({ page }) => {
@@ -139,21 +61,21 @@ test(
     const start = await camera();
     const box = await map.boundingBox();
     if (!box) throw new Error("Missing Navigator");
-    await page.mouse.move(box.x + 90, box.y + 55);
+    await page.mouse.move(box.x + box.width / 2 - 5, box.y + box.height / 2);
     await page.mouse.down();
     expect(await camera()).toEqual(start);
-    await page.mouse.move(box.x + 110, box.y + 55);
+    await page.mouse.move(box.x + box.width / 2 + 15, box.y + box.height / 2);
     await page.mouse.up();
     const moved = await camera();
     expect(moved.zoom).toBe(1);
     expect(moved.x).not.toBe(start.x);
-    await page.getByRole("button", { name: "Fit all" }).click();
+    await page.keyboard.press("Shift+Digit1");
     await expect.poll(async () => (await camera()).x).toBeCloseTo(start.x, 1);
   }
 );
 
 test(
-  "Navigator jumps, restores its collapsed state and honors reduced motion",
+  "Navigator jumps, remembers visibility and honors reduced motion",
   { tag: ["@workspace"] },
   async ({ page }) => {
     await gotoEditor(page);
@@ -167,7 +89,10 @@ test(
     await expect(map).toBeVisible();
     await page.keyboard.press("Shift+Digit0");
     const before = await page.locator("[data-navigator-view]").boundingBox();
-    await map.click({ position: { x: 116, y: 92 } });
+    const bounds = await map.boundingBox();
+    await map.click({
+      position: { x: bounds.width / 2, y: bounds.height * 0.8 },
+    });
     const after = await page.locator("[data-navigator-view]").boundingBox();
     expect(after.y).toBeGreaterThan(before.y);
     expect(await getViewportZoom(page)).toBe(1);
@@ -178,7 +103,12 @@ test(
         () => window.__PUNCHPRESS_EDITOR__.viewport.continuousZoom
       )
     ).toBeNull();
-    await page.getByRole("button", { name: "Collapse Navigator" }).click();
+    const runCommand = async (name: string) => {
+      await page.keyboard.press("ControlOrMeta+K");
+      await page.getByPlaceholder("Type a command or search...").fill(name);
+      await page.getByRole("option", { name }).click();
+    };
+    await runCommand("Hide Navigator");
     await expect(map).toHaveCount(0);
     await page.reload();
     await page.getByRole("button", { name: "Scratchpad", exact: true }).click();
@@ -187,7 +117,7 @@ test(
       .getByRole("button", { name: "Add artboard" })
       .click();
     await expect(map).toHaveCount(0);
-    await page.getByRole("button", { name: "Expand Navigator" }).click();
+    await runCommand("Show Navigator");
     await expect(map).toBeVisible();
   }
 );
@@ -258,15 +188,14 @@ test(
 );
 
 test(
-  "zoom options and command search share the keyboard stops",
+  "command search and shortcuts use the same zoom stops",
   { tag: ["@workspace"] },
   async ({ page }) => {
     await gotoEditor(page);
     await resetViewport(page);
     await page.keyboard.press("=");
     expect(await getViewportZoom(page)).toBe(2);
-    await page.getByRole("button", { name: "Zoom options" }).click();
-    await page.getByRole("menuitem", { name: /Actual size/ }).click();
+    await page.keyboard.press("Shift+Digit0");
     expect(await getViewportZoom(page)).toBe(1);
     await page.keyboard.press("ControlOrMeta+K");
     await page.getByPlaceholder("Type a command or search...").fill("zoom out");

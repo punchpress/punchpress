@@ -4,12 +4,26 @@ import { useEditor } from "@/editor-react/use-editor";
 import { useEditorValue } from "@/editor-react/use-editor-value";
 import { useEditorViewportValue } from "@/editor-react/use-editor-viewport-value";
 import { useFitArea } from "@/editor-react/use-fit-area";
+import { useNavigationAnnouncement } from "@/editor-react/use-navigation-announcement";
 import { useTargetEvent } from "@/platform/use-target-event";
+import { useStudioPanels } from "./studio-panels";
 
-const width = 208;
-const height = 120;
+const padding = 8;
 
-export const NavigatorPanel = () => {
+export const Navigator = () => {
+  const panels = useStudioPanels();
+  const announcement = useNavigationAnnouncement();
+  return (
+    <section aria-label="Navigator" className="studio-navigator">
+      {panels?.navigator !== false && <Overview />}
+      <span role="status" className="sr-only">
+        {announcement}
+      </span>
+    </section>
+  );
+};
+
+const Overview = () => {
   const editor = useEditor();
   useEditorValue((_, state) => state.nodes);
   const ids = editor.nodes
@@ -17,15 +31,16 @@ export const NavigatorPanel = () => {
     .filter((id) => editor.nodes.isEffectivelyVisible(id));
   const bounds = editor.selection.getBounds(ids);
   if (!bounds) return null;
-  const scale = Math.min(
-    (width - 24) / Math.max(1, bounds.maxX - bounds.minX),
-    (height - 24) / Math.max(1, bounds.maxY - bounds.minY)
-  );
+  const w = Math.max(1, bounds.maxX - bounds.minX);
+  const h = Math.max(1, bounds.maxY - bounds.minY);
+  const scale = Math.min(192 / w, 104 / h);
+  const width = Math.max(40, w * scale + 2 * padding);
+  const height = Math.max(40, h * scale + 2 * padding);
   const left = width / 2 - ((bounds.minX + bounds.maxX) * scale) / 2;
   const top = height / 2 - ((bounds.minY + bounds.maxY) * scale) / 2;
   return (
     <div
-      className="navigator-map bg-muted relative overflow-hidden rounded-md select-none"
+      className="navigator-map pointer-events-auto relative select-none"
       style={{ width, height }}
     >
       {ids.map((id) => {
@@ -34,9 +49,13 @@ export const NavigatorPanel = () => {
         if (!box) return null;
         return (
           <div
-            className="pointer-events-none absolute overflow-hidden [&_canvas]:size-full! [&_img]:size-full!"
+            className="pointer-events-none absolute overflow-hidden drop-shadow-sm [&_canvas]:size-full! [&_img]:size-full!"
             key={id}
             style={{
+              outline:
+                node?.type === "artboard"
+                  ? "1px solid var(--pane-border)"
+                  : undefined,
               backgroundColor:
                 node?.type === "artboard"
                   ? (node.background ?? "var(--background)")
@@ -51,20 +70,23 @@ export const NavigatorPanel = () => {
           </div>
         );
       })}
-      <ViewBox scale={scale} left={left} top={top} />
+      <ViewBox map={{ scale, left, top, width, height }} />
     </div>
   );
 };
 
 const ViewBox = ({
-  scale,
-  left,
-  top,
+  map,
 }: {
-  scale: number;
-  left: number;
-  top: number;
+  map: {
+    scale: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  };
 }) => {
+  const { scale, left, top, width, height } = map;
   const editor = useEditor();
   const area = useFitArea();
   const drag = useRef<{
@@ -136,7 +158,7 @@ const ViewBox = ({
       }}
     >
       <div
-        className="absolute cursor-grab rounded-[2px] border-2 border-(--canvas-selected) shadow-[0_0_0_500px_rgb(0_0_0/24%)] active:cursor-grabbing"
+        className="absolute cursor-grab rounded-[2px] border-2 border-(--canvas-selected) shadow-[0_0_0_1px_rgb(255_255_255/65%)] active:cursor-grabbing"
         data-navigator-view=""
         style={{
           left: startX,

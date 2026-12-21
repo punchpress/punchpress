@@ -1,3 +1,3 @@
-import { ZoomPill } from "@/components/layouts/studio/zoom-pill";
+import { Navigator } from "@/components/layouts/studio/navigator";
 
-export const Example = () => <ZoomPill />;
+export const Example = () => <Navigator />;

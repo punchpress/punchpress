@@ -13,17 +13,16 @@ read_when:
   device pixel). Browser page zoom is suppressed; trackpad pinch zooms around
   the pointer (momentum tail stays zoom, never pan); two-finger scroll and
   `Cmd/Ctrl+Option` wheel pan. Equal opposite pinch deltas restore the zoom
-  unless a limit intervenes. Drag the percentage horizontally to scrub
-  (120 px doubles or halves zoom), double-click for 100%, or use arrow keys
-  for fixed stops.
-- **Navigator:** The bottom-right preview shows visible artwork with the
-  unobscured viewport outlined. Drag inside the outline to pan from the grab
-  point or click outside to recenter. The map keeps its scale during navigation.
-  Collapsing it leaves zoom controls available and persists locally.
+  unless a limit intervenes. Use `=` and `-` for fixed zoom stops.
+- **Navigator:** The artwork and viewport outline sit directly on the canvas
+  at bottom right. Drag the outline to pan from the grab point or click
+  elsewhere on the map to recenter. The map keeps its scale during navigation.
+  **Hide Navigator** and **Show Navigator** in command search remember the
+  preference locally.
 - **Fit:** Fit all, selection and active Frame use the space between panels,
   title bar and dock. Explicit fits animate until interrupted by input.
   Reduced motion makes them instant. The active layer determines the Frame.
-  Commands are in Zoom options, the command menu and [keyboard shortcuts](../reference/keyboard-shortcuts.md#navigation).
+  Use command search or [keyboard shortcuts](../reference/keyboard-shortcuts.md#navigation).
 - **Pan (`H`, hold `Space` or middle-drag):** Moves viewport without dirtying document or
   history; works over transform chrome at consistent speed across zoom. Active
   panning takes precedence over every other cursor.

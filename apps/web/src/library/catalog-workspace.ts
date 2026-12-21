@@ -124,11 +124,11 @@ export const workspaceCatalog = [
   },
   {
     slug: "zoom",
-    title: "Zoom",
+    title: "Navigator",
     description:
-      "Drag the percentage to zoom or click it to open the Navigator. Drag on the overview to pan.",
+      "Drag the viewport outline to pan or click elsewhere on the artwork to jump.",
     group: "Workspace",
-    path: "layouts/studio/zoom-pill",
+    path: "layouts/studio/navigator",
     fixture: "shape",
   },
   {

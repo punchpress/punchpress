@@ -118,35 +118,39 @@ test(
 );
 
 test(
-  "the dock hugs its tools and stays clear of zoom across compact widths",
+  "the dock hugs its tools and stays clear of the Navigator",
   { tag: ["@selection", "@workspace"] },
   async ({ page }) => {
     await gotoEditor(page);
-    for (const width of [540, 690, 739, 740, 759, 760, 960]) {
+    await page.evaluate(() => {
+      const editor = window.__PUNCHPRESS_EDITOR__;
+      editor.nodes.addArtboard({ x: 0, y: 0 });
+      editor.nodes.addArtboard({ x: 12000, y: 0 });
+    });
+    await expect(
+      page.getByRole("img", { name: "Canvas overview" })
+    ).toBeVisible();
+    for (const width of [540, 690, 739, 740, 759, 760, 960, 1040, 1120, 1280]) {
       await page.setViewportSize({ width, height: 700 });
       const layout = await page
         .locator(".canvas-bottom-toolbar")
         .evaluate((dock) => {
           const rect = dock.getBoundingClientRect();
           const last = dock.lastElementChild.getBoundingClientRect();
-          const zoom = document
-            .querySelector(".studio-zoom")
+          const map = document
+            .querySelector(".navigator-map")
             .getBoundingClientRect();
           return {
             center: (rect.left + rect.right) / 2,
-            dockHeight: rect.height,
-            zoomHeight: zoom.height,
+            clear: rect.right < map.left || rect.top > map.bottom,
             endGap: rect.right - last.right,
-            right: rect.right,
-            zoomLeft: zoom.left,
-            zoomRight: zoom.right,
+            mapRight: map.right,
           };
         });
       expect(layout.center).toBeCloseTo(width / 2, 0);
-      expect(layout.zoomHeight).toBe(layout.dockHeight);
+      expect(layout.clear).toBe(true);
       expect(layout.endGap).toBeLessThanOrEqual(12);
-      expect(layout.right).toBeLessThan(layout.zoomLeft);
-      expect(layout.zoomRight).toBeLessThanOrEqual(width);
+      expect(layout.mapRight).toBeLessThanOrEqual(width);
     }
   }
 );

@@ -42,13 +42,13 @@ The web canvas integrates `react-infinite-viewer` with engine viewport state.
   presentation channel update on every change. The store's `viewport` only
   changes outside a viewport interaction; an interaction settles it once
   when it ends. An interaction is an explicit hold (`setViewportInteracting`,
-  used by zoom scrubs and scripted motion) or a gesture
+  used by Navigator drags and scripted motion) or a gesture
   (`setViewportGestureActive`, ended by the adapter's idle timer). Gesture
   idle never ends a hold; releasing a hold settles everything.
 - Discrete zoom commands preserve the center of the unobscured area.
   Document open and manual fit use 24 screen pixels of padding per edge,
   reduced for small windows. Explicit first-placement margins use world units.
-- `viewport.navigate` serves the Navigator, commands, shortcuts and layer
+- `viewport.navigate` serves commands, shortcuts and layer
   jumps. Fit flights interpolate center and scale along a van Wijk and Nuij
   path, hold camera publication and reuse raster until arrival or interruption.
   Direct input, reduced motion and startup fits never wait for a flight.
@@ -64,8 +64,7 @@ The web canvas integrates `react-infinite-viewer` with engine viewport state.
 
 ## Continuous Zoom
 
-- A continuous zoom is one trackpad pinch or ctrl-wheel burst, or a
-  zoom-control scrub. The engine owns its session
+- A continuous zoom is a trackpad pinch, ctrl-wheel burst or fit flight. The engine owns its session
   (`viewport/continuous-zoom.ts`): `beginContinuousZoom(owner)` returns a
   token, `endContinuousZoom(token, reason)` ignores stale tokens, and
   `interruptContinuousZoom(reason)` ends whatever is active. It is separate
@@ -83,8 +82,7 @@ The web canvas integrates `react-infinite-viewer` with engine viewport state.
 - Wheel events have no gesture end, so the wheel adapter ends reuse after
   two quiet frames: settle starts on the third frame after the last zoom
   event, and 60 Hz input on a 120 Hz display stays one burst. Sparse wheel
-  input can split one physical gesture into several bursts. The scrub ends
-  on pointer release.
+  input can split one physical gesture into several bursts.
 - Window blur, a hidden tab, viewer detach, any pointer-down, a drag
   preview, discrete zoom, and document or editing-state store changes
   interrupt reuse immediately.
