@@ -3,6 +3,7 @@ import { shouldIgnoreGlobalShortcutTarget } from "../../nodes";
 import { resolvePixelTarget } from "../../raster";
 import type { FlipAxis } from "../../selection";
 import { layerShortcut } from "./layer-shortcuts";
+import { navigationShortcut } from "./navigation-shortcuts";
 import {
   handleDeleteShortcutKeyDown,
   handlePathEditingEscapeShortcutKeyDown,
@@ -37,6 +38,7 @@ export const handleEditingShortcutKeyDown = (
 
   if (pixelEditShortcut(editor, event, key)) return true;
   if (layerShortcut(editor, event)) return true;
+  if (navigationShortcut(editor, event)) return true;
   if (isHistoryShortcut(event, key)) {
     event.preventDefault();
     if (event.shiftKey || key === "y") {
@@ -234,6 +236,7 @@ const handleFlipShortcutKeyDown = (editor: Editor, event: KeyboardEvent) => {
 
 export const handleKeyDown = (editor: Editor, event: KeyboardEvent) => {
   if (!editor.getIsFocused()) return;
+  editor.viewport.stopFlight();
   const key = event.key.toLowerCase();
   const command = isHistoryShortcut(event, key) ? "history" : undefined;
   if (shouldIgnoreGlobalShortcutTarget(event.target, command)) return;

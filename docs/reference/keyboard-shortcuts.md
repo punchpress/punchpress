@@ -26,6 +26,17 @@ read_when:
 
 Tool shortcuts do not fire with Meta, Ctrl, or Alt.
 
+## Navigation
+
+| Shortcut          | Action                          |
+| ----------------- | ------------------------------- |
+| `Shift+0`         | Actual size (100%)              |
+| `Shift+1`         | Fit all visible artwork         |
+| `Shift+2`         | Fit selection                   |
+| `Shift+3`         | Fit the active layer’s Frame    |
+| `=` / `-`         | Next larger / smaller zoom stop |
+| Middle mouse drag | Pan without switching tools     |
+
 ## Pixels and painting
 
 | Shortcut                  | Action                                                               |

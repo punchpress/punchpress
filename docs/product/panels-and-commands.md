@@ -40,6 +40,8 @@ active selection:
 ## Command Menu (`Cmd/Ctrl+K`)
 
 - Opens over the active workspace as a searchable list of command rows.
+- View commands include zoom steps, actual size and fitting visible artwork,
+  the selection or the active Frame when available.
 - Selecting a command executes it or switches to a custom command page (such as
   **Assets**, which displays a search bar and dense preview grid).
 - Switching to/from a command page clears the query; `Esc`, `Cmd/Ctrl+K`, or

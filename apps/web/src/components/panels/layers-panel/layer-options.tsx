@@ -72,9 +72,7 @@ export const LayerMenuOptions = ({ node }: { node: NodeDocument }) => {
   return (
     <>
       <ContextMenuItem
-        onClick={() =>
-          editor.viewport.scheduleFocus(ids, { padding: 64, maxZoom: 8 })
-        }
+        onClick={() => editor.viewport.navigate("selection", ids)}
       >
         <LayerGlyph icon={FitIcon} strokeWidth={1.7} />
         {multiple ? "Zoom to selection" : "Zoom to layer"}

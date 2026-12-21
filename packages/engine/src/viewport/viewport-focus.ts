@@ -15,6 +15,26 @@ import {
 } from "./viewport-fit";
 import { applyViewport } from "./viewport-move";
 
+const stops = [
+  MIN_ZOOM,
+  0.02,
+  0.04,
+  0.0625,
+  0.125,
+  0.25,
+  0.5,
+  1,
+  2,
+  4,
+  8,
+  16,
+  32,
+  64,
+  MAX_ZOOM,
+];
+
+const descendingStops = [...stops].reverse();
+
 export const zoomIn = (editor: Editor) => {
   const viewer = editor.viewerRef;
   if (!viewer) {
@@ -23,7 +43,7 @@ export const zoomIn = (editor: Editor) => {
 
   applyDiscreteZoom(
     editor,
-    clamp(editor.viewport.zoom * 1.18, MIN_ZOOM, MAX_ZOOM)
+    stops.find((stop) => stop > editor.viewport.zoom + 1e-9) ?? MAX_ZOOM
   );
 };
 
@@ -35,7 +55,8 @@ export const zoomOut = (editor: Editor) => {
 
   applyDiscreteZoom(
     editor,
-    clamp(editor.viewport.zoom / 1.18, MIN_ZOOM, MAX_ZOOM)
+    descendingStops.find((stop) => stop < editor.viewport.zoom - 1e-9) ??
+      MIN_ZOOM
   );
 };
 
@@ -49,7 +70,7 @@ export const zoomTo = (editor: Editor, zoom: number) => {
 };
 
 const applyDiscreteZoom = (editor: Editor, zoom: number) => {
-  const size = getViewportSize(editor);
+  const size = editor.getViewportFitArea?.() ?? getViewportSize(editor);
   const { x, y, zoom: currentZoom } = editor.viewport.getState();
 
   if (!size) {
@@ -57,9 +78,11 @@ const applyDiscreteZoom = (editor: Editor, zoom: number) => {
     return;
   }
 
+  const centerX = size.x + size.width / 2;
+  const centerY = size.y + size.height / 2;
   applyViewport(editor, {
-    x: x + size.width / 2 / currentZoom - size.width / 2 / zoom,
-    y: y + size.height / 2 / currentZoom - size.height / 2 / zoom,
+    x: x + centerX / currentZoom - centerX / zoom,
+    y: y + centerY / currentZoom - centerY / zoom,
     zoom,
   });
 };
@@ -75,13 +98,13 @@ const getViewportSize = (editor: Editor) => {
     typeof height === "number" &&
     height > 0
   ) {
-    return { height, width };
+    return { height, width, x: 0, y: 0 };
   }
 
   const rect = editor.hostRef?.getBoundingClientRect?.();
 
   return rect && rect.width > 0 && rect.height > 0
-    ? { height: rect.height, width: rect.width }
+    ? { height: rect.height, width: rect.width, x: 0, y: 0 }
     : null;
 };
 
@@ -206,6 +229,10 @@ export const focusCanvasBoundsInViewport = (
 
   applyViewport(
     editor,
-    getFittedViewport(bounds, getHostArea(editor.hostRef), options)
+    getFittedViewport(
+      bounds,
+      editor.getViewportFitArea?.() ?? getHostArea(editor.hostRef),
+      options
+    )
   );
 };

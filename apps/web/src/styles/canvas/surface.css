@@ -39,3 +39,8 @@
     image-rendering: pixelated;
   }
 }
+
+.canvas-host[data-middle-pan],
+.canvas-host[data-middle-pan] * {
+  cursor: grabbing !important;
+}

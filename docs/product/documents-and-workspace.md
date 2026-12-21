@@ -12,7 +12,7 @@ read_when:
 PunchPress has one layout (Studio): full-bleed canvas, top title bar (document
 menu, active title and file thumbnails, panel toggles, Export), floating collapsible Layers on
 the left, scrolling Properties on the right, bottom tool dock (grouped variants
-on hover/right-click), bottom-left Undo/Redo, and bottom-right Zoom/Navigator.
+on hover/right-click), bottom-left Undo/Redo, and a collapsible bottom-right Navigator with zoom controls.
 With nothing selected, Canvas shows snapping, artboard switcher/add, and missing
 fonts only. Open dialogs block conflicting editor commands.
 

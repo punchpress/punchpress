@@ -45,8 +45,13 @@ The web canvas integrates `react-infinite-viewer` with engine viewport state.
   used by zoom scrubs and scripted motion) or a gesture
   (`setViewportGestureActive`, ended by the adapter's idle timer). Gesture
   idle never ends a hold; releasing a hold settles everything.
-- Discrete zoom commands keep the viewport center fixed and publish
-  immediately.
+- Discrete zoom commands preserve the center of the unobscured area.
+  Document open and manual fit use 24 screen pixels of padding per edge,
+  reduced for small windows. Explicit first-placement margins use world units.
+- `viewport.navigate` serves the Navigator, commands, shortcuts and layer
+  jumps. Fit flights interpolate center and scale along a van Wijk and Nuij
+  path, hold camera publication and reuse raster until arrival or interruption.
+  Direct input, reduced motion and startup fits never wait for a flight.
 - Components that draw camera-dependent chrome (dot grid, artboard labels,
   raster sampling, pixel-grid gates, crop handles, selection overlays) read
   the live camera with `useEditorViewportValue`. Canvas itself does not

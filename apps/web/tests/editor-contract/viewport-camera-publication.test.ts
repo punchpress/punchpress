@@ -82,7 +82,7 @@ describe("viewport camera publication", () => {
     const presentations = countPresentations(editor);
     const { viewer } = mountViewer(editor);
 
-    expect(editor.viewport.zoom).toBeCloseTo(800 / (artboard.height + 320), 6);
+    expect(editor.viewport.zoom).toBeCloseTo((800 - 48) / artboard.height, 6);
     expect(presentations.count).toBe(1);
     expect(editor.viewport.getState()).toEqual(editor.getState().viewport);
 
@@ -238,4 +238,44 @@ describe("viewport camera publication", () => {
     expect(editor.getState().viewport).toEqual(editor.viewport.getState());
     expect(editor.getState().viewport.zoom).toBe(2);
   });
+});
+
+test("opposite pinch deltas restore the same camera and discrete zoom finds the next stop", () => {
+  const editor = new Editor();
+  mountViewer(editor);
+  editor.viewport.moveTo({ x: 15, y: -34, zoom: 0.38 });
+  for (const deltaY of [-10, 10]) {
+    editor.viewport.zoomFromWheel({ clientX: 370, clientY: 250, deltaY });
+  }
+  expect(editor.viewport.zoom).toBeCloseTo(0.38, 10);
+  expect(editor.viewport.x).toBeCloseTo(15, 1);
+  expect(editor.viewport.y).toBeCloseTo(-34, 1);
+  editor.viewport.zoomIn();
+  expect(editor.viewport.zoom).toBe(0.5);
+  editor.viewport.zoomOut();
+  expect(editor.viewport.zoom).toBe(0.25);
+});
+
+test("manual fit all and active frame use the same unobscured space as document open", () => {
+  const editor = new Editor();
+  const frame = createDefaultArtboardNode();
+  const child = createDefaultShapeNode("ellipse");
+  child.parentId = frame.id;
+  const { viewer } = mountViewer(editor);
+  editor.viewport.attach({
+    viewer,
+    host: editor.hostRef,
+    getFitArea: () => ({ x: 300, y: 60, width: 600, height: 640 }),
+  });
+  editor.document.load(createPunchFileFromNodes([frame, child]));
+  const opened = editor.viewport.getState();
+  expect(opened.zoom).toBeCloseTo((640 - 48) / frame.height, 6);
+  editor.selection.select(child.id);
+  editor.viewport.navigate("selection");
+  expect(editor.viewport.zoom).toBeGreaterThan(opened.zoom);
+  editor.viewport.navigate("frame");
+  expect(editor.viewport.getState()).toEqual(opened);
+  editor.viewport.zoomIn();
+  editor.viewport.navigate("all");
+  expect(editor.viewport.getState()).toEqual(opened);
 });

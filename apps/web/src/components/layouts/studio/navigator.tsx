@@ -1,122 +1,37 @@
-import { MinusIcon, PlusIcon } from "@/components/icons/editing";
+import { useRef } from "react";
 import { ThumbnailImage } from "@/components/panels/layers-panel/layer-thumbnail-frame";
-import { Button } from "@/components/ui/button";
-import { PopoverTitle } from "@/components/ui/popover";
 import { useEditor } from "@/editor-react/use-editor";
 import { useEditorValue } from "@/editor-react/use-editor-value";
 import { useEditorViewportValue } from "@/editor-react/use-editor-viewport-value";
-import { useElementSize } from "@/platform/use-element-size";
+import { useFitArea } from "@/editor-react/use-fit-area";
+import { useTargetEvent } from "@/platform/use-target-event";
+
+const width = 208;
+const height = 120;
 
 export const NavigatorPanel = () => {
   const editor = useEditor();
-  const ids = useEditorValue((e) =>
-    e.nodes
-      .getChildIds()
-      .filter((id: string) => e.nodes.isEffectivelyVisible(id))
-  ) as string[];
-  const zoom = useEditorViewportValue((e) => e.viewport.zoom);
-  return (
-    <>
-      <div className="flex items-center justify-between">
-        <PopoverTitle>Navigator</PopoverTitle>
-        <span className="text-muted-foreground tabular-nums">
-          {Math.round(zoom * 100)}%
-        </span>
-      </div>
-      {ids.length > 0 && <Overview ids={ids} />}
-      <div className="flex items-center gap-1">
-        <Button
-          aria-label="Zoom out"
-          onClick={() => editor.viewport.zoomOut()}
-          size="icon-toolbar"
-          variant="ghost"
-        >
-          <MinusIcon />
-        </Button>
-        <Button
-          className="flex-1"
-          disabled={!ids.length}
-          onClick={() => editor.viewport.scheduleFocus(ids)}
-          size="toolbar"
-          variant="outline"
-        >
-          Fit all
-        </Button>
-        <Button
-          className="flex-1"
-          onClick={() => editor.viewport.zoomTo(1)}
-          size="toolbar"
-          variant="outline"
-        >
-          100%
-        </Button>
-        <Button
-          aria-label="Zoom in"
-          onClick={() => editor.viewport.zoomIn()}
-          size="icon-toolbar"
-          variant="ghost"
-        >
-          <PlusIcon />
-        </Button>
-      </div>
-    </>
-  );
-};
-const WIDTH = 216;
-const HEIGHT = 134;
-const Overview = ({ ids }: { ids: string[] }) => {
-  const editor = useEditor();
-  const host = editor.hostRef;
-  const size = useElementSize(host);
   useEditorValue((_, state) => state.nodes);
-  const { x, y, zoom } = useEditorViewportValue((e) => e.viewport.getState());
+  const ids = editor.nodes
+    .getChildIds()
+    .filter((id) => editor.nodes.isEffectivelyVisible(id));
   const bounds = editor.selection.getBounds(ids);
-  if (!bounds) {
-    return null;
-  }
+  if (!bounds) return null;
   const scale = Math.min(
-    (WIDTH - 18) / Math.max(1, bounds.maxX - bounds.minX),
-    (HEIGHT - 18) / Math.max(1, bounds.maxY - bounds.minY)
+    (width - 24) / Math.max(1, bounds.maxX - bounds.minX),
+    (height - 24) / Math.max(1, bounds.maxY - bounds.minY)
   );
-  const left = WIDTH / 2 - ((bounds.minX + bounds.maxX) * scale) / 2;
-  const top = HEIGHT / 2 - ((bounds.minY + bounds.maxY) * scale) / 2;
-  const width = size.width / zoom;
-  const height = size.height / zoom;
-  const pan = (event: React.PointerEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    editor.viewport.moveTo({
-      x:
-        (((event.clientX - rect.left) * WIDTH) / rect.width - left) / scale -
-        width / 2,
-      y:
-        (((event.clientY - rect.top) * HEIGHT) / rect.height - top) / scale -
-        height / 2,
-    });
-  };
+  const left = width / 2 - ((bounds.minX + bounds.maxX) * scale) / 2;
+  const top = height / 2 - ((bounds.minY + bounds.maxY) * scale) / 2;
   return (
     <div
-      aria-label="Canvas overview"
-      className="bg-muted relative cursor-crosshair touch-none overflow-hidden rounded-(--chrome-radius) select-none"
-      onPointerDown={(event) => {
-        if (event.button === 0) {
-          event.currentTarget.setPointerCapture(event.pointerId);
-          pan(event);
-        }
-      }}
-      onPointerMove={(event) => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-          pan(event);
-        }
-      }}
-      role="img"
-      style={{ width: WIDTH, height: HEIGHT }}
+      className="navigator-map bg-muted relative overflow-hidden rounded-md select-none"
+      style={{ width, height }}
     >
       {ids.map((id) => {
         const node = editor.nodes.get(id);
         const box = editor.nodes.getWorldBounds(id);
-        if (!box) {
-          return null;
-        }
+        if (!box) return null;
         return (
           <div
             className="pointer-events-none absolute overflow-hidden [&_canvas]:size-full! [&_img]:size-full!"
@@ -124,25 +39,110 @@ const Overview = ({ ids }: { ids: string[] }) => {
             style={{
               backgroundColor:
                 node?.type === "artboard"
-                  ? (node.background ?? undefined)
+                  ? (node.background ?? "var(--background)")
                   : undefined,
               left: left + box.minX * scale,
               top: top + box.minY * scale,
-              width: box.width * scale,
-              height: box.height * scale,
+              width: Math.max(1, box.width * scale),
+              height: Math.max(1, box.height * scale),
             }}
           >
             <ThumbnailImage nodeId={id} part="content" />
           </div>
         );
       })}
+      <ViewBox scale={scale} left={left} top={top} />
+    </div>
+  );
+};
+
+const ViewBox = ({
+  scale,
+  left,
+  top,
+}: {
+  scale: number;
+  left: number;
+  top: number;
+}) => {
+  const editor = useEditor();
+  const area = useFitArea();
+  const drag = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    clientX: number;
+    clientY: number;
+    scale: number;
+  } | null>(null);
+  const stopDrag = () => {
+    if (!drag.current) return;
+    drag.current = null;
+    editor.viewport.setInteracting(false);
+  };
+  useTargetEvent(
+    typeof window === "undefined" ? null : window,
+    "blur",
+    stopDrag
+  );
+  const { x, y, zoom } = useEditorViewportValue((e) => e.viewport.getState());
+  const boxWidth = (area.width * scale) / zoom;
+  const boxHeight = (area.height * scale) / zoom;
+  const boxX = left + (x + area.x / zoom) * scale;
+  const boxY = top + (y + area.y / zoom) * scale;
+  const startX = Math.max(0, Math.min(width - 5, boxX));
+  const startY = Math.max(0, Math.min(height - 5, boxY));
+  return (
+    <div
+      aria-label="Canvas overview"
+      role="img"
+      className="absolute inset-0 cursor-crosshair touch-none"
+      onPointerDown={(event) => {
+        if (event.button !== 0 || drag.current) return;
+        event.preventDefault();
+        event.currentTarget.setPointerCapture(event.pointerId);
+        editor.viewport.setInteracting(true);
+        if (event.target === event.currentTarget) {
+          const rect = event.currentTarget.getBoundingClientRect();
+          editor.viewport.moveTo({
+            x:
+              (event.clientX - rect.left - left) / scale -
+              (area.x + area.width / 2) / zoom,
+            y:
+              (event.clientY - rect.top - top) / scale -
+              (area.y + area.height / 2) / zoom,
+          });
+        }
+        drag.current = {
+          id: event.pointerId,
+          clientX: event.clientX,
+          clientY: event.clientY,
+          x: editor.viewport.x,
+          y: editor.viewport.y,
+          scale,
+        };
+      }}
+      onPointerMove={(event) => {
+        const start = drag.current;
+        if (start?.id !== event.pointerId) return;
+        editor.viewport.moveTo({
+          x: start.x + (event.clientX - start.clientX) / start.scale,
+          y: start.y + (event.clientY - start.clientY) / start.scale,
+        });
+      }}
+      onLostPointerCapture={(event) => {
+        if (drag.current?.id !== event.pointerId) return;
+        stopDrag();
+      }}
+    >
       <div
-        className="pointer-events-none absolute border-[1.5px] border-(--canvas-selected) shadow-[0_0_0_500px_rgb(0_0_0/22%)]"
+        className="absolute cursor-grab rounded-[2px] border-2 border-(--canvas-selected) shadow-[0_0_0_500px_rgb(0_0_0/24%)] active:cursor-grabbing"
+        data-navigator-view=""
         style={{
-          left: left + x * scale,
-          top: top + y * scale,
-          width: Math.max(3, width * scale),
-          height: Math.max(3, height * scale),
+          left: startX,
+          top: startY,
+          width: Math.max(5, Math.min(width, boxX + boxWidth) - startX),
+          height: Math.max(5, Math.min(height, boxY + boxHeight) - startY),
         }}
       />
     </div>

@@ -15,10 +15,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { navigationCommands } from "../layouts/studio/navigation-commands";
 import { SettingsHeader } from "./settings-header";
 
 const { quickSelection, magicWand, ...tools } = CANVAS_TOOLS;
 const groups = [
+  { label: "Navigation", tools: [...navigationCommands] },
   { label: "Canvas", tools: Object.values(tools) },
   {
     label: "Selection",
@@ -54,7 +56,12 @@ function keystroke(event: KeyboardEvent) {
     event.ctrlKey || event.metaKey ? "⌘" : "",
     event.altKey ? "Alt+" : "",
     event.shiftKey ? "⇧" : "",
-    event.key === " " ? "Space" : (bracket ?? event.key.toUpperCase()),
+    event.key === " "
+      ? "Space"
+      : (bracket ??
+        (event.code.startsWith("Digit")
+          ? event.code.slice(5)
+          : event.key.toUpperCase())),
   ].join("");
 }
 export const ShortcutSettings = () => {

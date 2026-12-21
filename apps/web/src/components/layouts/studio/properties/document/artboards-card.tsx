@@ -38,7 +38,7 @@ export const ArtboardsCard = () => {
                 key={artboard.id}
                 onClick={() => {
                   editor.selection.select(artboard.id);
-                  editor.viewport.scheduleFocus([artboard.id]);
+                  editor.viewport.navigate("frame", [artboard.id]);
                 }}
               >
                 <span className="truncate" title={artboard.name}>

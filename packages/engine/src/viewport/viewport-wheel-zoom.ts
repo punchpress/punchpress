@@ -4,7 +4,7 @@ import { clamp } from "../math";
 import { applyViewport } from "./viewport-move";
 
 const MAX_WHEEL_ZOOM_STEP = 10;
-const WHEEL_ZOOM_DIVISOR = 100;
+const WHEEL_RATE = Math.log(1.1) / MAX_WHEEL_ZOOM_STEP;
 
 const getViewportClientRect = (editor: Editor): DOMRect | null => {
   const viewer = editor.viewerRef;
@@ -17,57 +17,27 @@ const getViewportClientRect = (editor: Editor): DOMRect | null => {
   return editor.hostRef?.getBoundingClientRect?.() || null;
 };
 
-const getLinearWheelZoomDelta = (deltaY: number) => {
-  const sign = Math.sign(deltaY);
-  const distance = Math.min(MAX_WHEEL_ZOOM_STEP, Math.abs(deltaY));
-
-  return (-sign * distance) / WHEEL_ZOOM_DIVISOR;
-};
-
-const getWheelZoomViewport = ({
-  clientX,
-  clientY,
-  currentZoom,
-  deltaY,
-  rect,
-  scrollLeft,
-  scrollTop,
-}: {
-  clientX: number;
-  clientY: number;
-  currentZoom: number;
-  deltaY: number;
-  rect: DOMRect | null;
-  scrollLeft: number;
-  scrollTop: number;
-}) => {
-  if (!(rect && currentZoom > 0)) {
-    return null;
-  }
-
-  const width = Math.max(rect.width, 1);
-  const height = Math.max(rect.height, 1);
-  const localX = clamp(clientX - rect.left, 0, width);
-  const localY = clamp(clientY - rect.top, 0, height);
-  const zoomDelta = getLinearWheelZoomDelta(deltaY);
-  const nextZoom = clamp(
-    currentZoom + zoomDelta * currentZoom,
-    MIN_ZOOM,
-    MAX_ZOOM
-  );
-
-  if (nextZoom === currentZoom) {
-    return null;
-  }
-
-  const anchorX = scrollLeft + localX / currentZoom;
-  const anchorY = scrollTop + localY / currentZoom;
-
-  return {
-    x: anchorX - localX / nextZoom,
-    y: anchorY - localY / nextZoom,
+export const zoomAt = (
+  editor: Editor,
+  clientX: number,
+  clientY: number,
+  zoom: number
+) => {
+  const viewer = editor.viewerRef;
+  const rect = getViewportClientRect(editor);
+  const currentZoom = editor.viewport.zoom;
+  if (!viewer || !rect || ![clientX, clientY, zoom].every(Number.isFinite))
+    return false;
+  const localX = clamp(clientX - rect.left, 0, rect.width);
+  const localY = clamp(clientY - rect.top, 0, rect.height);
+  const nextZoom = clamp(zoom, MIN_ZOOM, MAX_ZOOM);
+  if (nextZoom === currentZoom) return false;
+  const change = 1 / currentZoom - 1 / nextZoom;
+  return applyViewport(editor, {
+    x: viewer.getScrollLeft() + localX * change,
+    y: viewer.getScrollTop() + localY * change,
     zoom: nextZoom,
-  };
+  });
 };
 
 export const zoomViewportFromWheel = (
@@ -78,26 +48,20 @@ export const zoomViewportFromWheel = (
     deltaY,
   }: { clientX: number; clientY: number; deltaY: number }
 ) => {
-  const viewer = editor.viewerRef;
-  if (!viewer) {
+  const delta = clamp(deltaY, -MAX_WHEEL_ZOOM_STEP, MAX_WHEEL_ZOOM_STEP);
+  const zoom = clamp(
+    editor.viewport.zoom * Math.exp(-delta * WHEEL_RATE),
+    MIN_ZOOM,
+    MAX_ZOOM
+  );
+  if (
+    !editor.viewerRef ||
+    !Number.isFinite(zoom) ||
+    zoom === editor.viewport.zoom
+  )
     return false;
-  }
-
-  const nextViewport = getWheelZoomViewport({
-    clientX,
-    clientY,
-    currentZoom: editor.viewport.zoom,
-    deltaY,
-    rect: getViewportClientRect(editor),
-    scrollLeft: viewer.getScrollLeft(),
-    scrollTop: viewer.getScrollTop(),
-  });
-
-  if (!nextViewport) {
-    return false;
-  }
-
-  editor.viewport.beginContinuousZoom("wheel");
-
-  return applyViewport(editor, nextViewport);
+  const session = editor.viewport.beginContinuousZoom("wheel");
+  if (zoomAt(editor, clientX, clientY, zoom)) return true;
+  editor.viewport.endContinuousZoom(session);
+  return false;
 };

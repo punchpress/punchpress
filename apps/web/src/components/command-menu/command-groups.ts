@@ -1,6 +1,7 @@
 import type { Editor } from "@punchpress/engine";
 import { MarqueeIcon } from "@/components/canvas/tool-glyphs";
 import { ImagesIcon } from "@/components/icons/documents";
+import { navigationCommands } from "../layouts/studio/navigation-commands";
 import {
   canRunSelectCommand,
   runSelectCommand,
@@ -46,6 +47,22 @@ export const getCommandGroups = (
           ]
         : [],
       value: "Actions",
+    },
+    {
+      value: "View",
+      items: navigationCommands
+        .filter(({ id }) => editor.viewport.canNavigate(id))
+        .map(({ id, icon, label, shortcut }) => ({
+          label,
+          icon,
+          shortcut,
+          value: "view-" + id,
+          keywords: ["zoom", "canvas", "navigator"],
+          onSelect: () => {
+            closeMenu();
+            editor.viewport.navigate(id);
+          },
+        })),
     },
     ...["Select", "Edit", "Image"].map((group) => ({
       items: SELECT_COMMANDS.filter(

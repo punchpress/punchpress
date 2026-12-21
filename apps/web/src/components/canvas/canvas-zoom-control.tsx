@@ -1,7 +1,6 @@
 import type { ContinuousZoomSession } from "@punchpress/engine";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { PopoverTrigger } from "@/components/ui/popover";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
 import { useTargetEvent } from "../../platform/use-target-event";
@@ -21,10 +20,11 @@ export const CanvasZoomControl = () => {
     startZoom: number;
   } | null>(null);
   const [isScrubbing, setIsScrubbing] = useState(false);
-  const percent = Math.round(zoom * 100);
+  const percent = Number((zoom * 100).toFixed(zoom < 0.2 ? 2 : 0));
 
   const stopScrubbing = () => {
-    editor.viewport.endContinuousZoom(dragRef.current?.session ?? null, "end");
+    if (!dragRef.current) return;
+    editor.viewport.endContinuousZoom(dragRef.current.session, "end");
     dragRef.current = null;
     setIsScrubbing(false);
     editor.viewport.setInteracting(false);
@@ -42,15 +42,15 @@ export const CanvasZoomControl = () => {
       aria-valuemin={editor.viewport.minZoom * 100}
       aria-valuenow={percent}
       aria-valuetext={`${percent}%`}
-      className="text-muted-foreground min-w-12 !cursor-ew-resize touch-none tabular-nums select-none"
+      className="w-15 !cursor-ew-resize touch-none tabular-nums select-none"
       data-scrubbing={isScrubbing ? "true" : undefined}
       onKeyDown={(event) => {
         if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
           event.preventDefault();
-          editor.viewport.zoomOut();
+          editor.viewport.navigate("out");
         } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
           event.preventDefault();
-          editor.viewport.zoomIn();
+          editor.viewport.navigate("in");
         } else if (event.key === "Home") {
           event.preventDefault();
           editor.viewport.zoomTo(editor.viewport.minZoom);
@@ -97,18 +97,10 @@ export const CanvasZoomControl = () => {
         );
       }}
       onPointerUp={stopScrubbing}
-      render={
-        <PopoverTrigger
-          onClick={(event) => {
-            if (moved.current && event.detail) {
-              event.preventBaseUIHandler();
-            }
-          }}
-        />
-      }
+      onDoubleClick={() => editor.viewport.navigate("actual")}
       role="slider"
       size="toolbar"
-      title="Click for Navigator or drag horizontally to zoom"
+      title="Drag to zoom · Double-click for 100%"
       type="button"
       variant="ghost"
     >

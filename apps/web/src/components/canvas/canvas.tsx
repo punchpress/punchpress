@@ -8,6 +8,7 @@ import {
 } from "react";
 import InfiniteViewer from "react-infinite-viewer";
 import { round } from "@/lib/math";
+import { useCanvasNavigation } from "../../editor-react/use-canvas-navigation";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useComponents } from "../../embed/components-context";
@@ -77,6 +78,7 @@ export const Canvas = () => {
   const { handlePanEnd, handleScroll, handleWheel, viewerRef } =
     useCanvasViewer(hostRef);
   useCanvasZoomRaster(hostElement);
+  useCanvasNavigation(hostElement, handleWheel);
   const pixelCursor = usePixelCursor(hostElement);
   const trackLasso = useCanvasLassoTracking();
   const penHover = useCanvasPenHover({
@@ -225,7 +227,6 @@ export const Canvas = () => {
             hoverOverviewNode(editor, event, point);
             editor.collaboration.setPointer(point);
           }}
-          onWheelCapture={handleWheel}
           ref={handleHostRef}
           style={{
             ...getCanvasCursorStyle(),

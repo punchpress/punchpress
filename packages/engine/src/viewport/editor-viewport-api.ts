@@ -16,6 +16,7 @@ import {
   interruptContinuousZoom,
   subscribeContinuousZoom,
 } from "./continuous-zoom";
+import { createNavigation } from "./navigation";
 import { getPixelGridTarget, type PixelGridTarget } from "./pixel-grid-target";
 import type { FocusViewportOptions } from "./viewport-fit";
 import {
@@ -41,9 +42,9 @@ import {
   setViewport,
   syncViewportInteraction,
 } from "./viewport-queries";
-import { zoomViewportFromWheel } from "./viewport-wheel-zoom";
+import { zoomAt, zoomViewportFromWheel } from "./viewport-wheel-zoom";
 
-export interface EditorViewportApi {
+export interface EditorViewportApi extends ReturnType<typeof createNavigation> {
   attach(refs: ViewportAttachment): void;
   fitDocument(): void;
   beginContinuousZoom(owner: ContinuousZoomOwner): ContinuousZoomSession;
@@ -86,6 +87,7 @@ export interface EditorViewportApi {
   readonly x: number;
   readonly y: number;
   readonly zoom: number;
+  zoomAt(clientX: number, clientY: number, zoom: number): boolean;
   zoomFromWheel(options: {
     clientX: number;
     clientY: number;
@@ -98,6 +100,7 @@ export interface EditorViewportApi {
 
 export const createEditorViewportApi = (editor: Editor): EditorViewportApi => {
   const api: EditorViewportApi = {
+    ...createNavigation(editor),
     get x() {
       return editor.viewportState.x;
     },
@@ -261,15 +264,21 @@ export const createEditorViewportApi = (editor: Editor): EditorViewportApi => {
       return getViewportWorldBounds(editor);
     },
 
+    zoomAt(x, y, zoom) {
+      return zoomAt(editor, x, y, zoom);
+    },
     zoomFromWheel(options) {
+      api.stopFlight();
       return zoomViewportFromWheel(editor, options);
     },
 
     cancelPendingFocus() {
+      api.stopFlight();
       cancelPendingViewportFocus(editor);
     },
 
     scheduleFocus(nodeIds, options = {}) {
+      api.stopFlight();
       scheduleViewportFocus(editor, nodeIds, options);
     },
 

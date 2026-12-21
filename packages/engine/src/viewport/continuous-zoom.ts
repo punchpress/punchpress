@@ -1,6 +1,6 @@
 import type { EditorStoreState } from "../document";
 
-export type ContinuousZoomOwner = "pinch" | "scrub" | "wheel";
+export type ContinuousZoomOwner = "flight" | "pinch" | "scrub" | "wheel";
 
 export type ContinuousZoomEndReason =
   | "blur"

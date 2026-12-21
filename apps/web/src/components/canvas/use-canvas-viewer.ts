@@ -1,10 +1,4 @@
-import {
-  type RefObject,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  type WheelEvent as ReactWheelEvent,
-} from "react";
+import { type RefObject, useCallback, useLayoutEffect, useRef } from "react";
 import type InfiniteViewer from "react-infinite-viewer";
 import { useEditor } from "../../editor-react/use-editor";
 
@@ -100,13 +94,19 @@ export const useCanvasViewer = (hostRef: RefObject<HTMLDivElement | null>) => {
   }, []);
 
   const handleWheel = useCallback(
-    (event: ReactWheelEvent<HTMLDivElement>) => {
+    (event: WheelEvent) => {
       const viewer = viewerRef.current;
 
       if (!viewer) {
         return;
       }
 
+      if (editor.viewport.continuousZoom?.owner === "pinch") {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      editor.viewport.stopFlight();
       const isPinchZoom = event.ctrlKey && !event.altKey && !event.metaKey;
       const isZoomWheel = isPinchZoom || wheelGestureModeRef.current === "zoom";
 
@@ -212,7 +212,8 @@ const getCanvasFitArea = (host: HTMLElement) => {
   const title = measure("[data-titlebar]");
   const dock = measure(".studio-dock");
   const left = layers ? layers.right - rect.left + PANEL_GAP : 0;
-  const right = inspector ? rect.right - inspector.left + PANEL_GAP : 0;
+  const rightPanel = inspector ?? measure(".navigator-map");
+  const right = rightPanel ? rect.right - rightPanel.left + PANEL_GAP : 0;
   const top = title ? title.bottom - rect.top + ARTBOARD_LABEL_SPACE : 0;
   const bottom = dock ? rect.bottom - dock.top + PANEL_GAP : 0;
   const width = rect.width - left - right;

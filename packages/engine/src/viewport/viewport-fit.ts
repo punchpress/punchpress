@@ -10,7 +10,7 @@ export interface FocusViewportOptions {
   paddingY?: number;
 }
 
-export const getDocumentViewport = (editor: Editor) => {
+export const getDocumentViewport = (editor: Editor, fitArea?: Point & Size) => {
   const host = editor.hostRef;
   if (!host) {
     return null;
@@ -23,7 +23,7 @@ export const getDocumentViewport = (editor: Editor) => {
     return null;
   }
 
-  const area = editor.getViewportFitArea?.() ?? getHostArea(host);
+  const area = fitArea ?? editor.getViewportFitArea?.() ?? getHostArea(host);
   return getFittedViewport(bounds, area);
 };
 
@@ -39,15 +39,18 @@ export const getFittedViewport = (
 ) => {
   const width = Math.max(area.width, 1);
   const height = Math.max(area.height, 1);
-  const paddingX = options.paddingX ?? options.padding ?? 160;
-  const paddingY = options.paddingY ?? options.padding ?? 160;
+  const padding = Math.min(options.padding ?? 24, width / 4, height / 4);
   const maxZoom = options.maxZoom ?? 1;
   const contentWidth = Math.max(bounds.maxX - bounds.minX, 1);
   const contentHeight = Math.max(bounds.maxY - bounds.minY, 1);
   const zoom = clamp(
     Math.min(
-      width / (contentWidth + paddingX * 2),
-      height / (contentHeight + paddingY * 2),
+      options.paddingX === undefined
+        ? (width - 2 * padding) / contentWidth
+        : width / (contentWidth + 2 * options.paddingX),
+      options.paddingY === undefined
+        ? (height - 2 * padding) / contentHeight
+        : height / (contentHeight + 2 * options.paddingY),
       maxZoom
     ),
     MIN_ZOOM,

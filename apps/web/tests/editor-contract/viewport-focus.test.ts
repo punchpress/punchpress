@@ -80,7 +80,7 @@ describe("Editor.viewport.scheduleFocus", () => {
     animationFrames.flushNextFrame();
 
     expect(nextViewport).not.toBeNull();
-    expect(nextViewport?.zoom).toBeCloseTo(0.1573, 3);
+    expect(nextViewport?.zoom).toBeCloseTo((900 - 48) / 5400, 6);
     expect(editor.viewport.x).toBeCloseTo(nextViewport?.x || 0, 6);
     expect(editor.viewport.y).toBeCloseTo(nextViewport?.y || 0, 6);
     expect(editor.viewport.zoom).toBeCloseTo(nextViewport?.zoom || 0, 6);
