@@ -6,6 +6,7 @@ import { finishWorking, markWorking } from "../presence/agent-presence";
 import { readDocument, readNodes, readSelection } from "../read/read-document";
 import { AGENT_GUIDES, getOptionsGuide } from "./agent-guides";
 import { commentTools } from "./comment-tools";
+import { agentImageTools } from "./image-tools";
 import { previewFonts } from "./preview-fonts";
 import { renderTools } from "./render-tools";
 import {
@@ -89,6 +90,7 @@ export const agentTools = {
       json(await runEdit(call, args)),
   },
   ...renderTools,
+  ...agentImageTools,
   start_working: {
     description:
       "Show the person you are working on these frames or nodes (a pixel halo), e.g. before a long image generation. Edits mark what they touch on their own.",

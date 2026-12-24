@@ -1,3 +1,4 @@
+import { AssetRecordType } from "@punchpress/punch-schema";
 import { toBase64 } from "../base64";
 import type { ImageSourceInput } from "./op-schema";
 import { AgentOpError } from "./working-copy";
@@ -47,6 +48,19 @@ export const loadImage = async (
     dataUrl: `data:${info.mimeType};base64,${toBase64(bytes)}`,
   };
 };
+
+export const createImageAsset = (image: LoadedImage, name: string) =>
+  AssetRecordType.create({
+    id: AssetRecordType.createId(),
+    props: {
+      h: image.height,
+      mimeType: image.mimeType,
+      name,
+      src: image.dataUrl,
+      w: image.width,
+    },
+    type: "image",
+  });
 
 // WARNING: Keep this under CALL_TIMEOUT_MS in agent-tool-bridge.ts, or an edit commits after the agent was told it failed (2026-12).
 const FETCH_TIMEOUT_MS = 20_000;

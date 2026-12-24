@@ -14,7 +14,12 @@ export interface ToolResult {
 export const handleToolCall = async (
   host: AgentHost,
   agent: AgentIdentity,
-  call: { name: string; args: unknown; documentId?: string }
+  call: {
+    name: string;
+    args: unknown;
+    documentId?: string;
+    signal?: AbortSignal;
+  }
 ): Promise<ToolResult> => {
   const tool = agentTools[call.name as AgentToolName];
 
@@ -38,7 +43,17 @@ export const handleToolCall = async (
       call: unknown,
       args: unknown
     ) => ToolContent[] | Promise<ToolContent[]>;
-    return { content: await run({ agent, host, session }, args.data) };
+    return {
+      content: await run(
+        {
+          agent,
+          host,
+          session,
+          signal: call.signal ?? new AbortController().signal,
+        },
+        args.data
+      ),
+    };
   } catch (error) {
     if (error instanceof Error) {
       return failure(error.message);
@@ -47,13 +62,26 @@ export const handleToolCall = async (
   }
 };
 
-export const agentToolDefinitions = Object.entries(agentTools).map(
-  ([name, tool]) => ({
-    description: tool.description,
-    inputSchema: tool.input.toJSONSchema() as { type: "object" },
-    name,
-  })
-);
+export interface AgentToolDefinition {
+  description: string;
+  inputSchema: { type: "object" };
+  name: string;
+  timeoutMs?: number;
+}
+
+export const listAgentTools = (
+  imageTools: AgentHost["imageTools"] = {}
+): AgentToolDefinition[] =>
+  Object.entries(agentTools)
+    .filter(
+      ([, tool]) => !("requires" in tool) || Boolean(imageTools[tool.requires])
+    )
+    .map(([name, tool]) => ({
+      description: tool.description,
+      inputSchema: tool.input.toJSONSchema() as { type: "object" },
+      name,
+      ...("timeoutMs" in tool ? { timeoutMs: tool.timeoutMs } : {}),
+    }));
 
 const failure = (message: string): ToolResult => ({
   content: [{ text: message, type: "text" }],

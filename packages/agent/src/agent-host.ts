@@ -3,6 +3,7 @@ import type { AgentIdentity } from "./agent-context";
 import type { FetchImage } from "./edit/load-image";
 import type { AgentFont } from "./edit/resolve-font";
 import type { AgentSession } from "./session/agent-session";
+import type { AgentImageTools } from "./tools/image-tools";
 
 export interface FrameImageRequest {
   background?: string | null;
@@ -36,4 +37,5 @@ export interface AgentHost {
   listFonts?(editor: Editor): readonly AgentFont[];
   isOpen?(editor: Editor): boolean;
   fetchImage?: FetchImage;
+  imageTools?: AgentImageTools;
 }

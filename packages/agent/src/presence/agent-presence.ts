@@ -20,6 +20,18 @@ export const markWorking = (
   });
 };
 
+export const finishNodes = (
+  session: AgentSession,
+  nodeIds: readonly string[]
+) => {
+  const state = stateOf(session);
+  update(session, state, {
+    workingNodeIds: state.presence.workingNodeIds.filter(
+      (nodeId) => !nodeIds.includes(nodeId)
+    ),
+  });
+};
+
 export const walkPresence = (
   session: AgentSession,
   touchedNodeIds: readonly string[],

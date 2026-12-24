@@ -7,11 +7,18 @@ export const DesktopAgentBridge = ({ isHome }: { isHome: boolean }) => {
   const editor = useEditor();
   const activeEditor = useRef(editor);
   activeEditor.current = editor;
+  const calls = useRef(new Map<string, AbortController>());
+
+  useElectronIpcEvent(window.electron?.agentTools?.onCancel, (requestId) => {
+    calls.current.get(requestId)?.abort();
+  });
 
   useElectronIpcEvent(
     window.electron?.agentTools?.onRequest,
     async (requestId, request) => {
       const reply = window.electron?.agentTools?.reply;
+      const controller = new AbortController();
+      calls.current.set(requestId, controller);
 
       try {
         const { handleDesktopAgentRequest } = await loadDesktopAgentHandler();
@@ -20,6 +27,7 @@ export const DesktopAgentBridge = ({ isHome }: { isHome: boolean }) => {
           getActiveEditor: () => activeEditor.current,
           isHome,
           request,
+          signal: controller.signal,
         });
         reply?.(
           requestId,
@@ -30,6 +38,8 @@ export const DesktopAgentBridge = ({ isHome }: { isHome: boolean }) => {
           error: error instanceof Error ? error.message : String(error),
           ok: false,
         });
+      } finally {
+        calls.current.delete(requestId);
       }
     }
   );

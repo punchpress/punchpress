@@ -7,7 +7,7 @@ import {
 import type { WebContents } from "electron";
 import { onDesktopSend, sendDesktopEvent } from "../typed-ipc.js";
 
-// WARNING: Keep this above FETCH_TIMEOUT_MS in load-image.ts, or an edit commits after the agent was told it failed (2026-12).
+// WARNING: Keep this above FETCH_TIMEOUT_MS in load-image.ts, or an edit commits after the agent was told it failed. Slower tools declare their own timeoutMs (2026-12).
 const CALL_TIMEOUT_MS = 30_000;
 
 export type AgentBridgeRequest = DesktopAgentBridgeRequest;
@@ -15,7 +15,7 @@ export type AgentBridgeRequest = DesktopAgentBridgeRequest;
 interface Pending {
   reject: (error: Error) => void;
   resolve: (value: unknown) => void;
-  timer: NodeJS.Timeout;
+  settle: () => void;
 }
 
 export const createAgentToolBridge = (
@@ -24,10 +24,9 @@ export const createAgentToolBridge = (
   const pending = new Map<string, Pending>();
 
   const rejectAll = (reason: string) => {
-    for (const [requestId, call] of pending) {
-      clearTimeout(call.timer);
+    for (const call of pending.values()) {
+      call.settle();
       call.reject(new Error(reason));
-      pending.delete(requestId);
     }
   };
 
@@ -40,8 +39,7 @@ export const createAgentToolBridge = (
         return;
       }
 
-      clearTimeout(call.timer);
-      pending.delete(requestId);
+      call.settle();
 
       if (reply.ok) {
         call.resolve(reply.value);
@@ -54,7 +52,13 @@ export const createAgentToolBridge = (
   const watched = new WeakSet<WebContents>();
 
   return {
-    request: (request: AgentBridgeRequest): Promise<unknown> => {
+    request: (
+      request: AgentBridgeRequest,
+      {
+        signal,
+        timeoutMs = CALL_TIMEOUT_MS,
+      }: { signal?: AbortSignal; timeoutMs?: number } = {}
+    ): Promise<unknown> => {
       const renderer = getRenderer();
 
       if (!renderer || renderer.isDestroyed()) {
@@ -81,12 +85,36 @@ export const createAgentToolBridge = (
       const requestId = randomUUID();
 
       return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => {
+        const stop = (reason: string) => {
+          settle();
+          if (!renderer.isDestroyed()) {
+            sendDesktopEvent(
+              renderer,
+              DESKTOP_EVENT_CHANNELS.agentToolCancel,
+              requestId
+            );
+          }
+          reject(new Error(reason));
+        };
+        const cancel = () => stop("The agent canceled the call.");
+        const timer = setTimeout(
+          () => stop(`The editor did not answer within ${timeoutMs / 1000} s.`),
+          timeoutMs
+        );
+        const settle = () => {
+          clearTimeout(timer);
+          signal?.removeEventListener("abort", cancel);
           pending.delete(requestId);
-          reject(new Error("The editor did not answer within 30 s."));
-        }, CALL_TIMEOUT_MS);
+        };
 
-        pending.set(requestId, { reject, resolve, timer });
+        if (signal?.aborted) {
+          clearTimeout(timer);
+          reject(new Error("The agent canceled the call."));
+          return;
+        }
+
+        signal?.addEventListener("abort", cancel, { once: true });
+        pending.set(requestId, { reject, resolve, settle });
         sendDesktopEvent(
           renderer,
           DESKTOP_EVENT_CHANNELS.agentToolCall,

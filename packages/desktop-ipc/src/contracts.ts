@@ -188,6 +188,7 @@ export interface DesktopEventContract {
     requestId: string,
     request: DesktopAgentBridgeRequest,
   ];
+  [DESKTOP_EVENT_CHANNELS.agentToolCancel]: [requestId: string];
   [DESKTOP_EVENT_CHANNELS.agentsChanged]: [];
   [DESKTOP_EVENT_CHANNELS.documentBeforeClose]: [requestId: number];
   [DESKTOP_EVENT_CHANNELS.documentCommand]: [command: DesktopDocumentCommand];
@@ -212,6 +213,7 @@ export interface PunchPressDesktopBridge extends ImageToolsBridge {
     onRequest: (
       callback: (requestId: string, request: DesktopAgentBridgeRequest) => void
     ) => DesktopUnsubscribe;
+    onCancel: (callback: (requestId: string) => void) => DesktopUnsubscribe;
     reply: (requestId: string, reply: DesktopAgentToolReply) => void;
     writeExport: (payload: DesktopAgentWriteExportPayload) => Promise<string>;
   };

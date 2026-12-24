@@ -9,6 +9,7 @@ export interface ToolCall {
   agent: AgentIdentity;
   host: AgentHost;
   session: AgentSession;
+  signal: AbortSignal;
 }
 
 export type ToolContent =

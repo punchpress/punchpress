@@ -1,13 +1,14 @@
 import {
   AGENT_INSTRUCTIONS,
   type AgentHost,
-  agentToolDefinitions,
   createLocalAgentSession,
   finishWorking,
   handleToolCall,
+  listAgentTools,
 } from "@punchpress/agent";
 import type { DesktopAgentBridgeRequest } from "@punchpress/desktop-ipc";
 import type { Editor } from "@punchpress/engine";
+import { desktopImageTools } from "./desktop-image-tools";
 import { renderFontPreview } from "./render-font-preview";
 import { renderFramePng } from "./render-frame-png";
 
@@ -16,16 +17,18 @@ export const handleDesktopAgentRequest = async ({
   getActiveEditor,
   isHome,
   request,
+  signal,
 }: {
   editor: Editor;
   getActiveEditor: () => Editor;
   isHome: boolean;
   request: DesktopAgentBridgeRequest;
+  signal: AbortSignal;
 }) => {
   if (request.kind === "config") {
     return {
       instructions: AGENT_INSTRUCTIONS,
-      tools: agentToolDefinitions,
+      tools: listAgentTools(desktopImageTools()),
     };
   }
 
@@ -44,6 +47,7 @@ export const handleDesktopAgentRequest = async ({
     {
       args: request.args,
       name: request.name,
+      signal,
     }
   );
 };
@@ -78,6 +82,7 @@ const createDesktopAgentHost = (
     return { location };
   },
   getSession: (agent) => createLocalAgentSession(editor, agent),
+  imageTools: desktopImageTools(),
   isOpen: (target) => target === getActiveEditor(),
   renderFontPreview,
   renderFrame: renderFramePng,

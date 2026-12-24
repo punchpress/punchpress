@@ -8,10 +8,10 @@ import {
   AGENT_INSTRUCTIONS,
   type AgentHost,
   type AgentIdentity,
-  agentToolDefinitions,
   createRoomAgentPeer,
   finishWorking,
   handleToolCall,
+  listAgentTools,
   type RoomAgentPeer,
 } from "@punchpress/agent";
 import type { PunchAssetStore } from "@punchpress/engine";
@@ -101,7 +101,7 @@ export const createMcp = ({
     };
 
     server.setRequestHandler(ListToolsRequestSchema, () => ({
-      tools: agentToolDefinitions,
+      tools: listAgentTools(),
     }));
     server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const peer = await getPeer();

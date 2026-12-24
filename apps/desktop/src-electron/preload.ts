@@ -55,6 +55,8 @@ const desktopBridge: PunchPressDesktopBridge = {
     cancel: (id) => invokeDesktop(DESKTOP_INVOKE_CHANNELS.imageToolsCancel, id),
   },
   agentTools: {
+    onCancel: (callback) =>
+      onDesktopEvent(DESKTOP_EVENT_CHANNELS.agentToolCancel, callback),
     onRequest: (callback) =>
       onDesktopEvent(DESKTOP_EVENT_CHANNELS.agentToolCall, callback),
     reply: (requestId, reply) => {

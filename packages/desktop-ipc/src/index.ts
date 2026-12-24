@@ -1,5 +1,6 @@
 export type {
   DesktopAgentBridgeRequest,
+  DesktopAgentConfig,
   DesktopAgentConfigState,
   DesktopAgentEditResult,
   DesktopAgentFallback,

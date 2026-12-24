@@ -43,6 +43,7 @@ export const DESKTOP_SEND_CHANNELS = {
 
 export const DESKTOP_EVENT_CHANNELS = {
   agentToolCall: "agent:tool-call",
+  agentToolCancel: "agent:tool-cancel",
   agentsChanged: "agents:changed",
   documentBeforeClose: "document:before-close",
   documentCommand: "document:command",

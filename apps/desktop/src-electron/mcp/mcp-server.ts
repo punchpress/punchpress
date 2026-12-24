@@ -10,6 +10,7 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+import type { DesktopAgentConfig } from "@punchpress/desktop-ipc";
 import type { AgentToolBridge } from "./agent-tool-bridge.js";
 
 export const DEFAULT_MCP_PORT = 29_981;
@@ -18,20 +19,33 @@ const MCP_PATH = "/mcp";
 export const mcpServerUrl = (port: number) =>
   `http://127.0.0.1:${port}${MCP_PATH}`;
 
-interface ServerConfig {
-  instructions: string;
-  tools: {
-    name: string;
-    description: string;
-    inputSchema: { type: "object" };
-  }[];
-}
+const PROGRESS_INTERVAL_MS = 10_000;
 
 interface Session {
   agent: { id: string; name: string };
   server: Server;
   transport: StreamableHTTPServerTransport;
 }
+
+// WARNING: Many MCP clients give up after 60 s without progress, sooner than a slow image tool finishes (2026-12).
+const reportProgress = (
+  progressToken: string | number | undefined,
+  send: (notification: {
+    method: "notifications/progress";
+    params: { progress: number; progressToken: string | number };
+  }) => Promise<void>
+) => {
+  if (progressToken === undefined) return () => undefined;
+  let progress = 0;
+  const timer = setInterval(() => {
+    progress += 1;
+    send({
+      method: "notifications/progress",
+      params: { progress, progressToken },
+    }).catch(() => clearInterval(timer));
+  }, PROGRESS_INTERVAL_MS);
+  return () => clearInterval(timer);
+};
 
 export const startMcpServer = ({
   bridge,
@@ -48,7 +62,9 @@ export const startMcpServer = ({
   const allowedHosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
 
   const createSession = async () => {
-    const config = (await bridge.request({ kind: "config" })) as ServerConfig;
+    const config = (await bridge.request({
+      kind: "config",
+    })) as DesktopAgentConfig;
     const agent = { id: randomUUID(), name: "agent" };
     const server = new Server(
       { name: "punchpress", version },
@@ -60,16 +76,23 @@ export const startMcpServer = ({
       onClientsChange?.();
     };
     server.setRequestHandler(ListToolsRequestSchema, () => ({
-      tools: config.tools,
+      tools: config.tools.map(({ timeoutMs: _timeoutMs, ...tool }) => tool),
     }));
-    server.setRequestHandler(CallToolRequestSchema, async (request) => {
+    server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
+      const { _meta, arguments: args = {}, name } = request.params;
+      const stopProgress = reportProgress(
+        _meta?.progressToken,
+        extra.sendNotification
+      );
       try {
-        return (await bridge.request({
-          agent,
-          args: request.params.arguments ?? {},
-          kind: "call",
-          name: request.params.name,
-        })) as { content: unknown[] };
+        return (await bridge.request(
+          { agent, args, kind: "call", name },
+          {
+            signal: extra.signal,
+            timeoutMs: config.tools.find((tool) => tool.name === name)
+              ?.timeoutMs,
+          }
+        )) as { content: unknown[] };
       } catch (error) {
         return {
           content: [
@@ -80,6 +103,8 @@ export const startMcpServer = ({
           ],
           isError: true,
         };
+      } finally {
+        stopProgress();
       }
     });
 

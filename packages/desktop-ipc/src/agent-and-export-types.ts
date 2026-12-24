@@ -44,6 +44,16 @@ export interface DesktopAgentIdentity {
   name: string;
 }
 
+export interface DesktopAgentConfig {
+  instructions: string;
+  tools: {
+    name: string;
+    description: string;
+    inputSchema: { type: "object" };
+    timeoutMs?: number;
+  }[];
+}
+
 export type DesktopAgentBridgeRequest =
   | { kind: "config" }
   | {
