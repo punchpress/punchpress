@@ -54,3 +54,6 @@ export const isCoreHeadlessPackage = (repoPath: string): boolean =>
 
 export const isWebComponentFile = (repoPath: string): boolean =>
   repoPath.startsWith("apps/web/src/components/");
+
+export const isBrowserSpec = (repoPath: string): boolean =>
+  /^apps\/web\/tests\/e2e(?:-embed)?\/[^/]+\.spec\.ts$/u.test(repoPath);

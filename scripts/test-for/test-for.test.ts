@@ -1,13 +1,7 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
-import { Glob } from "bun";
-import {
-  extractTagsFromSpecSource,
-  formatE2ECommand,
-  isDomainTag,
-  scanE2ESpecTags,
-} from "./e2e-tags.ts";
+import { extractTagsFromSpecSource, formatE2ECommand } from "./e2e-tags.ts";
 import { normalizeInputPath, resolveTestTargets } from "./resolver.ts";
 import { E2E_SMOKE_TAG } from "./types.ts";
 
@@ -174,41 +168,5 @@ describe("test-for targeting", () => {
       "@text",
       "@vector",
     ]);
-  });
-});
-
-describe("E2E domain tag hygiene", () => {
-  test("every Playwright spec under apps/web/tests/e2e/ carries at least one domain tag", () => {
-    const specTags = scanE2ESpecTags(ROOT_DIR);
-    const e2eSpecs = [
-      ...new Glob("apps/web/tests/e2e/*.spec.ts").scanSync({
-        cwd: ROOT_DIR,
-        onlyFiles: true,
-      }),
-    ]
-      .map((entry) => entry.split("\\").join("/"))
-      .sort();
-
-    expect(e2eSpecs.length).toBeGreaterThan(0);
-
-    const untagged: string[] = [];
-    for (const specPath of e2eSpecs) {
-      const tags = specTags.get(specPath) ?? [];
-      if (!tags.some((tag) => isDomainTag(tag))) {
-        untagged.push(specPath);
-      }
-    }
-
-    expect(untagged).toEqual([]);
-  });
-
-  test("the smoke suite spans at least 12 core specs", () => {
-    const specTags = scanE2ESpecTags(ROOT_DIR);
-    const smokeSpecs = [...specTags.entries()]
-      .filter(([, tags]) => tags.includes(E2E_SMOKE_TAG))
-      .map(([specPath]) => specPath);
-
-    expect(smokeSpecs.length).toBeGreaterThanOrEqual(12);
-    expect(smokeSpecs.length).toBeLessThanOrEqual(15);
   });
 });

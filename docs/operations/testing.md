@@ -96,7 +96,7 @@ Use Playwright only when the real browser path is part of the contract.
 
 - **Use for:** pointer interaction wiring, keyboard shortcuts and focus, GUI-to-editor command routing, browser-only APIs, overlay alignment, handle placement, and visible geometry.
 - **Rules:** assert against visible surfaces users interact with (overlay boxes, guides, handles, rows, menus, rendered artwork); reproduce interaction bugs through the real user path before fixing; do not spend Playwright tests on broad editor logic already provable through `Editor`.
-- **Mandatory domain tagging:** Every `*.spec.ts` under `apps/web/tests/e2e/` must carry at least one `@<domain>` tag via Playwright's `{ tag: [...] }` option (enforced by `scripts/test-for/test-for.test.ts` inside `bun run verify`).
+- **Mandatory domain tagging:** Every `*.spec.ts` under `apps/web/tests/e2e/` must carry at least one `@<domain>` tag via Playwright's `{ tag: [...] }` option (enforced by the `punchpress/require-e2e-domain-tag` lint rule).
 
 | Tag           | Coverage                                                                                      | Command                                  |
 | ------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------- |

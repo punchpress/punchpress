@@ -1,12 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Glob } from "bun";
-import {
-  E2E_DOMAIN_TAGS,
-  E2E_SMOKE_TAG,
-  type E2EDomainTag,
-  type E2ETag,
-} from "./types.ts";
+import { E2E_DOMAIN_TAGS, E2E_SMOKE_TAG, type E2ETag } from "./types.ts";
 
 const E2E_SPEC_PATTERNS = [
   "apps/web/tests/e2e/*.spec.ts",
@@ -180,6 +175,3 @@ export const formatE2ECommand = (tags: E2ETag[]): string | null => {
   }
   return `bun run test:e2e -- --grep "${webTags.join("|")}"`;
 };
-
-export const isDomainTag = (tag: string): tag is E2EDomainTag =>
-  (E2E_DOMAIN_TAGS as readonly string[]).includes(tag);

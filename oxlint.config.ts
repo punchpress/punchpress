@@ -77,6 +77,7 @@ export default defineConfig({
     "punchpress/no-paper-in-components": "error",
     "punchpress/no-react-in-engine": "error",
     "punchpress/no-use-effect-in-components": "error",
+    "punchpress/require-e2e-domain-tag": "error",
     "punchpress/require-suppression-reason": "error",
 
     // Gap between the legacy Ultracite Biome preset (with strict: false tsconfigs)

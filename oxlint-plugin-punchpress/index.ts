@@ -7,6 +7,7 @@ import noEngineRuntimeInComponents from "./rules/no-engine-runtime-in-components
 import noPaperInComponents from "./rules/no-paper-in-components.ts";
 import noReactInEngine from "./rules/no-react-in-engine.ts";
 import noUseEffectInComponents from "./rules/no-use-effect-in-components.ts";
+import requireE2EDomainTag from "./rules/require-e2e-domain-tag.ts";
 import requireSuppressionReason from "./rules/require-suppression-reason.ts";
 
 export default definePlugin({
@@ -20,6 +21,7 @@ export default definePlugin({
     "no-paper-in-components": noPaperInComponents,
     "no-react-in-engine": noReactInEngine,
     "no-use-effect-in-components": noUseEffectInComponents,
+    "require-e2e-domain-tag": requireE2EDomainTag,
     "require-suppression-reason": requireSuppressionReason,
   },
 });
