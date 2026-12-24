@@ -1,8 +1,8 @@
 export const DESKTOP_INVOKE_CHANNELS = {
-  vectorizerConfigured: "vectorizer:configured",
-  vectorizerSave: "vectorizer:save",
-  vectorizerTrace: "vectorizer:trace",
-  vectorizerCancel: "vectorizer:cancel",
+  imageToolsConfigured: "image-tools:configured",
+  imageToolsSave: "image-tools:save",
+  imageToolsRun: "image-tools:run",
+  imageToolsCancel: "image-tools:cancel",
   agentWriteExport: "agent:write-export",
   agentsAdd: "agents:add",
   agentsGetStatus: "agents:get-status",

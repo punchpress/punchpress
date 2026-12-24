@@ -54,3 +54,10 @@ export const IntersectIcon = glyph(
 export const ExcludeIcon = glyph(
   <path d="M5 3h8q2 0 2 2v10H5q-2 0-2-2V5q0-2 2-2Zm4 6h10q2 0 2 2v8q0 2-2 2h-8q-2 0-2-2Z" />
 );
+export const CutoutIcon = glyph(
+  <>
+    <path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3" />
+    <circle cx="12" cy="9.5" r="2.75" />
+    <path d="M6.75 17.5a5.25 5.25 0 0 1 10.5 0" />
+  </>
+);

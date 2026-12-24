@@ -10,6 +10,7 @@ export interface ElectronMockOverrides {
   ipcRenderer?: unknown;
   net?: unknown;
   protocol?: unknown;
+  safeStorage?: unknown;
   session?: unknown;
   shell?: unknown;
 }
@@ -62,7 +63,9 @@ export const mockElectronModule = (overrides: ElectronMockOverrides = {}) => {
       send: noop,
     },
     net: overrides.net ?? {},
-    safeStorage: { isEncryptionAvailable: () => false },
+    safeStorage: overrides.safeStorage ?? {
+      isEncryptionAvailable: () => false,
+    },
     protocol: overrides.protocol ?? {
       handle: noop,
       registerSchemesAsPrivileged: noop,

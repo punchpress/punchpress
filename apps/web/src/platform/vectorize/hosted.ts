@@ -1,22 +1,20 @@
 import type { Vectorization, VectorizeOptions } from "@punchpress/vectorizer";
+import type { ImageJob } from "../image-tools/image-job";
+import { toBytes } from "../image-tools/upload";
 import { needsFlatPalette } from "./finish";
 
 export const isHosted = import.meta.env.VITE_VECTORIZER_ENABLED !== "true";
 
 export const requestArtwork = async (
-  id: string,
+  job: ImageJob,
   image: Blob,
-  options: VectorizeOptions,
-  signal: AbortSignal
+  options: VectorizeOptions
 ) => {
-  const bridge = window.electron?.vectorizer;
-  if (!bridge) throw new Error("Open PunchPress desktop to trace this image.");
-  const png = new Uint8Array(await image.arrayBuffer());
+  const png = await toBytes(image);
   const send = async (settings: VectorizeOptions) => {
-    signal.throwIfAborted();
-    const response = await bridge.trace({ id, png, options: settings });
-    if ("error" in response) throw new Error(response.error);
-    const art: Vectorization = JSON.parse(response.json);
+    const reply = await job.send({ options: settings, png, tool: "vectorize" });
+    if (!("json" in reply)) throw new Error("Invalid vector artwork.");
+    const art: Vectorization = JSON.parse(reply.json);
     if (!(typeof art.svg === "string" && Array.isArray(art.layers)))
       throw new Error("Invalid vector artwork.");
     return art;

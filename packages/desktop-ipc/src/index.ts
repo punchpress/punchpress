@@ -76,4 +76,10 @@ export type {
   DesktopVectorStrokeLineJoin,
   DesktopVectorStyleMenuState,
 } from "./menu-types";
-export type { DesktopVectorizeOptions } from "./vectorizer";
+export type {
+  DesktopImageTool,
+  DesktopImageToolReply,
+  DesktopImageToolRequest,
+  DesktopVectorizeOptions,
+} from "./image-tools";
+export { IMAGE_UPLOAD_LIMIT_BYTES } from "./image-tools";

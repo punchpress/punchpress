@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CheckIcon } from "@/components/icons/editing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useVectorizerKey } from "@/platform/vectorize/use-vectorizer-key";
+import { useImageToolsKey } from "@/platform/image-tools/use-image-tools-key";
 import { SettingsHeader } from "./settings-header";
 
 const keyFormat = /^pp_[\w-]{43}$/;
@@ -24,7 +24,7 @@ export const KeyField = ({
     setBusy(true);
     setError("");
     try {
-      if (!(await window.electron?.vectorizer.save(value)))
+      if (!(await window.electron?.imageTools.save(value)))
         throw new Error("Secure storage unavailable");
       onChange(value !== null);
       setKey("");
@@ -37,7 +37,7 @@ export const KeyField = ({
     }
   };
   return (
-    <div className="grid gap-2" data-setting="vectorizer-key">
+    <div className="grid gap-2" data-setting="image-tools-key">
       <div className="flex items-center justify-between gap-2">
         <h3>API key</h3>
         {configured && (
@@ -58,7 +58,7 @@ export const KeyField = ({
         }}
       >
         <Input
-          aria-label="Vectorizer API key"
+          aria-label="Image tools API key"
           className="min-w-0 flex-1"
           type="password"
           autoComplete="off"
@@ -93,16 +93,16 @@ export const KeyField = ({
   );
 };
 
-export const VectorizerSettings = () => {
-  const { configured, setConfigured } = useVectorizerKey();
+export const ImageToolsSettings = () => {
+  const { configured, setConfigured } = useImageToolsKey();
   return (
     <>
-      <SettingsHeader title="Vectorizer" />
+      <SettingsHeader title="Image tools" />
       <div className="space-y-4 p-(--dialog-pad)">
         <p className="text-muted-foreground">
-          Turn an image into editable paths. Choosing Trace image sends the
-          visible crop to api.punchpress.app. Previews and recoloring stay on
-          your Mac.
+          One key for every image tool under Properties → Image. An image goes
+          to api.punchpress.app only when you, or an agent you connected, run a
+          tool on it.
         </p>
         {configured !== undefined && (
           <KeyField configured={configured} onChange={setConfigured} />

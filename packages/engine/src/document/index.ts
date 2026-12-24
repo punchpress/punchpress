@@ -15,6 +15,10 @@ export {
 export { ACTIONS, type EditorAction } from "./actions/editor-actions";
 export type { AssetManager, PunchAssetStore } from "./assets/asset-manager";
 export type { EditorDocumentApi } from "./editor-document-api";
+export type { EditorDocumentImagesApi } from "./replace-image/editor-document-images-api";
+export type { CutoutImage } from "./replace-image/cutout";
+export type { ImageReplacement } from "./replace-image/replacement";
+export type { TraceArtwork } from "./vectorize/contour";
 export type { EditorDocumentClipboardApi } from "./editor-document-clipboard-api";
 export type { EditorDocumentOptionsApi } from "./editor-document-options-api";
 export type { EditorDocumentPathCornersApi } from "./editor-document-path-corners-api";

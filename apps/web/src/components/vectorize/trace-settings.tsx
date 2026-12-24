@@ -1,5 +1,6 @@
 import type { VectorizeOptions } from "@punchpress/vectorizer";
 import { ResetIcon } from "@/components/icons/editing";
+import { Segments } from "@/components/image-tools/segments";
 import { FieldRow } from "@/components/panels/properties/field-primitives";
 import { Button } from "@/components/ui/button";
 import { ColorPicker } from "@/components/ui/color-picker/color-picker";
@@ -10,7 +11,6 @@ import {
 } from "@/components/ui/popover";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
 import { FinishSettings } from "./finish-settings";
-import { Segments } from "./segments";
 
 export const TraceSettings = ({
   options,

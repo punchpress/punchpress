@@ -1,7 +1,6 @@
-import { useState } from "react";
-import { CurveIcon } from "@/components/icons/paths";
 import { LoadingIcon } from "@/components/icons/status";
-import { KeyField } from "@/components/settings/vectorizer";
+import { ComparePreview } from "@/components/image-tools/compare-preview";
+import { KeyField } from "@/components/settings/image-tools";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,52 +10,12 @@ import {
   DialogPopup,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useEditorValue } from "@/editor-react/use-editor-value";
 import { useEditorModalBlocking } from "@/embed/use-editor-modal-blocking";
+import { useImageToolsKey } from "@/platform/image-tools/use-image-tools-key";
 import { useVectorization } from "@/platform/vectorize/use-vectorization";
-import { useVectorizerKey } from "@/platform/vectorize/use-vectorizer-key";
 import { TraceInks, TraceSettings } from "./trace-settings";
-import { VectorPreview } from "./vector-preview";
 
-export const VectorizeAction = ({
-  nodeId,
-  pending,
-}: {
-  nodeId: string;
-  pending: boolean;
-}) => {
-  const [open, setOpen] = useState(false);
-  const { enabled, ratio } = useEditorValue((editor) => {
-    const node = editor.nodes.get(nodeId);
-    return {
-      enabled: editor.document.canVectorize(nodeId),
-      ratio: node?.type === "image" ? node.width / node.height : 1,
-    };
-  });
-
-  return (
-    <>
-      <Button
-        disabled={pending || !enabled}
-        onClick={() => setOpen(true)}
-        size="field"
-        variant="secondary"
-      >
-        <CurveIcon />
-        Vectorize
-      </Button>
-      {open && (
-        <VectorizeDialog
-          nodeId={nodeId}
-          onClose={() => setOpen(false)}
-          ratio={ratio}
-        />
-      )}
-    </>
-  );
-};
-
-const VectorizeDialog = ({
+export const VectorizeDialog = ({
   nodeId,
   onClose,
   ratio,
@@ -66,7 +25,7 @@ const VectorizeDialog = ({
   ratio: number;
 }) => {
   useEditorModalBlocking(true);
-  const { configured, setConfigured } = useVectorizerKey();
+  const { configured, setConfigured } = useImageToolsKey();
   const trace = useVectorization(nodeId, onClose);
   const { applying, error, preview } = trace;
   return (
@@ -86,10 +45,11 @@ const VectorizeDialog = ({
           <DialogTitle>Vectorize image</DialogTitle>
         </DialogHeader>
         <div className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto overscroll-contain px-(--dialog-pad) sm:grid-cols-[minmax(0,1fr)_276px] sm:grid-rows-[minmax(0,1fr)] sm:content-stretch sm:overflow-hidden">
-          <VectorPreview
+          <ComparePreview
+            label="Vector"
             original={trace.original}
             ratio={ratio}
-            svg={preview?.svg}
+            result={preview?.svg}
           />
           <div
             className="flex min-h-0 min-w-0 flex-col gap-4 [--field-label-width:78px] [--sidebar-foreground:var(--foreground)] sm:overflow-y-auto sm:overscroll-contain"

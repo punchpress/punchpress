@@ -1,7 +1,5 @@
 declare module "@punchpress/vectorizer" {
-  type Artwork = Parameters<
-    import("@punchpress/engine").Editor["document"]["applyVectorization"]
-  >[1];
+  type Artwork = import("@punchpress/engine").TraceArtwork;
 
   export type VectorizeOptions =
     import("@punchpress/desktop-ipc").DesktopVectorizeOptions;

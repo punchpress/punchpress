@@ -5,27 +5,32 @@ import {
   ChevronRightIcon,
 } from "@/components/icons/navigation";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { useElementSize } from "@/platform/use-element-size";
 import { useBlobUrl } from "@/platform/use-export-preview";
 import { Segments } from "./segments";
 
-const views = { original: "Original", split: "Split", vector: "Vector" };
+type View = "original" | "split" | "result";
 const initial = { zoom: 1, x: 0, y: 0 };
 const bound = (offset: number, overflow: number) => {
   const limit = Math.max(0, overflow / 2);
   return Math.max(-limit, Math.min(offset, limit));
 };
 
-export const VectorPreview = ({
+export const ComparePreview = ({
   original,
-  svg,
+  result,
+  label,
   ratio,
+  backdrop = "export-checkerboard",
 }: {
   original?: Blob;
-  svg?: Blob;
+  result?: Blob;
+  label: string;
   ratio: number;
+  backdrop?: string;
 }) => {
-  const [view, setView] = useState<keyof typeof views>("vector");
+  const [view, setView] = useState<View>("result");
   const [split, setSplit] = useState(50);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const size = useElementSize(host);
@@ -33,7 +38,7 @@ export const VectorPreview = ({
   const { zoom } = camera;
   const drag = useRef({ x: 0, y: 0 });
   const before = useBlobUrl(original);
-  const after = useBlobUrl(svg);
+  const after = useBlobUrl(result);
   const divider = view === "split" && after;
   const width = Math.min(size.width, size.height * ratio) * zoom;
   const height = width / ratio;
@@ -55,7 +60,7 @@ export const VectorPreview = ({
         className="bg-muted/50 relative h-[min(32dvh,260px)] min-h-0 w-full overflow-hidden rounded-(--surface-radius) select-none sm:h-auto sm:flex-1"
         ref={setHost}
       >
-        {before && (view !== "vector" || !svg) && (
+        {before && (view !== "result" || !result) && (
           <div
             className="absolute inset-0"
             style={{
@@ -64,7 +69,10 @@ export const VectorPreview = ({
           >
             <img
               alt="Original"
-              className="export-checkerboard pointer-events-none absolute max-w-none"
+              className={cn(
+                "pointer-events-none absolute max-w-none",
+                backdrop
+              )}
               src={before}
               style={frame}
             />
@@ -76,8 +84,11 @@ export const VectorPreview = ({
             style={{ clipPath: divider ? `inset(0 0 0 ${split}%)` : undefined }}
           >
             <img
-              alt="Vector preview"
-              className="export-checkerboard pointer-events-none absolute max-w-none"
+              alt={`${label} preview`}
+              className={cn(
+                "pointer-events-none absolute max-w-none",
+                backdrop
+              )}
               src={after}
               style={frame}
             />
@@ -107,7 +118,7 @@ export const VectorPreview = ({
         {divider && (
           <>
             <input
-              aria-label="Compare original and vector"
+              aria-label={`Compare original and ${label.toLowerCase()}`}
               className="peer absolute inset-0 m-0 size-full cursor-ew-resize appearance-none opacity-0 data-zoomed:pointer-events-none [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-[100vh] [&::-moz-range-thumb]:w-5 [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-[100vh] [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none"
               data-zoomed={zoom > 1 || undefined}
               type="range"
@@ -127,10 +138,10 @@ export const VectorPreview = ({
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-1">
-        {svg ? (
+        {result ? (
           <Segments
             label="Preview"
-            choices={views}
+            choices={{ original: "Original", split: "Split", result: label }}
             value={view}
             onChange={setView}
           />

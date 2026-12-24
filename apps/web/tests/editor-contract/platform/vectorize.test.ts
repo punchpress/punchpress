@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
+import { traceWindow } from "../../../src/platform/image-tools/image-source";
 import { traceOptions } from "../../../src/platform/vectorize/finish";
-import { traceWindow } from "../../../src/platform/vectorize/trace-source";
 
 const resident = {
   width: 1200,

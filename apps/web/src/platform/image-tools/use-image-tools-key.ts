@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-export const useVectorizerKey = () => {
+export const useImageToolsKey = () => {
   const [configured, setConfigured] = useState<boolean>();
   useEffect(() => {
     let live = true;
-    window.electron?.vectorizer
+    window.electron?.imageTools
       ?.configured()
       .then((value) => {
         if (live) setConfigured(value);

@@ -34,14 +34,14 @@ import type {
   DesktopWriteExportBatchPayload,
   DesktopWriteSavedFilePayload,
 } from "./document-types";
+import type { ImageToolsBridge, ImageToolsContract } from "./image-tools";
 import type {
   DesktopAppMenuState,
   DesktopDocumentCommand,
   DesktopEditorCommand,
 } from "./menu-types";
-import type { VectorizerContract, VectorizerBridge } from "./vectorizer";
 
-export interface DesktopInvokeContract extends VectorizerContract {
+export interface DesktopInvokeContract extends ImageToolsContract {
   [DESKTOP_INVOKE_CHANNELS.agentWriteExport]: {
     args: [payload: DesktopAgentWriteExportPayload];
     result: string;
@@ -207,7 +207,7 @@ export type DesktopEventArgs<Channel extends DesktopEventChannel> =
 
 export type DesktopUnsubscribe = () => void;
 
-export interface PunchPressDesktopBridge extends VectorizerBridge {
+export interface PunchPressDesktopBridge extends ImageToolsBridge {
   agentTools: {
     onRequest: (
       callback: (requestId: string, request: DesktopAgentBridgeRequest) => void

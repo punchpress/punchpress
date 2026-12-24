@@ -5,7 +5,9 @@ import {
   Editor,
 } from "@punchpress/engine";
 
-type Drawing = Parameters<Editor["document"]["applyVectorization"]>[1];
+type Drawing = Parameters<
+  Editor["document"]["images"]["applyVectorization"]
+>[1];
 const drawing: Drawing = {
   width: 100,
   height: 80,
@@ -65,8 +67,10 @@ const setup = () => {
 
 test("a vector group stays registered to a rotated image, respects stacking, and undoes in one step", () => {
   const { editor, image, upper } = setup();
-  expect(editor.document.canVectorize(image.id)).toBe(true);
-  expect(editor.document.applyVectorization(image.id, drawing)).toBe(true);
+  expect(editor.document.images.canReplace(image.id)).toBe(true);
+  expect(editor.document.images.applyVectorization(image.id, drawing)).toBe(
+    true
+  );
   const [group] = editor.selection.ids;
   expect(editor.nodes.getChildIds("root")).toEqual([image.id, group, upper.id]);
   expect(editor.nodes.get(image.id)?.visible).toBe(false);
@@ -98,7 +102,9 @@ test("a vector group stays registered to a rotated image, respects stacking, and
 
 test("a native save and reopen keeps the original bitmap and editable paint", async () => {
   const { editor, image } = setup();
-  expect(editor.document.applyVectorization(image.id, drawing)).toBe(true);
+  expect(editor.document.images.applyVectorization(image.id, drawing)).toBe(
+    true
+  );
   const [group] = editor.selection.ids;
   const reopened = new Editor();
   await reopened.document.design.load(
@@ -118,10 +124,13 @@ test("a native save and reopen keeps the original bitmap and editable paint", as
 test("invalid or empty traces and locked sources leave the artwork untouched", () => {
   const { editor, image } = setup();
   expect(
-    editor.document.applyVectorization(image.id, { ...drawing, layers: [] })
+    editor.document.images.applyVectorization(image.id, {
+      ...drawing,
+      layers: [],
+    })
   ).toBe(false);
   expect(
-    editor.document.applyVectorization(image.id, {
+    editor.document.images.applyVectorization(image.id, {
       ...drawing,
       layers: [...drawing.layers, { color: "no", loops: [] }],
     })
@@ -129,8 +138,10 @@ test("invalid or empty traces and locked sources leave the artwork untouched", (
   expect(editor.nodes.all).toHaveLength(2);
   expect(editor.nodes.get(image.id)?.visible).toBe(true);
   editor.nodes.updateMany([image.id], (node) => ({ ...node, locked: true }));
-  expect(editor.document.canVectorize(image.id)).toBe(false);
-  expect(editor.document.applyVectorization(image.id, drawing)).toBe(false);
+  expect(editor.document.images.canReplace(image.id)).toBe(false);
+  expect(editor.document.images.applyVectorization(image.id, drawing)).toBe(
+    false
+  );
 });
 
 test("ink batches merge separated details without crossing intervening paint or changing source loops", () => {
@@ -154,7 +165,7 @@ test("ink batches merge separated details without crossing intervening paint or 
     mark(18, "#ff0000"),
   ];
   expect(
-    editor.document.applyVectorization(image.id, { ...drawing, layers })
+    editor.document.images.applyVectorization(image.id, { ...drawing, layers })
   ).toBe(true);
   const ids = editor.nodes.getChildIds(editor.selection.ids[0]);
   expect(ids).toHaveLength(3);
@@ -186,7 +197,7 @@ test("an exact ellipse becomes a shape while an irregular highlight keeps its ha
     ],
   });
   expect(
-    editor.document.applyVectorization(image.id, {
+    editor.document.images.applyVectorization(image.id, {
       ...drawing,
       layers: [oval(0), oval(1)],
     })
@@ -218,7 +229,7 @@ test("a linear ramp stays in the source frame when the path is inset", () => {
     },
   };
   expect(
-    editor.document.applyVectorization(image.id, {
+    editor.document.images.applyVectorization(image.id, {
       ...drawing,
       layers: [layer],
     })
@@ -248,7 +259,7 @@ test("editing an ink beyond the first twelve changes all of its overlapping path
   }));
   layers.push(layers[13]);
   expect(
-    editor.document.applyVectorization(image.id, { ...drawing, layers })
+    editor.document.images.applyVectorization(image.id, { ...drawing, layers })
   ).toBe(true);
   const colors = editor.selection.colors.list();
   expect(colors).toHaveLength(14);

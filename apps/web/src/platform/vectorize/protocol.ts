@@ -1,8 +1,8 @@
 import type { Vectorization, VectorizeOptions } from "@punchpress/vectorizer";
-import type { TraceSource } from "./trace-source";
+import type { ImageSource } from "../image-tools/image-source";
 
 export type TraceRequest =
-  | { type: "trace"; source: TraceSource; options: VectorizeOptions }
+  | { type: "trace"; source: ImageSource; options: VectorizeOptions }
   | { type: "hosted"; result: Vectorization; flattened: boolean }
   | { type: "paint"; edits: Map<string, string> }
   | { type: "apply" };

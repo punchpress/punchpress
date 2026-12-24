@@ -1,15 +1,14 @@
 import { PaletteIcon } from "@/components/icons/color";
-import { ExportIcon } from "@/components/icons/documents";
-import { CurveIcon } from "@/components/icons/paths";
+import { ExportIcon, ImageIcon } from "@/components/icons/documents";
 import { SendIcon } from "@/components/icons/status";
 import { BotIcon, BugIcon, CommandIcon } from "@/components/icons/system";
 import { SettingsAgentsPanel } from "../settings-agents/settings-agents-panel";
 import { SettingsDialogAppearancePanel } from "../settings-dialog-appearance-panel";
 import { SettingsExportTargetsPanel } from "../settings-export-targets/settings-export-targets-panel";
 import { Diagnostics } from "./diagnostics";
+import { ImageToolsSettings } from "./image-tools";
 import { ShortcutSettings } from "./shortcut-settings";
 import { SizeSettings } from "./size-settings";
-import { VectorizerSettings } from "./vectorizer";
 
 export const sections = [
   {
@@ -74,19 +73,18 @@ export const sections = [
   },
   {
     group: "Advanced",
-    label: "Vectorizer",
+    label: "Image tools",
     settings: [
       {
-        id: "vectorizer-key",
+        id: "image-tools-key",
         name: "API key",
-        terms: "credentials image trace vectorize cloud",
+        terms:
+          "credentials image trace vectorizer vectorize background cutout analyze inspector cloud",
       },
     ],
-    icon: CurveIcon,
-    Panel: VectorizerSettings,
-    available: () =>
-      Boolean(window.electron?.vectorizer) &&
-      import.meta.env.VITE_VECTORIZER_ENABLED !== "true",
+    icon: ImageIcon,
+    Panel: ImageToolsSettings,
+    available: () => Boolean(window.electron?.imageTools),
   },
   {
     group: "Advanced",

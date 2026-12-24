@@ -46,13 +46,13 @@ const onDesktopEvent = <Channel extends DesktopEventChannel>(
 };
 
 const desktopBridge: PunchPressDesktopBridge = {
-  vectorizer: {
+  imageTools: {
     configured: () =>
-      invokeDesktop(DESKTOP_INVOKE_CHANNELS.vectorizerConfigured),
-    save: (key) => invokeDesktop(DESKTOP_INVOKE_CHANNELS.vectorizerSave, key),
-    trace: (upload) =>
-      invokeDesktop(DESKTOP_INVOKE_CHANNELS.vectorizerTrace, upload),
-    cancel: (id) => invokeDesktop(DESKTOP_INVOKE_CHANNELS.vectorizerCancel, id),
+      invokeDesktop(DESKTOP_INVOKE_CHANNELS.imageToolsConfigured),
+    save: (key) => invokeDesktop(DESKTOP_INVOKE_CHANNELS.imageToolsSave, key),
+    run: (upload) =>
+      invokeDesktop(DESKTOP_INVOKE_CHANNELS.imageToolsRun, upload),
+    cancel: (id) => invokeDesktop(DESKTOP_INVOKE_CHANNELS.imageToolsCancel, id),
   },
   agentTools: {
     onRequest: (callback) =>

@@ -25,6 +25,7 @@ import {
   serveStaticAt,
   setStaticAppRouteHandler,
 } from "./helpers/serve-static-app.js";
+import { registerImageTools } from "./image-tools/image-tools.js";
 import { createMainWindowController } from "./main-window-controller.js";
 import { registerAgentExportHandler } from "./mcp/agent-export-files.js";
 import { createAgentToolBridge } from "./mcp/agent-tool-bridge.js";
@@ -36,7 +37,6 @@ import {
 import { extractOpenLinksFromArgv, OPEN_LINK_SCHEME } from "./open-links.js";
 import { registerMainIpcHandlers } from "./register-main-ipc.js";
 import { isDev } from "./utils/is-dev.js";
-import { registerVectorizer } from "./vectorizer.js";
 
 app.setName("PunchPress");
 app.setPath(
@@ -119,7 +119,7 @@ const launch = async () => {
   await syncApplicationMenu();
 
   registerAgentExportHandler();
-  registerVectorizer();
+  registerImageTools();
   const mcpPort = Number(process.env.PUNCHPRESS_MCP_PORT) || DEFAULT_MCP_PORT;
   const mcpServer = startMcpServer({
     bridge: createAgentToolBridge(() =>

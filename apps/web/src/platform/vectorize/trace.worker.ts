@@ -3,29 +3,26 @@ import {
   vectorize,
   type Vectorization,
 } from "@punchpress/vectorizer";
+import { drawSource, type ImageSource } from "../image-tools/image-source";
 import { needsFlatPalette } from "./finish";
 import { isHosted } from "./hosted";
 import { prepareHostedColors } from "./paint";
 import type { TraceRequest, TraceReply } from "./protocol";
-import type { TraceSource } from "./trace-source";
 
 const send = (reply: TraceReply) =>
   globalThis.postMessage(reply, { transfer: [] });
 
-const context = ({ width, height }: { width: number; height: number }) => {
-  const ctx = new OffscreenCanvas(width, height).getContext("2d");
-  if (!ctx) throw new Error("Could not read image pixels.");
-  ctx.imageSmoothingQuality = "high";
-  return ctx;
-};
-
-const pixels = async ({ bitmap, frame, width, height }: TraceSource) => {
-  const ctx = context({ width, height });
-  ctx.drawImage(bitmap, frame.x, frame.y, frame.width, frame.height);
-  bitmap.close();
-  send({ type: "original", image: await ctx.canvas.convertToBlob() });
+const pixels = async (source: ImageSource) => {
+  const { width, height } = source;
+  const context = drawSource(source);
+  source.bitmap.close();
+  send({ type: "original", image: await context.canvas.convertToBlob() });
   if (isHosted) return null;
-  return { width, height, data: ctx.getImageData(0, 0, width, height).data };
+  return {
+    width,
+    height,
+    data: context.getImageData(0, 0, width, height).data,
+  };
 };
 
 let colors: ReturnType<typeof prepareTraceColors>;

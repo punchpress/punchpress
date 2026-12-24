@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from "react";
 import { LinkIcon, UnlinkIcon } from "@/components/icons/editing";
 import { LoadingIcon } from "@/components/icons/status";
+import { ImageToolActions } from "@/components/image-tools/image-tool-actions";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
 import { Toggle } from "@/components/ui/toggle";
-import { VectorizeAction } from "@/components/vectorize/vectorize-dialog";
 import { PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorPreviewValue } from "../../../editor-react/use-editor-preview-value";
@@ -171,14 +171,7 @@ export const ImageFields = ({ nodeId }: { nodeId: string }) => {
         </FieldPair>
       </fieldset>
 
-      {(import.meta.env.VITE_VECTORIZER_ENABLED === "true" ||
-        window.electron?.vectorizer) && (
-        <VectorizeAction
-          key={nodeId}
-          nodeId={nodeId}
-          pending={resize.pending}
-        />
-      )}
+      <ImageToolActions key={nodeId} nodeId={nodeId} pending={resize.pending} />
       {showsStatus ? (
         <div
           className="text-foreground/56 flex min-w-0 items-center gap-1.5 ps-(--field-label-width) text-(length:--field-text)"
