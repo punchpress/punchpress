@@ -1,5 +1,7 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useAppliedValue } from "@/editor-react/use-applied-value";
 import { useEditor } from "@/editor-react/use-editor";
+import { useUnmount } from "@/platform/use-unmount";
 import { useWindowEvent } from "@/platform/use-window-event";
 import { getFocusParentId } from "./layer-activation";
 import type { LayerPreviewState } from "./layer-list-overlays";
@@ -61,7 +63,7 @@ export const useLayerListOverlays = ({
     setPreview((current) => (current?.nodeId === nodeId ? null : current));
   }, []);
 
-  useLayoutEffect(() => clearPreview, [clearPreview]);
+  useUnmount(clearPreview);
 
   useWindowEvent(
     "pointerdown",
@@ -93,9 +95,9 @@ export const useLayerListOverlays = ({
     [inspectorId, rowIndexById, offsets, open, layerViewportHeight]
   );
 
-  useLayoutEffect(() => {
-    checkInspectorVisibility(scrollTopRef.current);
-  }, [checkInspectorVisibility, scrollTopRef]);
+  useAppliedValue(checkInspectorVisibility, (check) => {
+    check(scrollTopRef.current);
+  });
 
   const handleContextMenuCapture = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {

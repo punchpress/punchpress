@@ -1,11 +1,4 @@
-import {
-  type ReactNode,
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PERF_COUNTERS, PERF_SPANS } from "@/performance/telemetry";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
@@ -126,15 +119,12 @@ export const LayersList = ({ onOpenChange, open }: LayersListProps) => {
     expanded,
     listRef,
     offsets,
+    onActivate: clearPreview,
     onDisclosure,
     reveal,
     rows: visibleLayerRows,
     viewport: scrollViewportRef,
   });
-
-  useLayoutEffect(() => {
-    if (isLayerReorderActive) clearPreview();
-  }, [isLayerReorderActive, clearPreview]);
 
   const navigation = useLayerNavigation(
     visibleLayerRows,

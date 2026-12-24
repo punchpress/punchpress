@@ -1,5 +1,6 @@
 import type { ContinuousZoomEndReason, Editor } from "@punchpress/engine";
-import { useLayoutEffect } from "react";
+import { useCallback } from "react";
+import { useCanvasSession } from "@/editor-react/use-canvas-session";
 import { incrementPerfCounter, PERF_COUNTERS } from "@/performance/telemetry";
 import { useEditor } from "../../editor-react/use-editor";
 import { getPresentationElement } from "./placement/presentation-elements";
@@ -13,101 +14,105 @@ interface HintedRoot {
 export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
   const editor = useEditor();
 
-  useLayoutEffect(() => {
-    let hinted: HintedRoot[] = [];
-    const hintedElements = new Set<HTMLElement>();
-    let active = false;
+  useCanvasSession(
+    useCallback(() => {
+      let hinted: HintedRoot[] = [];
+      const hintedElements = new Set<HTMLElement>();
+      let active = false;
 
-    // WARNING: will-change makes Chromium scale the old pixels during a zoom. Removing it on release triggers the sharp redraw, so always pair them (2026-10).
-    const promoteMountedRoots = () => {
-      let added = 0;
+      // WARNING: will-change makes Chromium scale the old pixels during a zoom. Removing it on release triggers the sharp redraw, so always pair them (2026-10).
+      const promoteMountedRoots = () => {
+        let added = 0;
 
-      for (const element of getArtRoots(editor)) {
-        if (hintedElements.has(element)) {
-          continue;
+        for (const element of getArtRoots(editor)) {
+          if (hintedElements.has(element)) {
+            continue;
+          }
+
+          const previousWillChange = element.style.willChange;
+          element.style.willChange = "transform";
+          hinted.push({ element, previousWillChange });
+          hintedElements.add(element);
+          added += 1;
         }
 
-        const previousWillChange = element.style.willChange;
-        element.style.willChange = "transform";
-        hinted.push({ element, previousWillChange });
-        hintedElements.add(element);
-        added += 1;
-      }
+        if (added > 0) {
+          incrementPerfCounter(PERF_COUNTERS.renderZoomReuseRoots, added);
+        }
+      };
 
-      if (added > 0) {
-        incrementPerfCounter(PERF_COUNTERS.renderZoomReuseRoots, added);
-      }
-    };
+      const release = () => {
+        if (!active) {
+          return;
+        }
 
-    const release = () => {
-      if (!active) {
-        return;
-      }
+        active = false;
 
-      active = false;
+        for (const { element, previousWillChange } of hinted) {
+          element.style.willChange = previousWillChange;
+        }
 
-      for (const { element, previousWillChange } of hinted) {
-        element.style.willChange = previousWillChange;
-      }
+        hinted = [];
+        hintedElements.clear();
+        if (hostElement) {
+          delete hostElement.dataset.zoomRasterMode;
+        }
+        editor.nodes.notifyPlacementSurfaceApplied();
+      };
 
-      hinted = [];
-      hintedElements.clear();
-      if (hostElement) {
-        delete hostElement.dataset.zoomRasterMode;
-      }
-      editor.nodes.notifyPlacementSurfaceApplied();
-    };
+      const sync = () => {
+        if (!editor.viewport.continuousZoom) {
+          release();
+          return;
+        }
 
-    const sync = () => {
-      if (!editor.viewport.continuousZoom) {
-        release();
-        return;
-      }
+        if (active) {
+          return;
+        }
 
-      if (active) {
-        return;
-      }
-
-      active = true;
-      promoteMountedRoots();
-
-      if (hostElement) {
-        hostElement.dataset.zoomRasterMode = "reuse";
-      }
-    };
-
-    const interrupt = (reason: ContinuousZoomEndReason) => () => {
-      editor.viewport.interruptContinuousZoom(reason);
-    };
-    const interruptOnBlur = interrupt("blur");
-    const interruptOnPointerDown = interrupt("pointer-down");
-    const interruptWhenHidden = () => {
-      if (document.visibilityState === "hidden") {
-        editor.viewport.interruptContinuousZoom("hidden");
-      }
-    };
-    const unsubscribe = editor.viewport.subscribeContinuousZoom(sync);
-    const unsubscribePlacement = editor.nodes.subscribePlacementSurface(() => {
-      if (active) {
+        active = true;
         promoteMountedRoots();
-      }
-    });
 
-    sync();
-    window.addEventListener("blur", interruptOnBlur);
-    window.addEventListener("pointerdown", interruptOnPointerDown, true);
-    document.addEventListener("visibilitychange", interruptWhenHidden);
+        if (hostElement) {
+          hostElement.dataset.zoomRasterMode = "reuse";
+        }
+      };
 
-    return () => {
-      unsubscribe();
-      unsubscribePlacement();
-      window.removeEventListener("blur", interruptOnBlur);
-      window.removeEventListener("pointerdown", interruptOnPointerDown, true);
-      document.removeEventListener("visibilitychange", interruptWhenHidden);
-      editor.viewport.interruptContinuousZoom("unmount");
-      release();
-    };
-  }, [editor, hostElement]);
+      const interrupt = (reason: ContinuousZoomEndReason) => () => {
+        editor.viewport.interruptContinuousZoom(reason);
+      };
+      const interruptOnBlur = interrupt("blur");
+      const interruptOnPointerDown = interrupt("pointer-down");
+      const interruptWhenHidden = () => {
+        if (document.visibilityState === "hidden") {
+          editor.viewport.interruptContinuousZoom("hidden");
+        }
+      };
+      const unsubscribe = editor.viewport.subscribeContinuousZoom(sync);
+      const unsubscribePlacement = editor.nodes.subscribePlacementSurface(
+        () => {
+          if (active) {
+            promoteMountedRoots();
+          }
+        }
+      );
+
+      sync();
+      window.addEventListener("blur", interruptOnBlur);
+      window.addEventListener("pointerdown", interruptOnPointerDown, true);
+      document.addEventListener("visibilitychange", interruptWhenHidden);
+
+      return () => {
+        unsubscribe();
+        unsubscribePlacement();
+        window.removeEventListener("blur", interruptOnBlur);
+        window.removeEventListener("pointerdown", interruptOnPointerDown, true);
+        document.removeEventListener("visibilitychange", interruptWhenHidden);
+        editor.viewport.interruptContinuousZoom("unmount");
+        release();
+      };
+    }, [editor, hostElement])
+  );
 };
 
 const getArtRoots = (editor: Editor): HTMLElement[] => {

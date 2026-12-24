@@ -1,5 +1,6 @@
-import { type RefObject, useCallback, useLayoutEffect, useRef } from "react";
+import { type RefObject, useCallback, useRef } from "react";
 import type InfiniteViewer from "react-infinite-viewer";
+import { useCanvasSession } from "@/editor-react/use-canvas-session";
 import { useEditor } from "../../editor-react/use-editor";
 
 const GESTURE_IDLE_MS = 120;
@@ -55,32 +56,34 @@ export const useCanvasViewer = (hostRef: RefObject<HTMLDivElement | null>) => {
     }, GESTURE_IDLE_MS);
   }, [editor]);
 
-  useLayoutEffect(() => {
-    const hostElement = hostRef.current;
-    const viewer = viewerRef.current;
+  useCanvasSession(
+    useCallback(() => {
+      const hostElement = hostRef.current;
+      const viewer = viewerRef.current;
 
-    if (!(viewer && hostElement)) {
-      return;
-    }
-
-    editor.viewport.attach({
-      getFitArea: () => getCanvasFitArea(hostElement),
-      host: hostElement,
-      viewer,
-    });
-
-    return () => {
-      if (idleTimeoutRef.current !== null) {
-        window.clearTimeout(idleTimeoutRef.current);
-        idleTimeoutRef.current = null;
+      if (!(viewer && hostElement)) {
+        return;
       }
 
-      wheelGestureModeRef.current = null;
-      window.cancelAnimationFrame(zoomQuietRef.current.frameId);
-      zoomQuietRef.current.frameId = 0;
-      editor.viewport.detach(viewer);
-    };
-  }, [editor, hostRef]);
+      editor.viewport.attach({
+        getFitArea: () => getCanvasFitArea(hostElement),
+        host: hostElement,
+        viewer,
+      });
+
+      return () => {
+        if (idleTimeoutRef.current !== null) {
+          window.clearTimeout(idleTimeoutRef.current);
+          idleTimeoutRef.current = null;
+        }
+
+        wheelGestureModeRef.current = null;
+        window.cancelAnimationFrame(zoomQuietRef.current.frameId);
+        zoomQuietRef.current.frameId = 0;
+        editor.viewport.detach(viewer);
+      };
+    }, [editor, hostRef])
+  );
 
   const handleScroll = useCallback(() => {
     if (editor.viewport.syncFromViewer()) {

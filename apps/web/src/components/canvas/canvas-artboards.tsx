@@ -1,15 +1,19 @@
-import { type CSSProperties, useLayoutEffect, useMemo, useRef } from "react";
+import { type CSSProperties, useMemo, useRef } from "react";
+import { useViewportPresentationSync } from "@/editor-react/use-viewport-presentation-sync";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorSelectionDragSurfaceValue } from "../../editor-react/use-editor-selection-drag-surface-value";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
 import { selectArtboard, selectArtboardIds } from "./canvas-artboard-selectors";
-import { OVERVIEW_LOD_ZOOM_THRESHOLD } from "./canvas-nodes";
 import {
   SURFACE_ARTBOARD_THRESHOLD,
   useCanvasSurfaceMode,
   useDomArtboards,
 } from "./overview/canvas-surface-mode";
+import {
+  OVERVIEW_LOD_ZOOM_THRESHOLD,
+  setOverviewLod,
+} from "./overview/overview-lod";
 import { startArtboardLabelDrag } from "./start-artboard-label-drag";
 import { useCanvasCullBounds } from "./use-canvas-cull-bounds";
 
@@ -35,6 +39,7 @@ export const CanvasArtboards = ({ workingIds }: { workingIds: string[] }) => {
   const cullBounds = useCanvasCullBounds(shouldCull);
   const bodiesRef = useRef<HTMLDivElement | null>(null);
   const labelsRef = useRef<HTMLDivElement | null>(null);
+  const lastAppliedZoomRef = useRef(Number.NaN);
 
   const artboardIds = useMemo(() => {
     if (surfaceMode === "overview") {
@@ -74,35 +79,23 @@ export const CanvasArtboards = ({ workingIds }: { workingIds: string[] }) => {
     workingIds,
   ]);
 
-  useLayoutEffect(() => {
-    let lastAppliedZoom = Number.NaN;
-    let lastOverview = false;
+  useViewportPresentationSync(() => {
+    const bodies = bodiesRef.current;
+    const zoom = Math.max(editor.viewport.zoom, MIN_LABEL_ZOOM);
 
-    const syncZoomVar = () => {
-      const nextZoom = Math.max(editor.viewport.zoom, MIN_LABEL_ZOOM);
-      if (nextZoom === lastAppliedZoom) {
-        return;
-      }
+    if (bodies) {
+      setOverviewLod(bodies, shouldCull && zoom < OVERVIEW_LOD_ZOOM_THRESHOLD);
+    }
 
-      lastAppliedZoom = nextZoom;
-      const invZoom = String(1 / nextZoom);
-      bodiesRef.current?.style.setProperty("--canvas-inv-zoom", invZoom);
-      labelsRef.current?.style.setProperty("--canvas-inv-zoom", invZoom);
+    if (zoom === lastAppliedZoomRef.current) {
+      return;
+    }
 
-      const isOverview = shouldCull && nextZoom < OVERVIEW_LOD_ZOOM_THRESHOLD;
-      if (isOverview !== lastOverview && bodiesRef.current) {
-        lastOverview = isOverview;
-        if (isOverview) {
-          bodiesRef.current.dataset.canvasLod = "overview";
-        } else {
-          delete bodiesRef.current.dataset.canvasLod;
-        }
-      }
-    };
-
-    syncZoomVar();
-    return editor.viewport.subscribePresentation(syncZoomVar);
-  }, [editor, shouldCull]);
+    lastAppliedZoomRef.current = zoom;
+    const invZoom = String(1 / zoom);
+    bodies?.style.setProperty("--canvas-inv-zoom", invZoom);
+    labelsRef.current?.style.setProperty("--canvas-inv-zoom", invZoom);
+  });
 
   return (
     <>

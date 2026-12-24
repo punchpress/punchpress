@@ -1,5 +1,7 @@
 import type { Bounds, RenderTree } from "@punchpress/engine";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
+import { useAppliedValue } from "@/editor-react/use-applied-value";
+import { useViewportPresentationSync } from "@/editor-react/use-viewport-presentation-sync";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { CanvasRenderItems } from "./canvas-render-layer";
@@ -8,6 +10,10 @@ import {
   useCanvasSurfaceMode,
 } from "./overview/canvas-surface-mode";
 import {
+  OVERVIEW_LOD_ZOOM_THRESHOLD,
+  setOverviewLod,
+} from "./overview/overview-lod";
+import {
   getOverviewDomRoots,
   pinOverviewRoots,
 } from "./overview/pin-overview-roots";
@@ -15,7 +21,6 @@ import { useCanvasNodePlacement } from "./placement/use-canvas-node-placement";
 import { useCanvasCullBounds } from "./use-canvas-cull-bounds";
 
 const CULL_NODE_THRESHOLD = 64;
-export const OVERVIEW_LOD_ZOOM_THRESHOLD = 0.2;
 
 const EMPTY_OVERVIEW_BOUNDS: Bounds = {
   height: 0,
@@ -56,36 +61,16 @@ export const CanvasNodes = () => {
   );
   const previousCulledRef = useRef<RenderTree | null>(null);
 
-  useLayoutEffect(() => {
+  useViewportPresentationSync(() => {
     const element = layerRef.current;
     if (!element) {
       return;
     }
 
-    if (!shouldCull) {
-      delete element.dataset.canvasLod;
-      return;
-    }
-
-    let lastOverview = false;
-
-    const syncLod = () => {
-      const isOverview = editor.viewport.zoom < OVERVIEW_LOD_ZOOM_THRESHOLD;
-      if (isOverview === lastOverview) {
-        return;
-      }
-
-      lastOverview = isOverview;
-      if (isOverview) {
-        element.dataset.canvasLod = "overview";
-      } else {
-        delete element.dataset.canvasLod;
-      }
-    };
-
-    syncLod();
-    return editor.viewport.subscribePresentation(syncLod);
-  }, [editor, shouldCull]);
+    const isOverview =
+      shouldCull && editor.viewport.zoom < OVERVIEW_LOD_ZOOM_THRESHOLD;
+    setOverviewLod(element, isOverview);
+  });
 
   const tree = useMemo(() => {
     const isOverviewSurface = surfaceMode === "overview";
@@ -149,11 +134,9 @@ export const CanvasNodes = () => {
     return ids;
   }, [tree]);
 
-  useLayoutEffect(() => {
-    getCanvasSurfaceModeController(editor).setDomMountedArtboardIds(
-      mountedArtboardIds
-    );
-  }, [editor, mountedArtboardIds]);
+  useAppliedValue(mountedArtboardIds, (ids) => {
+    getCanvasSurfaceModeController(editor).setDomMountedArtboardIds(ids);
+  });
 
   useCanvasNodePlacement(tree.placedNodeIds);
 

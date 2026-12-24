@@ -1,4 +1,5 @@
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useRef } from "react";
+import { useBeforeEveryPaint } from "@/editor-react/use-before-every-paint";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useElementSize } from "../../../platform/use-element-size";
 import { useCommentDismissal } from "./use-comment-dismissal";
@@ -20,7 +21,7 @@ export const CommentPopoverFrame = ({
   useCommentDismissal(ref);
   useElementSize(editor.hostRef);
 
-  useLayoutEffect(() => {
+  useBeforeEveryPaint(() => {
     const element = ref.current;
     const host = editor.hostRef;
 

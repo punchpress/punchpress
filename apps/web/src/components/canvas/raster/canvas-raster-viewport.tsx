@@ -3,13 +3,11 @@ import type {
   RasterPresentationListener,
   RasterSampling,
 } from "@punchpress/engine";
-import {
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import { useBeforeEveryPaint } from "@/editor-react/use-before-every-paint";
+import { useCanvasSession } from "@/editor-react/use-canvas-session";
+import { useMeasuredElement } from "@/editor-react/use-measured-element";
+import { usePlacementSurfaceRevision } from "@/editor-react/use-placement-surface-revision";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSelectionDragPreviewValue } from "../../../editor-react/use-editor-selection-drag-preview-value";
 import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
@@ -25,6 +23,8 @@ import {
   getPresentationKey,
 } from "./canvas-raster-viewport-draw";
 
+const EMPTY_SIZE = { height: 0, width: 0 };
+
 export const CanvasRasterViewport = ({
   opacity = 1,
   presentation,
@@ -38,33 +38,35 @@ export const CanvasRasterViewport = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  useLayoutEffect(() => {
-    drawRasterViewport(canvasRef.current, presentation, source);
+  useCanvasSession(
+    useCallback(() => {
+      drawRasterViewport(canvasRef.current, presentation, source);
 
-    if (!subscribeToSource) {
-      return;
-    }
-
-    let frameId = 0;
-    let pending: RasterDirtyRegion | undefined;
-    const redraw = () => {
-      frameId = 0;
-      drawRasterViewport(canvasRef.current, presentation, source, pending);
-    };
-    const unsubscribe = subscribeToSource((dirty) => {
-      if (frameId) {
-        pending = dirty && pending ? unionRects(pending, dirty) : undefined;
-      } else {
-        pending = dirty;
-        frameId = requestAnimationFrame(redraw);
+      if (!subscribeToSource) {
+        return;
       }
-    });
 
-    return () => {
-      unsubscribe();
-      cancelAnimationFrame(frameId);
-    };
-  }, [presentation, source, subscribeToSource]);
+      let frameId = 0;
+      let pending: RasterDirtyRegion | undefined;
+      const redraw = () => {
+        frameId = 0;
+        drawRasterViewport(canvasRef.current, presentation, source, pending);
+      };
+      const unsubscribe = subscribeToSource((dirty) => {
+        if (frameId) {
+          pending = dirty && pending ? unionRects(pending, dirty) : undefined;
+        } else {
+          pending = dirty;
+          frameId = requestAnimationFrame(redraw);
+        }
+      });
+
+      return () => {
+        unsubscribe();
+        cancelAnimationFrame(frameId);
+      };
+    }, [presentation, source, subscribeToSource])
+  );
 
   return (
     <canvas
@@ -110,7 +112,6 @@ export const useRasterViewport = ({
   const editor = useEditor();
   const surfaceRef = useRef<SVGGElement | null>(null);
   const hostSize = useContainerSize();
-  const [, setPlacementRevision] = useState(0);
   const [presentation, setPresentation] = useState<ReturnType<
     typeof getNativeRasterViewportPresentation
   > | null>(null);
@@ -139,12 +140,8 @@ export const useRasterViewport = ({
     ),
     () => 0
   );
-  useLayoutEffect(() => {
-    return editor.nodes.subscribePlacementSurface(() => {
-      setPlacementRevision((revision) => revision + 1);
-    });
-  }, [editor]);
-  useLayoutEffect(() => {
+  usePlacementSurfaceRevision();
+  useBeforeEveryPaint(() => {
     const surface = surfaceRef.current;
     const host = editor.hostRef;
 
@@ -212,24 +209,8 @@ export const useRasterViewport = ({
 };
 
 const useContainerSize = () => {
-  const container = useContainer();
-  const [size, setSize] = useState({ height: 0, width: 0 });
-
-  useLayoutEffect(() => {
-    const update = () => {
-      setSize({
-        height: container.clientHeight,
-        width: container.clientWidth,
-      });
-    };
-    const observer = new ResizeObserver(update);
-
-    update();
-    observer.observe(container);
-    return () => {
-      observer.disconnect();
-    };
-  }, [container]);
-
-  return size;
+  return useMeasuredElement(useContainer(), EMPTY_SIZE, (container) => ({
+    height: container.clientHeight,
+    width: container.clientWidth,
+  }));
 };

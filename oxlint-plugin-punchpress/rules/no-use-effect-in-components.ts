@@ -8,20 +8,18 @@ import {
 const unwrapCallee = (callee: any): any =>
   callee?.type === "ChainExpression" ? callee.expression : callee;
 
-const isUseEffectCall = (callee: any): boolean => {
+const forbiddenHooks = new Set(["useEffect", "useLayoutEffect"]);
+
+const getEffectHookName = (callee: any): string | null => {
   const target = unwrapCallee(callee);
-  if (!target) {
-    return false;
-  }
-  if (target.type === "Identifier") {
-    return target.name === "useEffect";
-  }
-  return (
-    target.type === "MemberExpression" &&
-    !target.computed &&
-    target.property?.type === "Identifier" &&
-    target.property.name === "useEffect"
-  );
+  const identifier =
+    target?.type === "MemberExpression" && !target.computed
+      ? target.property
+      : target;
+  return identifier?.type === "Identifier" &&
+    forbiddenHooks.has(identifier.name)
+    ? identifier.name
+    : null;
 };
 
 export default defineRule({
@@ -33,10 +31,10 @@ export default defineRule({
 
     return {
       CallExpression(node: any) {
-        if (isUseEffectCall(node.callee)) {
+        const hookName = getEffectHookName(node.callee);
+        if (hookName) {
           context.report({
-            message:
-              "UI components must not call useEffect. Move effects into apps/web/src/editor-react/ or apps/web/src/platform/.",
+            message: `UI components must not call ${hookName}. Use a named hook from apps/web/src/editor-react/ or apps/web/src/platform/, or add one there.`,
             node: node.callee,
           });
         }

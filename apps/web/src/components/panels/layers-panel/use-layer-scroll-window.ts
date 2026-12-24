@@ -1,11 +1,7 @@
-import {
-  type RefObject,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type RefObject, useCallback, useMemo, useRef, useState } from "react";
 import { notifyLayerListScroll } from "@/editor-react/layer-scroll-activity";
+import { useAppliedValue } from "@/editor-react/use-applied-value";
+import { useMeasuredElement } from "@/editor-react/use-measured-element";
 import {
   nextVirtualRange,
   virtualRange,
@@ -24,33 +20,21 @@ export const useLayerScrollWindow = ({
   viewportRef: RefObject<HTMLDivElement | null>;
 }) => {
   const scrollTopRef = useRef(0);
-  const [viewportHeight, setViewportHeight] = useState(0);
+  const viewportHeight = useMeasuredElement(
+    viewportRef,
+    0,
+    (element) => element.clientHeight,
+    open
+  );
+  const layout = useMemo(
+    () => ({ offsets, viewportHeight }),
+    [offsets, viewportHeight]
+  );
   const [windowRange, setWindowRange] = useState<VirtualWindow>(() =>
     virtualRange(offsets, 0, 0)
   );
 
-  useLayoutEffect(() => {
-    const viewportElement = viewportRef.current;
-
-    if (!open || !viewportElement) {
-      return;
-    }
-
-    const updateViewportHeight = () => {
-      setViewportHeight(viewportElement.clientHeight);
-    };
-
-    updateViewportHeight();
-
-    const resizeObserver = new ResizeObserver(updateViewportHeight);
-    resizeObserver.observe(viewportElement);
-
-    return () => {
-      resizeObserver.disconnect();
-    };
-  }, [open, viewportRef]);
-
-  useLayoutEffect(() => {
+  useAppliedValue(layout, () => {
     const currentScrollTop = viewportRef.current?.scrollTop ?? 0;
     scrollTopRef.current = currentScrollTop;
     setWindowRange((current) => {
@@ -60,7 +44,7 @@ export const useLayerScrollWindow = ({
         ? current
         : next;
     });
-  }, [offsets, viewportHeight, viewportRef]);
+  });
 
   const handleViewportScroll = useCallback(
     (event: React.UIEvent<HTMLDivElement>) => {

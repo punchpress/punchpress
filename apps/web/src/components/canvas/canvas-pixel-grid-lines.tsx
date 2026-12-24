@@ -1,5 +1,6 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useBeforeEveryPaint } from "@/editor-react/use-before-every-paint";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorPreviewValue } from "../../editor-react/use-editor-preview-value";
 import { useContainer } from "../../embed/container-context";
@@ -127,7 +128,7 @@ export const CanvasPixelGridLines = ({
     );
   }, [editor]);
 
-  useLayoutEffect(syncScreenMatrix);
+  useBeforeEveryPaint(syncScreenMatrix);
   useAnimationFrameLoop(viewportInteracting, syncScreenMatrix);
   useResizeObserver(container, syncScreenMatrix);
 

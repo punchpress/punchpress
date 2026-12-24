@@ -2,11 +2,13 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
   useCallback,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
+import { useAppliedValue } from "@/editor-react/use-applied-value";
 import { useEditor } from "@/editor-react/use-editor";
+import { useDelayedAction } from "@/platform/use-delayed-action";
+import { useUnmount } from "@/platform/use-unmount";
 import {
   ACTIVATION_DISTANCE_PX,
   type ActiveLayerDrag,
@@ -32,6 +34,7 @@ export const useLayerDrop = ({
   expanded,
   listRef,
   offsets,
+  onActivate,
   onDisclosure,
   reveal,
   rows,
@@ -41,6 +44,7 @@ export const useLayerDrop = ({
   expanded: ReadonlyMap<string, boolean>;
   listRef: RefObject<HTMLDivElement | null>;
   offsets: number[];
+  onActivate: () => void;
   onDisclosure: (scope: DisclosureScope, open: boolean, nodeId: string) => void;
   reveal: (id: string) => void;
   rows: LayerRowEntry[];
@@ -54,35 +58,35 @@ export const useLayerDrop = ({
   const { ghost, capture } = useLayerLanding(viewport, active);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const sessionRef = useRef<PendingDragSession | null>(null);
-  const latestRef = useRef({ disabled, editor, offsets, reveal, rows });
-  latestRef.current = { disabled, editor, offsets, reveal, rows };
+  const latestRef = useRef({
+    disabled,
+    editor,
+    offsets,
+    onActivate,
+    reveal,
+    rows,
+  });
+  latestRef.current = { disabled, editor, offsets, onActivate, reveal, rows };
 
-  useLayoutEffect(() => {
-    return () => {
-      sessionRef.current?.cancel();
-    };
-  }, []);
+  useUnmount(() => sessionRef.current?.cancel());
 
   const inside = drop?.position === "inside" ? drop.overId : null;
-  useLayoutEffect(() => {
-    if (
-      !inside ||
-      isLayerExpanded(expanded, inside, editor.nodes.getChildIds(inside).length)
-    )
-      return;
-    const timer = window.setTimeout(() => {
-      capture("expand");
-      onDisclosure("single", true, inside);
-    }, AUTO_EXPAND_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [inside, expanded, editor, onDisclosure, capture]);
+  const collapsedTarget =
+    inside &&
+    !isLayerExpanded(expanded, inside, editor.nodes.getChildIds(inside).length)
+      ? inside
+      : null;
+  useDelayedAction(collapsedTarget, AUTO_EXPAND_DELAY_MS, (nodeId) => {
+    capture("expand");
+    onDisclosure("single", true, nodeId);
+  });
 
-  useLayoutEffect(() => {
+  useAppliedValue(activeDrag, () => {
     const session = sessionRef.current;
     const overlay = overlayRef.current;
     if (!(activeDrag && session?.activated && overlay)) return;
     overlay.style.transform = `translate3d(${session.clientX - session.startX}px, ${session.clientY - session.startY}px, 0)`;
-  }, [activeDrag]);
+  });
 
   const computeDrop = useCallback(
     (session: PendingDragSession) => {
@@ -214,6 +218,7 @@ export const useLayerDrop = ({
             scrollEl.scrollTop -
             session.viewportRect.top;
           latestRef.current.editor.selection.setHoveredNode(null);
+          latestRef.current.onActivate();
           setActiveDrag({
             activeId: session.activeId,
             height: session.rowHeight,

@@ -1,11 +1,7 @@
-import {
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type RefObject,
-} from "react";
+import { useCallback, useMemo, useRef, useState, type RefObject } from "react";
+import { useActiveLayer } from "@/editor-react/use-active-layer";
+import { useAppliedValue } from "@/editor-react/use-applied-value";
+import { useBeforeEveryPaint } from "@/editor-react/use-before-every-paint";
 import { useEditor } from "@/editor-react/use-editor";
 import { useEditorValue } from "@/editor-react/use-editor-value";
 import { PERF_SPANS } from "@/performance/telemetry";
@@ -160,37 +156,9 @@ export const useLayerTree = (
     [editor, scrollRowIntoView]
   );
 
-  useLayoutEffect(() => {
-    if (!open) return;
-    let lastActiveId = editor.nodes.activeLayerId;
-    if (lastActiveId) {
-      reveal(lastActiveId);
-    }
+  useActiveLayer(open, reveal);
 
-    let cancelled = false;
-    let revealQueued = false;
-    const unsubscribe = editor.sessionStore.subscribe(() => {
-      if (revealQueued) return;
-      revealQueued = true;
-      queueMicrotask(() => {
-        revealQueued = false;
-        if (cancelled) return;
-        const nextActiveId = editor.nodes.activeLayerId;
-        if (nextActiveId === lastActiveId) return;
-        lastActiveId = nextActiveId;
-        if (nextActiveId) {
-          reveal(nextActiveId);
-        }
-      });
-    });
-
-    return () => {
-      cancelled = true;
-      unsubscribe();
-    };
-  }, [editor, open, reveal]);
-
-  useLayoutEffect(() => {
+  useBeforeEveryPaint(() => {
     const pending = pendingRevealRef.current;
     const viewport = scrollViewportRef.current;
     if (!(pending && open && viewport && layerViewportHeight) || query) return;
@@ -202,19 +170,12 @@ export const useLayerTree = (
     } else if (offsets[index + 1] > viewport.scrollTop + layerViewportHeight) {
       viewport.scrollTop = offsets[index + 1] - layerViewportHeight;
     }
-  }, [
-    offsets,
-    rowIndexById,
-    layerViewportHeight,
-    open,
-    query,
-    scrollViewportRef,
-  ]);
+  });
 
-  useLayoutEffect(() => {
-    if (query && scrollViewportRef.current)
+  useAppliedValue(query, (nextQuery) => {
+    if (nextQuery && scrollViewportRef.current)
       scrollViewportRef.current.scrollTop = 0;
-  }, [query, scrollViewportRef]);
+  });
 
   const setDisclosure = useCallback(
     (scope: DisclosureScope, openGroup: boolean, nodeId?: string) => {

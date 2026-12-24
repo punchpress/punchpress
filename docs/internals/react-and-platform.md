@@ -22,6 +22,21 @@ Every store update runs every mounted selector (`useEditorValue` compares with o
 - Camera presentation reads `useEditorViewportValue(selector)` (returning primitives on the live viewport channel), never `state.viewport`.
 - Providers above the editor shell subscribe only to narrow signals like `subscribeDirtyState`.
 
+## Work Before Paint
+
+Components can't call effects (`no-use-effect-in-components`). When one has to
+measure or draw before the browser paints, use a hook from `editor-react/`:
+
+- `useBeforeEveryPaint`: measure or place something after every commit.
+- `useAppliedValue`: hand a changed value to a canvas, a library, or the DOM.
+- `useViewportPresentationSync`: restyle on every commit and every camera frame.
+- `useMeasuredElement`: read an element's size and follow it.
+- `useCanvasSession`: start something that draws or listens until it unmounts,
+  such as a canvas painter. It restarts when its `useCallback` changes. Reach for
+  it last.
+
+Timers, unmount cleanup, image loading, and DOM events have hooks in `platform/`.
+
 ## Workspace
 
 - The workspace finishes reading the local Scratchpad before it mounts the editor

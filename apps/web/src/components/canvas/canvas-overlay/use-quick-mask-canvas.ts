@@ -1,4 +1,5 @@
-import { type RefObject, useLayoutEffect, useRef } from "react";
+import { type RefObject, useRef } from "react";
+import { useBeforeEveryPaint } from "@/editor-react/use-before-every-paint";
 import { useEditor } from "../../../editor-react/use-editor";
 
 interface Rect {
@@ -39,7 +40,7 @@ export const useQuickMaskCanvas = (
   const editor = useEditor();
   const drawn = useRef<Drawn | null>(null);
 
-  useLayoutEffect(() => {
+  useBeforeEveryPaint(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
 

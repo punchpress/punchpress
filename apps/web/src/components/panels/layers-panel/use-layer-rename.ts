@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useFocusAndSelect } from "@/platform/use-focus-and-select";
 import { useEditor } from "../../../editor-react/use-editor";
 
 export const useLayerRename = (
@@ -13,19 +14,13 @@ export const useLayerRename = (
   const [value, setValue] = useState("");
   const isRenaming = controlledRenaming || localRenaming;
 
-  useLayoutEffect(() => {
-    if (label === undefined) {
-      return;
-    }
+  if (!isRenaming && label !== undefined && value !== label) {
+    setValue(label);
+  }
 
-    if (!isRenaming) {
-      setValue(label);
-      return;
-    }
-
-    inputRef.current?.focus({ preventScroll: true });
-    inputRef.current?.select();
-  }, [isRenaming, label]);
+  useFocusAndSelect(inputRef, isRenaming && label !== undefined, {
+    preventScroll: true,
+  });
 
   const stopRenaming = () => {
     setLocalRenaming(false);

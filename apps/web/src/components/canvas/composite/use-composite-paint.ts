@@ -3,7 +3,8 @@ import type {
   CompositePlan,
   CompositeUnit,
 } from "@punchpress/engine";
-import { type RefObject, useLayoutEffect, useMemo } from "react";
+import { useCallback, type RefObject, useMemo } from "react";
+import { useCanvasSession } from "@/editor-react/use-canvas-session";
 import { useEditorSurfaceSelection } from "@/editor-react/use-editor-surface-selection";
 import {
   incrementPerfCounter,
@@ -46,115 +47,119 @@ export const useCompositePaint = (
         : committed,
     [editor, nodeId, audition, committed]
   );
-  useLayoutEffect(() => {
-    const canvas = canvasRef.current;
+  useCanvasSession(
+    useCallback(() => {
+      const canvas = canvasRef.current;
 
-    if (!(canvas && plan)) {
-      return;
-    }
-
-    const layers = getCompositeLayers(editor);
-    const sources = getCompositeSources(editor);
-    const nodes = collectNodes(plan.unit);
-    const nodeIds = [...nodes.keys()];
-    let previous: CompositeFrame | null = null;
-    let dirty: Rect[] | null = null;
-    let frame = 0;
-
-    const paint = () => {
-      frame = 0;
-      incrementPerfCounter(PERF_COUNTERS.renderCompositePaint);
-      previous = measurePerf(PERF_SPANS.maskCompositePaint, () =>
-        paintComposite({
-          canvas,
-          dirty,
-          editor,
-          layers,
-          plan,
-          previous,
-        })
-      );
-      dirty = [];
-    };
-    const request = (rect: Rect | null) => {
-      if (!rect) {
-        dirty = null;
-      } else if (dirty) {
-        dirty.push(rect);
+      if (!(canvas && plan)) {
+        return;
       }
 
-      if (!frame) {
-        frame = requestAnimationFrame(paint);
-      }
-    };
-    const repaint = () => request(null);
-    const runtime = editor.rasterSurface;
-    let hadRelevantDragPreview = hasRelevantDragPreview(
-      editor.selection.preview.drag,
-      nodes
-    );
-    const presentationById = new Map(
-      nodeIds.map((id) => [id, runtime?.getPresentation?.(id) ?? null])
-    );
+      const layers = getCompositeLayers(editor);
+      const sources = getCompositeSources(editor);
+      const nodes = collectNodes(plan.unit);
+      const nodeIds = [...nodes.keys()];
+      let previous: CompositeFrame | null = null;
+      let dirty: Rect[] | null = null;
+      let frame = 0;
 
-    const releases = [
-      editor.viewport.subscribePresentation(repaint),
-      editor.selection.preview.subscribeDrag(() => {
-        const relevant = hasRelevantDragPreview(
-          editor.selection.preview.drag,
-          nodes
+      const paint = () => {
+        frame = 0;
+        incrementPerfCounter(PERF_COUNTERS.renderCompositePaint);
+        previous = measurePerf(PERF_SPANS.maskCompositePaint, () =>
+          paintComposite({
+            canvas,
+            dirty,
+            editor,
+            layers,
+            plan,
+            previous,
+          })
         );
-
-        if (relevant || hadRelevantDragPreview) {
-          hadRelevantDragPreview = relevant;
-          repaint();
+        dirty = [];
+      };
+      const request = (rect: Rect | null) => {
+        if (!rect) {
+          dirty = null;
+        } else if (dirty) {
+          dirty.push(rect);
         }
-      }),
-      editor.appearance.masks.subscribePixels(
-        (changedId: string, rect?: Rect) => {
-          const node = nodes.get(changedId);
-          const plane = node
-            ? editor.appearance.masks.getPixels(changedId)
-            : null;
 
-          if (node) {
-            request(rect && plane ? getMaskDirtyRect(node, plane, rect) : null);
+        if (!frame) {
+          frame = requestAnimationFrame(paint);
+        }
+      };
+      const repaint = () => request(null);
+      const runtime = editor.rasterSurface;
+      let hadRelevantDragPreview = hasRelevantDragPreview(
+        editor.selection.preview.drag,
+        nodes
+      );
+      const presentationById = new Map(
+        nodeIds.map((id) => [id, runtime?.getPresentation?.(id) ?? null])
+      );
+
+      const releases = [
+        editor.viewport.subscribePresentation(repaint),
+        editor.selection.preview.subscribeDrag(() => {
+          const relevant = hasRelevantDragPreview(
+            editor.selection.preview.drag,
+            nodes
+          );
+
+          if (relevant || hadRelevantDragPreview) {
+            hadRelevantDragPreview = relevant;
+            repaint();
           }
-        }
-      ),
-      sources.subscribe(repaint),
-      sources.retain(plan),
-      runtime?.subscribe?.(() => {
-        let changed = false;
+        }),
+        editor.appearance.masks.subscribePixels(
+          (changedId: string, rect?: Rect) => {
+            const node = nodes.get(changedId);
+            const plane = node
+              ? editor.appearance.masks.getPixels(changedId)
+              : null;
 
-        for (const id of nodeIds) {
-          const next = runtime.getPresentation?.(id) ?? null;
-
-          if (next !== presentationById.get(id)) {
-            presentationById.set(id, next);
-            changed = true;
+            if (node) {
+              request(
+                rect && plane ? getMaskDirtyRect(node, plane, rect) : null
+              );
+            }
           }
+        ),
+        sources.subscribe(repaint),
+        sources.retain(plan),
+        runtime?.subscribe?.(() => {
+          let changed = false;
+
+          for (const id of nodeIds) {
+            const next = runtime.getPresentation?.(id) ?? null;
+
+            if (next !== presentationById.get(id)) {
+              presentationById.set(id, next);
+              changed = true;
+            }
+          }
+
+          if (changed) {
+            repaint();
+          }
+        }),
+        ...nodeIds.map((id) => runtime?.subscribePresentation?.(id, repaint)),
+      ];
+
+      paint();
+      window.addEventListener("resize", repaint);
+
+      return () => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener("resize", repaint);
+
+        for (const release of releases) {
+          release?.();
         }
-
-        if (changed) {
-          repaint();
-        }
-      }),
-      ...nodeIds.map((id) => runtime?.subscribePresentation?.(id, repaint)),
-    ];
-
-    paint();
-    window.addEventListener("resize", repaint);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", repaint);
-
-      for (const release of releases) {
-        release?.();
-      }
-    };
-  }, [canvasRef, editor, plan]);
+      };
+    }, [canvasRef, editor, plan])
+  );
 };
 
 const hasRelevantDragPreview = (

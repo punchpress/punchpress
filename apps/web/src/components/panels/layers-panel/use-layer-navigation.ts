@@ -1,12 +1,12 @@
 import {
   useCallback,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type KeyboardEvent,
   type RefObject,
 } from "react";
+import { useBeforeEveryPaint } from "@/editor-react/use-before-every-paint";
 import { useEditor } from "@/editor-react/use-editor";
 import { getFocusParentId } from "./layer-activation";
 import type { DisclosureScope, LayerRowEntry } from "./layers-list-helpers";
@@ -65,7 +65,7 @@ export const useLayerNavigation = (
     },
     [ids, editor]
   );
-  useLayoutEffect(() => {
+  useBeforeEveryPaint(() => {
     if (!focus || !rendered.some((row) => row.nodeId === focus)) return;
     const button = viewport.current?.querySelector<HTMLButtonElement>(
       `[data-layer-node-id="${CSS.escape(focus)}"]`
@@ -73,7 +73,7 @@ export const useLayerNavigation = (
     if (!button) return;
     button.focus({ preventScroll: true });
     setFocus(null);
-  }, [focus, viewport, rendered]);
+  });
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
       const target = event.target;

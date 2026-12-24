@@ -25,3 +25,33 @@ rule.valid(
   'import { useEffect } from "react";\nexport const useHost = () => { useEffect(() => {}, []); };\n',
   { filename: "apps/web/src/platform/use-host.ts" }
 );
+
+rule.invalid(
+  "forbids useLayoutEffect in component files",
+  'import { useLayoutEffect } from "react";\nexport const Panel = () => { useLayoutEffect(() => {}); return null; };\n',
+  { filename: "apps/web/src/components/canvas/new-overlay.tsx" }
+);
+
+rule.invalid(
+  "forbids React.useLayoutEffect in component hooks",
+  'import * as React from "react";\nexport const usePanel = () => { React.useLayoutEffect(() => {}, []); };\n',
+  { filename: "apps/web/src/components/panels/use-panel.ts" }
+);
+
+rule.invalid(
+  "forbids effects in components/ui",
+  'import { useEffect } from "react";\nexport const Field = () => { useEffect(() => {}, []); return null; };\n',
+  { filename: "apps/web/src/components/ui/new-field.tsx" }
+);
+
+rule.valid(
+  "allows useLayoutEffect in apps/web/src/editor-react",
+  'import { useLayoutEffect } from "react";\nexport const useBridge = () => { useLayoutEffect(() => {}, []); };\n',
+  { filename: "apps/web/src/editor-react/use-bridge.ts" }
+);
+
+rule.valid(
+  "allows named before-paint hooks in component files",
+  'import { useBeforeEveryPaint } from "@/editor-react/use-before-every-paint";\nexport const Panel = () => { useBeforeEveryPaint(() => {}); return null; };\n',
+  { filename: "apps/web/src/components/panels/new-panel.tsx" }
+);

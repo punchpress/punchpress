@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
+import { useAppliedValue } from "@/editor-react/use-applied-value";
 import { useEditorSurfaceValue } from "../../editor-react/use-editor-surface-value";
 import { useTargetEvent } from "../../platform/use-target-event";
 import { getCanvasCursorCompanion } from "./canvas-cursor-state";
@@ -51,14 +52,7 @@ export const CanvasCursorCompanion = ({
         : HIDDEN_CURSOR_COMPANION_TRANSFORM;
   }, []);
 
-  useLayoutEffect(() => {
-    if (!companionKey) {
-      syncPosition();
-      return;
-    }
-
-    syncPosition();
-  }, [companionKey, syncPosition]);
+  useAppliedValue(companionKey, () => syncPosition());
 
   useTargetEvent(hostElement, "pointermove", (event) => {
     if (!hostElement) {

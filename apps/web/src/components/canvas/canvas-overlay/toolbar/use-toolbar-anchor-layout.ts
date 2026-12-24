@@ -1,5 +1,6 @@
 import type { Editor } from "@punchpress/engine";
-import { useCallback, useLayoutEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { useAppliedValue } from "@/editor-react/use-applied-value";
 import { useResizeObserver } from "../../../../platform/use-resize-observer";
 
 export interface SelectionToolbarAnchorStyle {
@@ -55,11 +56,11 @@ export const useToolbarAnchorLayout = (editor: Editor, active = true) => {
     });
   }, [editor]);
 
-  useLayoutEffect(() => {
-    if (active) {
+  useAppliedValue(active, (isActive) => {
+    if (isActive) {
       update();
     }
-  }, [active, update]);
+  });
 
   useResizeObserver(editor.hostRef, update, (host) => [
     host

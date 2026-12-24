@@ -1,12 +1,6 @@
-import {
-  memo,
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import Selecto from "react-selecto";
+import { useAppliedValue } from "@/editor-react/use-applied-value";
 import { useCanvasHostElement } from "../../../../editor-react/use-canvas-host-element";
 import { useEditor } from "../../../../editor-react/use-editor";
 import { useEditorValue } from "../../../../editor-react/use-editor-value";
@@ -152,9 +146,9 @@ export const CanvasSelectionMarquee = memo(function CanvasSelectionMarquee() {
     return nextRect;
   };
 
-  useLayoutEffect(() => {
-    selectoRef.current?.setSelectedTargets?.(selectedTargets);
-  }, [selectedTargets]);
+  useAppliedValue(selectedTargets, (targets) => {
+    selectoRef.current?.setSelectedTargets?.(targets);
+  });
 
   return (
     <>

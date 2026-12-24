@@ -2,7 +2,8 @@ import type {
   RasterPresentationListener,
   RasterSampling,
 } from "@punchpress/engine";
-import { useCallback, useId, useLayoutEffect, useMemo, useRef } from "react";
+import { useCallback, useId, useMemo, useRef } from "react";
+import { useCanvasSession } from "@/editor-react/use-canvas-session";
 import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorSurfaceValue } from "../../../editor-react/use-editor-surface-value";
 import { useResidentRasterSurface } from "../../../editor-react/use-resident-raster-surface";
@@ -202,39 +203,41 @@ const RasterCanvas = ({
   });
   const showsPresentation = Boolean(artworkOpacity > 0 && presentation);
 
-  useLayoutEffect(() => {
-    const host = hostRef.current;
+  useCanvasSession(
+    useCallback(() => {
+      const host = hostRef.current;
 
-    if (!host) {
-      return;
-    }
-
-    canvas.style.display = showsPresentation ? "none" : "block";
-    canvas.style.height = "100%";
-    canvas.style.pointerEvents = "none";
-    canvas.style.width = "100%";
-    canvas.setAttribute("aria-hidden", "true");
-    canvas.setAttribute("data-raster-source-canvas", "true");
-    const previousParent = canvas.parentElement;
-    const previousNextSibling = canvas.nextSibling;
-
-    host.replaceChildren(canvas);
-
-    return () => {
-      if (canvas.parentElement === host) {
-        host.removeChild(canvas);
+      if (!host) {
+        return;
       }
 
-      if (previousParent?.isConnected) {
-        previousParent.insertBefore(
-          canvas,
-          previousNextSibling?.parentNode === previousParent
-            ? previousNextSibling
-            : null
-        );
-      }
-    };
-  }, [canvas, showsPresentation]);
+      canvas.style.display = showsPresentation ? "none" : "block";
+      canvas.style.height = "100%";
+      canvas.style.pointerEvents = "none";
+      canvas.style.width = "100%";
+      canvas.setAttribute("aria-hidden", "true");
+      canvas.setAttribute("data-raster-source-canvas", "true");
+      const previousParent = canvas.parentElement;
+      const previousNextSibling = canvas.nextSibling;
+
+      host.replaceChildren(canvas);
+
+      return () => {
+        if (canvas.parentElement === host) {
+          host.removeChild(canvas);
+        }
+
+        if (previousParent?.isConnected) {
+          previousParent.insertBefore(
+            canvas,
+            previousNextSibling?.parentNode === previousParent
+              ? previousNextSibling
+              : null
+          );
+        }
+      };
+    }, [canvas, showsPresentation])
+  );
 
   const visibleBounds = presentation?.bounds ?? display;
 

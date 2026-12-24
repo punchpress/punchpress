@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
+import { useCallback, useRef, type RefObject } from "react";
+import { useBeforeEveryPaint } from "@/editor-react/use-before-every-paint";
 
 const positions = (viewport: HTMLElement) => {
   const rows = new Map<string, { element: HTMLElement; rect: DOMRect }>();
@@ -36,7 +37,7 @@ export const useLayerLanding = (
     },
     [viewport]
   );
-  useLayoutEffect(() => {
+  useBeforeEveryPaint(() => {
     if (!previous.current || !viewport.current) return;
     const from = previous.current;
     previous.current = null;

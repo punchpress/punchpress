@@ -27,7 +27,7 @@ Package dependencies flow strictly downward. Cycles are forbidden.
 | Folder                                     | Owns                                                                                                                       |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | `editor-react/`, `platform/`, `workspace/` | The React bridge (`useEditor`, `useEditorValue`), effects and subscriptions, browser and Electron adapters, workspace tabs |
-| `components/`                              | The UI. No `useEffect`, no `paper` import, and only type imports from `@punchpress/engine`                                 |
+| `components/`                              | The UI. No `useEffect` or `useLayoutEffect`, no `paper` import, and only type imports from `@punchpress/engine`            |
 
 ## Inside `packages/engine/src`
 

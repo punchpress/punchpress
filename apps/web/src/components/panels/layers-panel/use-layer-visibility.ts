@@ -1,6 +1,7 @@
 import type { Editor } from "@punchpress/engine";
-import { useLayoutEffect, useRef, type PointerEvent } from "react";
+import { useRef, type PointerEvent } from "react";
 import { useEditor } from "@/editor-react/use-editor";
+import { useUnmount } from "@/platform/use-unmount";
 import { useWindowEvent } from "@/platform/use-window-event";
 import type { LayerRowEntry } from "./layers-list-helpers";
 
@@ -17,13 +18,7 @@ export const useLayerVisibility = (rows: LayerRowEntry[]) => {
     stroke.current?.gesture.finish(cancel);
     stroke.current = null;
   };
-  useLayoutEffect(
-    () => () => {
-      stroke.current?.gesture.finish();
-      stroke.current = null;
-    },
-    []
-  );
+  useUnmount(finish);
   useWindowEvent(
     "pointerup",
     (event) => {

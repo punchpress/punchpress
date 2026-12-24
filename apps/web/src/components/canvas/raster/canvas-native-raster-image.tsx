@@ -1,5 +1,6 @@
 import type { RasterSampling } from "@punchpress/engine";
-import { useLayoutEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useLoadedImage } from "@/platform/use-loaded-image";
 import { CanvasRasterPixelGrid } from "./canvas-raster-pixel-grid";
 import {
   CanvasRasterViewport,
@@ -46,7 +47,7 @@ export const CanvasNativeRasterImage = ({
   src,
   width,
 }: CanvasNativeRasterImageProps) => {
-  const loadedImage = useNativeImage(src);
+  const loadedImage = useLoadedImage(src);
   const display = useMemo(
     () => ({
       height: baseHeight ?? height,
@@ -128,33 +129,4 @@ export const CanvasNativeRasterImage = ({
       ) : null}
     </g>
   );
-};
-
-const useNativeImage = (src?: string) => {
-  const [loadedImage, setLoadedImage] = useState<{
-    image: HTMLImageElement;
-    src: string;
-  } | null>(null);
-
-  useLayoutEffect(() => {
-    if (!src) {
-      return;
-    }
-
-    let active = true;
-    const image = new Image();
-
-    image.addEventListener("load", () => {
-      if (active && image.naturalWidth > 0 && image.naturalHeight > 0) {
-        setLoadedImage({ image, src });
-      }
-    });
-    image.src = src;
-
-    return () => {
-      active = false;
-    };
-  }, [src]);
-
-  return loadedImage?.src === src ? loadedImage : null;
 };

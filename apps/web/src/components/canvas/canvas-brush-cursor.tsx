@@ -1,6 +1,8 @@
 import type { Editor, ToolId } from "@punchpress/engine";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useCanvasSession } from "@/editor-react/use-canvas-session";
 import { useEditorSurfaceValue } from "@/editor-react/use-editor-surface-value";
+import { useElementFlag } from "@/platform/use-element-flag";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useLiveViewportPresentation } from "../../editor-react/use-editor-viewport-presentation";
@@ -199,41 +201,23 @@ const ActiveBrushCursor = ({
   );
   useTargetEvent(hostElement, "pointerleave", () => updateCursor(null));
 
-  useLayoutEffect(() => {
-    const event = restingPointerRef.current;
-    updateCursor(
-      event && hostElement
-        ? getBrushCursorPosition(
-            hostElement,
-            event,
-            document.elementFromPoint(event.clientX, event.clientY)
-          )
-        : null
-    );
-  }, [hostElement, restingPointerRef, updateCursor]);
+  useCanvasSession(
+    useCallback(() => {
+      const event = restingPointerRef.current;
+      updateCursor(
+        event && hostElement
+          ? getBrushCursorPosition(
+              hostElement,
+              event,
+              document.elementFromPoint(event.clientX, event.clientY)
+            )
+          : null
+      );
+    }, [hostElement, restingPointerRef, updateCursor])
+  );
 
-  useLayoutEffect(() => {
-    if (!hostElement) {
-      return;
-    }
-
-    if (mode === "disabled") {
-      hostElement.dataset.rasterCursorDisabled = "true";
-    } else {
-      delete hostElement.dataset.rasterCursorDisabled;
-    }
-
-    if (mode === "enabled") {
-      hostElement.dataset.rasterCursorEnabled = "true";
-    } else {
-      delete hostElement.dataset.rasterCursorEnabled;
-    }
-
-    return () => {
-      delete hostElement.dataset.rasterCursorDisabled;
-      delete hostElement.dataset.rasterCursorEnabled;
-    };
-  }, [hostElement, mode]);
+  useElementFlag(hostElement, "rasterCursorDisabled", mode === "disabled");
+  useElementFlag(hostElement, "rasterCursorEnabled", mode === "enabled");
 
   const size = Math.max(2, (brushSize ?? 0) * zoom);
   return (
