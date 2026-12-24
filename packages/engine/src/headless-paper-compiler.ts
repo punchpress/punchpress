@@ -1,4 +1,5 @@
 import paper from "paper/dist/paper-core.js";
+import { getActivePaperScope } from "./active-paper-scope";
 
 export const createHeadlessPaperCompiler = () => {
   let scope: any = null;
@@ -15,6 +16,7 @@ export const createHeadlessPaperCompiler = () => {
 
   return {
     run: <Result>(render: (scope: any) => Result) => {
+      const previousScope = getActivePaperScope();
       const nextScope = getScope();
       nextScope.activate();
       nextScope.project.clear();
@@ -23,6 +25,7 @@ export const createHeadlessPaperCompiler = () => {
         return render(nextScope);
       } finally {
         nextScope.project.clear();
+        previousScope.activate();
       }
     },
   };

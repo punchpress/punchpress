@@ -1,6 +1,7 @@
 import type { LocalFontDescriptor } from "@punchpress/punch-schema";
 import { getFontFaceKey, getFontFaceKeyId } from "@punchpress/punch-schema";
 import paper from "paper/dist/paper-core.js";
+import { getActivePaperScope } from "../../../active-paper-scope";
 import { createIssueReport } from "./import-report";
 import type { SvgStyle } from "./resolve-styles";
 import type { SvgImportLimits, SvgImportOptions } from "./svg-import-types";
@@ -163,10 +164,6 @@ export const createImportSession = (
 };
 
 export type ImportSession = ReturnType<typeof createImportSession>;
-
-const getActivePaperScope = () => {
-  return (paper as any)._scope ?? paper;
-};
 
 const indexElementsById = (root: Element) => {
   const elements = new Map<string, Element>();
