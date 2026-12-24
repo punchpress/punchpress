@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.30.0 - 2026-12-24
+
+- Select an image and choose Analyze in Properties to see how much of the
+  canvas the artwork covers, how many pixels are partly see-through, and how
+  many separate pieces it has. Open Inspector to zoom in and check single
+  pixels.
+- Ask an agent you connected, such as Claude, to vectorize an image on your
+  canvas. The paths land in the same spot, and the original stays below as a
+  hidden layer.
+- One API key now covers every image tool. Settings → Vectorizer is now
+  Settings → Image tools, and the key you already saved keeps working.
+- The selection toolbar shows up in every file tab, starting with your first
+  selection, and stays put when you resize the window.
+- Pick a color format with the mouse without the color picker closing. The
+  outline stays visible while you edit points in a combined or extruded shape.
+
 ## v0.29.0 - 2026-12-24
 
 - Vectorize now starts with Print in Auto mode. PunchPress turns shading into flat colors, shadows, bands or dots to suit each area.
