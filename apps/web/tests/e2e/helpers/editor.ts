@@ -1,5 +1,51 @@
 import { existsSync, readFileSync } from "node:fs";
-import { expect } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface Box extends Point {
+  height: number;
+  width: number;
+}
+
+interface EdgeRect {
+  bottom: number;
+  left: number;
+  right: number;
+  top: number;
+}
+
+type Corner = "ne" | "nw" | "se" | "sw";
+
+interface DragOptions {
+  drag?: Point;
+}
+
+interface CornerResizeOptions extends DragOptions {
+  corner?: Corner;
+}
+
+interface EdgeResizeOptions extends DragOptions {
+  edge?: "e" | "n" | "s" | "w";
+}
+
+interface CornerRotateOptions extends CornerResizeOptions {
+  offset?: number;
+}
+
+type DumpNode = Awaited<ReturnType<typeof getDebugDump>>["nodes"][number];
+type UnionKey<U> = U extends unknown ? keyof U : never;
+type UnionValue<U, K> = U extends unknown
+  ? K extends keyof U
+    ? U[K]
+    : undefined
+  : never;
+type MergedDumpNode = { [K in UnionKey<DumpNode>]: UnionValue<DumpNode, K> };
+type NodeSnapshot = NonNullable<Awaited<ReturnType<typeof getNodeSnapshot>>>;
+type SelectionSnapshot = Awaited<ReturnType<typeof getSelectionSnapshot>>;
 
 const stepDelayMs = Number(process.env.PUNCHPRESS_E2E_STEP_DELAY_MS || 0);
 const TEST_FONT_PATHS = [
@@ -30,14 +76,14 @@ const TEST_FONT_DESCRIPTORS = [
 const HANDLE_ROTATION_DEG_REGEX = /rotate\((-?\d+(?:\.\d+)?)deg\)/;
 const POINTER_FAMILY_NAME_REGEX = /^(Pointer \(V\)|Node \(A\))$/;
 const NODE_TOOL_ITEM_REGEX = /^Node/;
-const getDocumentFixtureContents = (fileName) => {
+const getDocumentFixtureContents = (fileName: string) => {
   return readFileSync(
     new URL(`../fixtures/documents/${fileName}`, import.meta.url),
     "utf8"
   );
 };
 
-const installLocalFontMocks = (page) => {
+const installLocalFontMocks = (page: Page) => {
   return page.addInitScript(
     ({ fontBytes, fontDescriptors }) => {
       const queryLocalFonts = () => {
@@ -69,7 +115,7 @@ const installLocalFontMocks = (page) => {
   );
 };
 
-export const gotoEditor = async (page, path = "/") => {
+export const gotoEditor = async (page: Page, path = "/") => {
   await installLocalFontMocks(page);
   await page.goto(path);
   const room = new URL(page.url()).searchParams.get("room");
@@ -88,16 +134,16 @@ export const gotoEditor = async (page, path = "/") => {
 
 // Collapses the docked Layers panel to its header, clearing the canvas corner
 // it covers for specs that drive the canvas at fixed points.
-export const closeLayers = async (page) => {
+export const closeLayers = async (page: Page) => {
   await setLayersOpen(page, false);
 };
 
 // Layers starts open; specs that collapsed it reopen it here.
-export const openLayers = async (page) => {
+export const openLayers = async (page: Page) => {
   await setLayersOpen(page, true);
 };
 
-const setLayersOpen = async (page, open: boolean) => {
+const setLayersOpen = async (page: Page, open: boolean) => {
   const toggle = page
     .locator("[data-layers-panel]")
     .getByRole("button", { exact: true, name: "Layers" });
@@ -111,19 +157,19 @@ const setLayersOpen = async (page, open: boolean) => {
 
 // The Node tool shares a rail button with Pointer; hovering that button opens
 // the family's menu.
-export const selectNodeTool = async (page) => {
+export const selectNodeTool = async (page: Page) => {
   await page.getByRole("button", { name: POINTER_FAMILY_NAME_REGEX }).hover();
   await page.getByRole("menuitem", { name: NODE_TOOL_ITEM_REGEX }).click();
 };
 
 /** For specs asserting exact drag distances that snapping would adjust. */
-export const disableSnapping = (page) => {
+export const disableSnapping = (page: Page) => {
   return page.evaluate(() => {
     window.__PUNCHPRESS_EDITOR__?.selection.setSnapping(false);
   });
 };
 
-export const pauseForUi = async (page, duration = stepDelayMs) => {
+export const pauseForUi = async (page: Page, duration = stepDelayMs) => {
   if (duration <= 0) {
     return;
   }
@@ -134,9 +180,11 @@ export const pauseForUi = async (page, duration = stepDelayMs) => {
   });
 };
 
-export const getNodeSnapshot = (page, nodeId) => {
+export const getNodeSnapshot = (page: Page, nodeId: string) => {
   return getDebugDump(page).then((dump) => {
-    const node = dump.nodes.find((item) => item.id === nodeId);
+    const node = (dump.nodes as MergedDumpNode[]).find(
+      (item) => item.id === nodeId
+    );
 
     if (!node) {
       return null;
@@ -161,7 +209,7 @@ export const getNodeSnapshot = (page, nodeId) => {
   });
 };
 
-export const getDebugDump = (page) => {
+export const getDebugDump = (page: Page) => {
   return page.evaluate(() => {
     const editor = window.__PUNCHPRESS_EDITOR__;
     if (!editor) throw new Error("Cannot inspect a missing editor");
@@ -169,7 +217,7 @@ export const getDebugDump = (page) => {
   });
 };
 
-export const getSelectionSnapshot = (page) => {
+export const getSelectionSnapshot = (page: Page) => {
   return getDebugDump(page).then((dump) => ({
     handles: dump.selection.handleRects,
     selectedNodeIds: dump.selection.ids,
@@ -178,9 +226,12 @@ export const getSelectionSnapshot = (page) => {
   }));
 };
 
-export const panViewportBy = (page, delta) => {
+export const panViewportBy = (page: Page, delta?: Partial<Point>) => {
   return page.evaluate((nextDelta) => {
-    const viewer = window.__PUNCHPRESS_EDITOR__?.viewerRef;
+    const viewer = window.__PUNCHPRESS_EDITOR__?.viewerRef as
+      | { scrollBy: (x: number, y: number) => void }
+      | null
+      | undefined;
 
     if (!viewer) {
       return false;
@@ -195,12 +246,12 @@ export const panViewportBy = (page, delta) => {
   }, delta);
 };
 
-export const getStateSnapshot = (page) => {
+export const getStateSnapshot = (page: Page) => {
   return getDebugDump(page).then((dump) => ({
     activeTool: dump.tool,
     editingNodeId: dump.editing?.nodeId ?? null,
     pathEditingNodeId: dump.editing?.pathNodeId ?? null,
-    nodes: dump.nodes.map((node) => ({
+    nodes: (dump.nodes as MergedDumpNode[]).map((node) => ({
       appearance: node.appearance ?? null,
       fill: node.fill,
       fontSize: node.fontSize,
@@ -229,7 +280,7 @@ export const getStateSnapshot = (page) => {
   }));
 };
 
-export const getLayerRows = async (page) => {
+export const getLayerRows = async (page: Page) => {
   const list = page.getByTestId("layers-list");
   await expect(list).toBeVisible();
   return list.locator("[data-layer-node-id]:visible").evaluateAll((rows) =>
@@ -248,7 +299,7 @@ export const getLayerRows = async (page) => {
   );
 };
 
-export const loadDocument = async (page, contents) => {
+export const loadDocument = async (page: Page, contents: string) => {
   await page.evaluate(async (nextContents) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
 
@@ -262,38 +313,38 @@ export const loadDocument = async (page, contents) => {
   }, contents);
 
   await page.waitForFunction(() => {
-    return !window.__PUNCHPRESS_EDITOR__.pendingViewportFocusFrame;
+    return !window.__PUNCHPRESS_EDITOR__!.pendingViewportFocusFrame;
   });
 };
 
-export const resetViewport = (page) => {
+export const resetViewport = (page: Page) => {
   return setViewport(page, { x: 0, y: 0, zoom: 1 });
 };
 
-export const setViewport = (page, viewport) => {
+export const setViewport = (page: Page, viewport: Point & { zoom: number }) => {
   return page.evaluate((nextViewport) => {
-    return window.__PUNCHPRESS_EDITOR__.viewport.moveTo(nextViewport);
+    return window.__PUNCHPRESS_EDITOR__!.viewport.moveTo(nextViewport);
   }, viewport);
 };
 
-export const loadDocumentFixture = async (page, fileName) => {
+export const loadDocumentFixture = async (page: Page, fileName: string) => {
   await loadDocument(page, getDocumentFixtureContents(fileName));
   await resetViewport(page);
 };
 
-export const serializeDocument = (page) => {
+export const serializeDocument = (page: Page) => {
   return page.evaluate(() => {
-    return window.__PUNCHPRESS_EDITOR__.document.serialize();
+    return window.__PUNCHPRESS_EDITOR__!.document.serialize();
   });
 };
 
-export const exportDocument = (page) => {
+export const exportDocument = (page: Page) => {
   return page.evaluate(() => {
-    return window.__PUNCHPRESS_EDITOR__.document.export();
+    return window.__PUNCHPRESS_EDITOR__!.document.export();
   });
 };
 
-export const getHandleIconRotationDeg = (handle) => {
+export const getHandleIconRotationDeg = (handle: Locator) => {
   return handle
     .locator('span[style*="rotate("]')
     .first()
@@ -306,14 +357,19 @@ export const getHandleIconRotationDeg = (handle) => {
     }, HANDLE_ROTATION_DEG_REGEX.source);
 };
 
-const getHandleCenter = (handle) => {
+const getHandleCenter = (handle: Box) => {
   return {
     x: handle.x + handle.width / 2,
     y: handle.y + handle.height / 2,
   };
 };
 
-const getSelectionCornerDragPoints = (handle, corner, drag, offset) => {
+const getSelectionCornerDragPoints = (
+  handle: Box,
+  corner: Corner,
+  drag: Point,
+  offset: number
+) => {
   const handleCenter = getHandleCenter(handle);
   const start = {
     x: handleCenter.x + (corner.endsWith("e") ? offset : -offset),
@@ -329,20 +385,20 @@ const getSelectionCornerDragPoints = (handle, corner, drag, offset) => {
   };
 };
 
-const getCornerOrder = (requestedCorner) => {
-  return [requestedCorner, "ne", "nw", "se", "sw"].filter(
+const getCornerOrder = (requestedCorner: Corner) => {
+  return ([requestedCorner, "ne", "nw", "se", "sw"] as Corner[]).filter(
     (corner, index, corners) => corners.indexOf(corner) === index
   );
 };
 
-const getCornerInwardDrag = (corner, drag) => {
+const getCornerInwardDrag = (corner: Corner, drag: Point) => {
   return {
     x: corner.endsWith("e") ? -Math.abs(drag.x) : Math.abs(drag.x),
     y: corner.startsWith("s") ? -Math.abs(drag.y) : Math.abs(drag.y),
   };
 };
 
-const isPointOnSelectionRotationZone = (page, point) => {
+const isPointOnSelectionRotationZone = (page: Page, point: Point) => {
   return page.evaluate(({ x, y }) => {
     return Boolean(
       document
@@ -353,11 +409,11 @@ const isPointOnSelectionRotationZone = (page, point) => {
 };
 
 const getVisibleSelectionCornerDragPoints = async (
-  page,
-  selection,
-  requestedCorner,
-  drag,
-  offset
+  page: Page,
+  selection: SelectionSnapshot,
+  requestedCorner: Corner,
+  drag: Point,
+  offset: number
 ) => {
   const cornerOrder = getCornerOrder(requestedCorner);
 
@@ -391,7 +447,10 @@ const getVisibleSelectionCornerDragPoints = async (
   );
 };
 
-const dragFromSelectionCorner = async (
+const dragFromSelectionCorner: (
+  page: Page,
+  options?: CornerRotateOptions & { release?: boolean }
+) => Promise<{ end: Point; start: Point }> = async (
   page,
   { corner = "nw", drag = { x: 120, y: 80 }, offset = 0, release = true } = {}
 ) => {
@@ -463,7 +522,10 @@ const dragFromSelectionCorner = async (
   return { end, start };
 };
 
-export const resizeSelectionFromCorner = async (page, options) => {
+export const resizeSelectionFromCorner = async (
+  page: Page,
+  options?: CornerResizeOptions
+) => {
   const corner = options?.corner || "se";
   const drag = options?.drag || { x: 120, y: 80 };
   const handle = page.locator(
@@ -493,7 +555,10 @@ export const resizeSelectionFromCorner = async (page, options) => {
   await page.mouse.up();
 };
 
-export const resizeSelectionFromEdge = async (page, options) => {
+export const resizeSelectionFromEdge = async (
+  page: Page,
+  options?: EdgeResizeOptions
+) => {
   const edge = options?.edge || "e";
   const drag = options?.drag || { x: 80, y: 0 };
   const handle = page.locator(`.canvas-moveable [data-edge="${edge}"]`);
@@ -521,14 +586,20 @@ export const resizeSelectionFromEdge = async (page, options) => {
   await page.mouse.up();
 };
 
-export const rotateSelectionFromCorner = async (page, options) => {
+export const rotateSelectionFromCorner = async (
+  page: Page,
+  options?: CornerRotateOptions
+) => {
   await dragFromSelectionCorner(page, {
     ...options,
     offset: options?.offset ?? 20,
   });
 };
 
-export const rotateSelectionFromCornerWithoutRelease = (page, options) => {
+export const rotateSelectionFromCornerWithoutRelease = (
+  page: Page,
+  options?: CornerRotateOptions
+) => {
   // Rotation starts just outside the visible corner handle.
   // The corner itself remains the resize affordance.
   return dragFromSelectionCorner(page, {
@@ -538,7 +609,7 @@ export const rotateSelectionFromCornerWithoutRelease = (page, options) => {
   });
 };
 
-export const getGroupRotationPreviewRect = async (page) => {
+export const getGroupRotationPreviewRect = async (page: Page) => {
   const locator = page.locator(".canvas-multi-selection");
 
   if ((await locator.count()) === 0) {
@@ -561,7 +632,7 @@ export const getGroupRotationPreviewRect = async (page) => {
   });
 };
 
-export const getHoverPreviewRect = async (page) => {
+export const getHoverPreviewRect = async (page: Page) => {
   const locator = page.locator(".canvas-hover-preview");
 
   if ((await locator.count()) === 0) {
@@ -584,9 +655,9 @@ export const getHoverPreviewRect = async (page) => {
   });
 };
 
-export const getSelectionBoxRect = async (page) => {
+export const getSelectionBoxRect = async (page: Page) => {
   const selection = await waitForSelectionHandles(page);
-  const { nw, se } = selection.handles;
+  const { nw, se } = selection.handles as Record<Corner, Box>;
 
   return {
     bottom: se.y + se.height / 2,
@@ -600,14 +671,25 @@ export const getSelectionBoxRect = async (page) => {
   };
 };
 
-export const dragLayerBelow = (page, sourceLabel, targetLabel) =>
-  dragLayer(page, sourceLabel, targetLabel, 0.8);
+export const dragLayerBelow = (
+  page: Page,
+  sourceLabel: string,
+  targetLabel: string
+) => dragLayer(page, sourceLabel, targetLabel, 0.8);
 
-export const dragLayerOnto = (page, sourceLabel, targetLabel) =>
-  dragLayer(page, sourceLabel, targetLabel, 0.5);
+export const dragLayerOnto = (
+  page: Page,
+  sourceLabel: string,
+  targetLabel: string
+) => dragLayer(page, sourceLabel, targetLabel, 0.5);
 
-const dragLayer = async (page, sourceLabel, targetLabel, fraction) => {
-  const row = (label) =>
+const dragLayer = async (
+  page: Page,
+  sourceLabel: string,
+  targetLabel: string,
+  fraction: number
+) => {
+  const row = (label: string) =>
     page
       .getByTestId("layers-list")
       .getByRole("button", { name: label, exact: true })
@@ -630,20 +712,25 @@ const dragLayer = async (page, sourceLabel, targetLabel, fraction) => {
   await page.mouse.up();
 };
 
-export const marqueeSelect = async (page, from, to) => {
+export const marqueeSelect = async (page: Page, from: Point, to: Point) => {
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(to.x, to.y, { steps: 12 });
   await page.mouse.up();
 };
 
-export const shiftClickLayer = async (page, label) => {
+export const shiftClickLayer = async (page: Page, label: string) => {
   await page.keyboard.down("Shift");
   await page.getByRole("button", { name: label }).first().click();
   await page.keyboard.up("Shift");
 };
 
-export const dragNodeBy = async (page, nodeId, delta, options) => {
+export const dragNodeBy = async (
+  page: Page,
+  nodeId: string,
+  delta: Partial<Point>,
+  options?: { altKey?: boolean }
+) => {
   const snapshot = await waitForNodeReady(page, nodeId);
   const rect = snapshot.elementRect;
 
@@ -676,7 +763,7 @@ export const dragNodeBy = async (page, nodeId, delta, options) => {
   }
 };
 
-export const waitForNodeReady = async (page, nodeId) => {
+export const waitForNodeReady = async (page: Page, nodeId: string) => {
   await expect
     .poll(async () => {
       const snapshot = await getNodeSnapshot(page, nodeId);
@@ -688,10 +775,10 @@ export const waitForNodeReady = async (page, nodeId) => {
     })
     .not.toBeNull();
 
-  return getNodeSnapshot(page, nodeId);
+  return getNodeSnapshot(page, nodeId) as Promise<NodeSnapshot>;
 };
 
-export const waitForSelectionHandles = async (page) => {
+export const waitForSelectionHandles = async (page: Page) => {
   await expect
     .poll(async () => {
       const selection = await getSelectionSnapshot(page);
@@ -702,20 +789,22 @@ export const waitForSelectionHandles = async (page) => {
   return getSelectionSnapshot(page);
 };
 
-const scaleViewport = (page, factor: number) =>
+const scaleViewport = (page: Page, factor: number) =>
   page.evaluate((scale) => {
-    const { viewport } = window.__PUNCHPRESS_EDITOR__;
+    const { viewport } = window.__PUNCHPRESS_EDITOR__!;
     viewport.zoomTo(viewport.zoom * scale);
   }, factor);
 
-export const zoomIn = (page, times = 1) => scaleViewport(page, 1.18 ** times);
+export const zoomIn = (page: Page, times = 1) =>
+  scaleViewport(page, 1.18 ** times);
 
-export const zoomOut = (page, times = 1) => scaleViewport(page, 1.18 ** -times);
+export const zoomOut = (page: Page, times = 1) =>
+  scaleViewport(page, 1.18 ** -times);
 
 export const expectRectShift = (
-  beforeRect,
-  afterRect,
-  delta,
+  beforeRect: Point,
+  afterRect: Point,
+  delta: Point,
   tolerance = 6
 ) => {
   expect(Math.abs(afterRect.x - beforeRect.x - delta.x)).toBeLessThanOrEqual(
@@ -726,15 +815,20 @@ export const expectRectShift = (
   );
 };
 
-export const expectCoordinateShift = (before, after, delta, tolerance = 6) => {
+export const expectCoordinateShift = (
+  before: Point,
+  after: Point,
+  delta: Point,
+  tolerance = 6
+) => {
   expect(Math.abs(after.x - before.x - delta.x)).toBeLessThanOrEqual(tolerance);
   expect(Math.abs(after.y - before.y - delta.y)).toBeLessThanOrEqual(tolerance);
 };
 
 export const expectHandleAlignedToNodeCorner = (
-  handleRect,
-  nodeRect,
-  corner,
+  handleRect: Box,
+  nodeRect: EdgeRect,
+  corner: Corner,
   tolerance = 14
 ) => {
   const handleCenterX = handleRect.x + handleRect.width / 2;

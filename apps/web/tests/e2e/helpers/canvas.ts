@@ -1,4 +1,35 @@
-export const findEmptyCanvasPoint = async (page) => {
+import type { Page } from "@playwright/test";
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface FrameBounds {
+  height: number;
+  minX: number;
+  minY: number;
+  width: number;
+}
+
+interface TransformedNode {
+  transform?: {
+    rotation?: number;
+    scaleX?: number;
+    scaleY?: number;
+    x?: number;
+    y?: number;
+  };
+}
+
+interface EdgeRect {
+  bottom: number;
+  left: number;
+  right: number;
+  top: number;
+}
+
+export const findEmptyCanvasPoint = async (page: Page) => {
   const point = await page.evaluate(() => {
     const minX = 48;
     const maxX = window.innerWidth - 48;
@@ -36,12 +67,12 @@ export const findEmptyCanvasPoint = async (page) => {
   return point;
 };
 
-export const clickEmptyCanvas = async (page) => {
+export const clickEmptyCanvas = async (page: Page) => {
   const point = await findEmptyCanvasPoint(page);
   await page.mouse.click(point.x, point.y);
 };
 
-const getNodeCenter = async (page, nodeId) => {
+const getNodeCenter = async (page: Page, nodeId: string) => {
   const candidateNodeIds = await page.evaluate((requestedNodeId) => {
     const editor = window.__PUNCHPRESS_EDITOR__;
     const visualOwnerNodeId =
@@ -60,15 +91,15 @@ const getNodeCenter = async (page, nodeId) => {
       return null;
     }
 
-    const worldPointToScreenPoint = (point) => {
+    const worldPointToScreenPoint = (point: Point) => {
       return {
         x:
           rect.left + (point.x - viewer.getScrollLeft()) * editor.viewport.zoom,
         y: rect.top + (point.y - viewer.getScrollTop()) * editor.viewport.zoom,
       };
     };
-    const localPointToWorldPoint = (nodeId, point) => {
-      const node = editor.nodes.get?.(nodeId);
+    const localPointToWorldPoint = (nodeId: string, point: Point) => {
+      const node = editor.nodes.get?.(nodeId) as TransformedNode | undefined;
       const bbox = editor.nodes.getGeometry?.(nodeId)?.bbox;
 
       if (!(node && bbox)) {
@@ -104,7 +135,7 @@ const getNodeCenter = async (page, nodeId) => {
         y: worldPoint.y,
       };
     };
-    const getPaintedFramePoint = (nodeId, bounds) => {
+    const getPaintedFramePoint = (nodeId: string, bounds: FrameBounds) => {
       const center = {
         x: bounds.minX + bounds.width / 2,
         y: bounds.minY + bounds.height / 2,
@@ -129,7 +160,7 @@ const getNodeCenter = async (page, nodeId) => {
 
       return null;
     };
-    const getPaintedDescendantFramePoint = (nodeId) => {
+    const getPaintedDescendantFramePoint = (nodeId: string) => {
       const node = editor.nodes.get?.(nodeId);
 
       if (!(node?.type === "group" || node?.type === "vector")) {
@@ -156,7 +187,7 @@ const getNodeCenter = async (page, nodeId) => {
 
       return null;
     };
-    const getSelectionFallbackPoint = (nodeId) => {
+    const getSelectionFallbackPoint = (nodeId: string) => {
       const selectionPoint =
         editor.nodes.getRenderGeometry?.(nodeId)?.selectionPoints?.[0];
 
@@ -217,17 +248,21 @@ const getNodeCenter = async (page, nodeId) => {
   throw new Error(`Missing visible canvas node ${nodeId}`);
 };
 
-export const clickNodeCenter = async (page, nodeId, options) => {
+export const clickNodeCenter = async (
+  page: Page,
+  nodeId: string,
+  options?: Parameters<Page["mouse"]["click"]>[2]
+) => {
   const point = await getNodeCenter(page, nodeId);
   await page.mouse.click(point.x, point.y, options);
 };
 
-export const doubleClickNodeCenter = async (page, nodeId) => {
+export const doubleClickNodeCenter = async (page: Page, nodeId: string) => {
   const point = await getNodeCenter(page, nodeId);
   await page.mouse.dblclick(point.x, point.y);
 };
 
-export const getBoundingUnion = (rects) => {
+export const getBoundingUnion = (rects: EdgeRect[]) => {
   const left = Math.min(...rects.map((rect) => rect.left));
   const top = Math.min(...rects.map((rect) => rect.top));
   const right = Math.max(...rects.map((rect) => rect.right));

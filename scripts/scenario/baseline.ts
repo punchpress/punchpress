@@ -41,14 +41,19 @@ export const verifyStressFixture = async (
   );
   const features = await page.evaluate(() => {
     const editor = window.__PUNCHPRESS_EDITOR__;
+    const clipOverlay = editor?.nodes.get("clip-overlay");
+    const maskedRaster = editor?.nodes.get("masked-raster");
+    const heroTitle = editor?.nodes.get("hero-title");
     return {
-      clipped: editor?.nodes.get("clip-overlay")?.clipped === true,
+      clipped: Boolean(
+        clipOverlay && "clipped" in clipOverlay && clipOverlay.clipped
+      ),
       hidden: editor?.nodes.get("hidden-shape")?.visible === false,
       locked: editor?.nodes.get("stress-back")?.locked === true,
-      masked: Boolean(editor?.nodes.get("masked-raster")?.mask),
-      warped:
-        editor?.nodes.get("hero-title")?.type === "text" &&
-        editor.nodes.get("hero-title")?.warp.kind !== "none",
+      masked: Boolean(
+        maskedRaster && "mask" in maskedRaster && maskedRaster.mask
+      ),
+      warped: heroTitle?.type === "text" && heroTitle.warp.kind !== "none",
     };
   });
 
