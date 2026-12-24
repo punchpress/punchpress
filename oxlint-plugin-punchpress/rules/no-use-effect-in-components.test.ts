@@ -55,3 +55,15 @@ rule.valid(
   'import { useBeforeEveryPaint } from "@/editor-react/use-before-every-paint";\nexport const Panel = () => { useBeforeEveryPaint(() => {}); return null; };\n',
   { filename: "apps/web/src/components/panels/new-panel.tsx" }
 );
+
+rule.invalid(
+  "forbids useCanvasSession in components outside the canvas folder",
+  'import { useCanvasSession } from "@/editor-react/use-canvas-session";\nexport const usePaint = (start) => { useCanvasSession(start); };\n',
+  { filename: "apps/web/src/components/panels/use-paint.ts" }
+);
+
+rule.valid(
+  "allows useCanvasSession in canvas components",
+  'import { useCanvasSession } from "@/editor-react/use-canvas-session";\nexport const usePaint = (start) => { useCanvasSession(start); };\n',
+  { filename: "apps/web/src/components/canvas/raster/use-paint.ts" }
+);

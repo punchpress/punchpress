@@ -32,8 +32,8 @@ measure or draw before the browser paints, use a hook from `editor-react/`:
 - `useViewportPresentationSync`: restyle on every commit and every camera frame.
 - `useMeasuredElement`: read an element's size and follow it.
 - `useCanvasSession`: start something that draws or listens until it unmounts,
-  such as a canvas painter. It restarts when its `useCallback` changes. Reach for
-  it last.
+  such as a canvas painter. It restarts when its `useCallback` changes. Lint
+  allows it only in `components/canvas/`.
 
 Timers, unmount cleanup, image loading, and DOM events have hooks in `platform/`.
 A hook that keeps a component's callback takes it through `useLatestCallback`,
