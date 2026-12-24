@@ -48,8 +48,11 @@ const OpenColorPickerPopover = ({
 }: OpenColorPickerPopoverProps) => {
   const container = useContainer();
   const popupRef = useRef<HTMLDivElement>(null);
-  const { handlePopupPointerDownCapture, isPopupDismissSuppressedRef } =
-    useColorPickerPopupGuard(editor, popupRef);
+  const {
+    handlePopupPointerDownCapture,
+    isInsidePicker,
+    isPopupDismissSuppressedRef,
+  } = useColorPickerPopupGuard(editor, popupRef);
 
   useColorPickerSession({
     beginHistoryStep,
@@ -66,7 +69,7 @@ const OpenColorPickerPopover = ({
       }
 
       if (
-        popupRef.current?.contains(event.target) ||
+        isInsidePicker(event.target) ||
         fieldRef.current?.contains(event.target)
       ) {
         return;

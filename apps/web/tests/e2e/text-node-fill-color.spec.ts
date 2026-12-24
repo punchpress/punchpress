@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { clickEmptyCanvas } from "./helpers/canvas";
 import {
   getStateSnapshot,
@@ -31,6 +31,17 @@ const clickColorSwatch = async (locator) => {
   }
 
   await locator.page().mouse.click(box.x + 14, box.y + box.height / 2);
+};
+
+const pickColorFormat = async (page: Page, name: string) => {
+  const formats = page.locator("[data-slot=select-popup]");
+
+  await page.locator("[data-slot=color-picker]").getByRole("combobox").hover();
+  await page.mouse.down();
+  await expect(formats).toBeVisible();
+  await page.mouse.up();
+  await formats.getByRole("option", { name }).click();
+  await expect(formats).toBeHidden();
 };
 
 const getSelectedNodeFill = async (page, nodeId) => {
@@ -291,5 +302,57 @@ test(
       })
       .toBe(nodeId);
     await expect(picker).toBeVisible();
+  }
+);
+
+test(
+  "picking a color format with the mouse keeps the picker open in that format",
+  { tag: ["@text", "@appearance"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "color-picker-field.svg");
+    await page.getByRole("button", { name: "Color" }).first().click();
+    await clickColorSwatch(getFillColorButton(page));
+    const picker = page.locator("[data-slot=color-picker]");
+    const format = picker.getByRole("combobox");
+
+    for (const [name, channel] of [
+      ["RGB", "Red"],
+      ["HSL", "Hue"],
+      ["HEX", "Hex"],
+    ]) {
+      await test.step(`picks ${name}`, async () => {
+        await pickColorFormat(page, name);
+
+        await expect(format).toHaveText(name);
+        await expect(picker.getByLabel(channel, { exact: true })).toBeVisible();
+      });
+    }
+
+    await page.mouse.click(500, 500);
+    await expect(picker).toHaveCount(0);
+  }
+);
+
+test(
+  "picking a color format keeps the dock's fill popover open",
+  { tag: ["@text", "@appearance"] },
+  async ({ page }) => {
+    await gotoEditor(page);
+    await loadDocumentFixture(page, "color-picker-field.svg");
+    await page.getByRole("button", { name: "Color" }).first().click();
+    await page.getByRole("button", { name: "Fill and stroke" }).click();
+    const dockFill = page
+      .locator("[data-slot=popover-popup]")
+      .getByLabel("Hex color")
+      .first();
+    await clickColorSwatch(dockFill.locator("xpath=.."));
+
+    await pickColorFormat(page, "RGB");
+
+    await expect(
+      page.locator("[data-slot=color-picker]").getByRole("combobox")
+    ).toHaveText("RGB");
+    await expect(dockFill).toBeVisible();
   }
 );

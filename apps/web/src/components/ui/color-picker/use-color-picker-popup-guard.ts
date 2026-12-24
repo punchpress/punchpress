@@ -5,6 +5,14 @@ import { useRef } from "react";
 import type { Editor } from "@punchpress/engine";
 import { expireClickGuard } from "../select";
 
+const isInOverlayLayer = (target: EventTarget | null) =>
+  target instanceof Element &&
+  target.closest("[data-pp-portal-host]") !== null;
+
+const isInSelectList = (target: EventTarget | null) =>
+  target instanceof Element &&
+  target.closest('[data-slot="select-popup"]') !== null;
+
 export function useColorPickerPopupGuard(
   editor: Editor,
   popupRef: RefObject<HTMLDivElement | null>
@@ -26,10 +34,7 @@ export function useColorPickerPopupGuard(
     selectionBeforePopupInteractionRef.current = [...editor.selection.ids];
 
     const handleSuppressedPointerUp = (pointerEvent: PointerEvent) => {
-      if (
-        pointerEvent.target instanceof Node &&
-        popupRef.current?.contains(pointerEvent.target)
-      ) {
+      if (isInOverlayLayer(pointerEvent.target)) {
         document.removeEventListener(
           "pointerup",
           handleSuppressedPointerUp,
@@ -52,10 +57,7 @@ export function useColorPickerPopupGuard(
 
     const handlePointerInteractionEnd = () => {
       const handleSuppressedClick = (clickEvent: MouseEvent) => {
-        if (
-          clickEvent.target instanceof Node &&
-          popupRef.current?.contains(clickEvent.target)
-        ) {
+        if (isInOverlayLayer(clickEvent.target)) {
           document.removeEventListener("click", handleSuppressedClick, true);
           return;
         }
@@ -98,6 +100,8 @@ export function useColorPickerPopupGuard(
 
   return {
     handlePopupPointerDownCapture,
+    isInsidePicker: (target: Node) =>
+      popupRef.current?.contains(target) || isInSelectList(target),
     isPopupDismissSuppressedRef,
   };
 }
