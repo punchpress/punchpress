@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { gotoEditor } from "./helpers/editor";
 
 // The selection toolbar positions itself from canvas DOM layout rather than
@@ -132,46 +132,78 @@ test(
   }
 );
 
+const openSecondFile = async (page: Page) => {
+  await page.getByRole("button", { name: "New file", exact: true }).click();
+  await page.getByLabel("File name").fill("Second");
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+};
+
+const addShape = (page: Page) =>
+  page.evaluate(() => {
+    window.__PUNCHPRESS_EDITOR__.nodes.addShape({ x: 200, y: 200 }, "polygon");
+  });
+
+const setShapesSelected = (page: Page, selected: boolean) =>
+  page.evaluate((isSelected) => {
+    const editor = window.__PUNCHPRESS_EDITOR__;
+    const shapes = editor.nodes.all.filter((node) => node.type === "shape");
+    editor.selection.set(isSelected ? shapes.map((node) => node.id) : []);
+  }, selected);
+
+const waitForTwoFrames = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      })
+  );
+
 test(
-  "the selection toolbar returns on reselecting in a second file tab",
+  "the selection toolbar shows on the first selection in a second file tab",
   { tag: ["@selection", "@workspace"] },
   async ({ page }) => {
     const toolbar = page.locator(".canvas-selection-toolbar");
-    const setShapesSelected = (selected: boolean) =>
-      page.evaluate((isSelected) => {
-        const editor = window.__PUNCHPRESS_EDITOR__;
-        const shapes = editor.nodes.all.filter((node) => node.type === "shape");
-        editor.selection.set(isSelected ? shapes.map((node) => node.id) : []);
-      }, selected);
-    const addShape = () =>
-      page.evaluate(() => {
-        window.__PUNCHPRESS_EDITOR__.nodes.addShape(
-          { x: 200, y: 200 },
-          "polygon"
-        );
-      });
+    await gotoEditor(page);
+    await openSecondFile(page);
+    await addShape(page);
+    await setShapesSelected(page, true);
+
+    await expect(toolbar).toBeVisible();
+    await waitForTwoFrames(page);
+    await expect(toolbar).toBeVisible();
+  }
+);
+
+test(
+  "the selection toolbar in a second file tab survives reselecting and a resize",
+  { tag: ["@selection", "@workspace"] },
+  async ({ page }) => {
+    const toolbar = page.locator(".canvas-selection-toolbar");
+    const hostWidth = () =>
+      page.locator(".canvas-host").evaluate((host) => host.clientWidth);
 
     await gotoEditor(page);
-    await addShape();
-    await setShapesSelected(true);
-    await expect(toolbar).toBeVisible();
-
-    await page.getByRole("button", { name: "New file", exact: true }).click();
-    await page.getByLabel("File name").fill("Second");
-    await page.getByRole("button", { name: "Create", exact: true }).click();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-    await addShape();
-
+    await openSecondFile(page);
+    await addShape(page);
     let isSelected = false;
     await expect
       .poll(
         async () => {
           isSelected = !isSelected;
-          await setShapesSelected(isSelected);
-          return toolbar.isVisible();
+          await setShapesSelected(page, isSelected);
+          await waitForTwoFrames(page);
+          return isSelected && (await toolbar.isVisible());
         },
         { intervals: [300] }
       )
       .toBe(true);
+
+    const before = await hostWidth();
+    await page.setViewportSize({ height: 800, width: 1000 });
+    await expect.poll(hostWidth).toBeLessThan(before);
+    await waitForTwoFrames(page);
+
+    await expect(toolbar).toBeVisible();
   }
 );
