@@ -116,6 +116,7 @@ export const createMainWindowController = () => {
     isMainWindowRendererReady = false;
     mainWindow = nextWindow;
 
+    // WARNING: macOS ignores registerAccelerator: false, so without this a plain letter typed in a text field can run a menu item (2026-12).
     nextWindow.webContents.on("before-input-event", (_, input) => {
       nextWindow.webContents.setIgnoreMenuShortcuts(
         !input.control && !input.meta && !input.alt && input.key.length === 1

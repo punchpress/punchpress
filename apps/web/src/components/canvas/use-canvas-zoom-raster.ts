@@ -18,6 +18,7 @@ export const useCanvasZoomRaster = (hostElement: HTMLElement | null) => {
     const hintedElements = new Set<HTMLElement>();
     let active = false;
 
+    // WARNING: will-change makes Chromium scale the old pixels during a zoom. Removing it on release triggers the sharp redraw, so always pair them (2026-10).
     const promoteMountedRoots = () => {
       let added = 0;
 

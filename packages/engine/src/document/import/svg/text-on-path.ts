@@ -28,6 +28,7 @@ export type PathPlacement =
       };
     };
 
+// WARNING: Paper draws a true arc within about 0.03% of its radius. Set this tighter than that and badge text on a circle becomes an arch (2026-12).
 const CIRCLE_TOLERANCE = 0.002;
 const DEGREES = 180 / Math.PI;
 

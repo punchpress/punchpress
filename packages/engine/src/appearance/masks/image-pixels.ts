@@ -52,6 +52,7 @@ export const decodeImagePixels = async (
 
   try {
     const bytes = await (await fetch(node.src)).arrayBuffer();
+    // WARNING: Canvas2D premultiplies color, so RGB under transparent pixels turns black. Decode PNGs in JS, not with createImageBitmap (2026-12).
     const pixels =
       decodePngBytes(new Uint8Array(bytes)) ?? (await decodeWithBrowser(bytes));
 

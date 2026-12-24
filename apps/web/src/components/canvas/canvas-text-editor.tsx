@@ -6,6 +6,7 @@ import { useTargetEvent } from "../../platform/use-target-event";
 import { attachTextPointerSelection } from "./canvas-text-pointer-selection";
 import { CanvasTextSelectionMarks } from "./canvas-text-selection-marks";
 
+// WARNING: Input offsets count UTF-16 units and character styles count code points. Skip this and kerning after an emoji hits the wrong letter (2026-12).
 const toCharacterIndex = (value: string, offset: number) => {
   return [...value.slice(0, offset)].length;
 };
@@ -91,6 +92,7 @@ export const CanvasTextEditor = () => {
     [editor, editingNodeId]
   );
 
+  // WARNING: An input's select event only fires on release. Without selectionchange the highlight stops following a drag (2026-12).
   useTargetEvent(editingNodeId ? document : null, "selectionchange", () => {
     const input = inputRef.current;
     if (input && document.activeElement === input) {

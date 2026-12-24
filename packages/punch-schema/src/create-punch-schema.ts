@@ -45,6 +45,8 @@ const recordSequence = (
     sequenceId: `com.punchpress.${recordType}`,
   });
 
+// WARNING: Only append migrations, as <sequenceId>/<n>, with no down. Edit a shipped one and files already past it never get the change (2026-12).
+// WARNING: Keep a retired sequence registered, empty. Drop it and files that used it fail as saved by a newer version (2026-12).
 const migrations = [
   createMigrationSequence({ sequence: [], sequenceId: "com.punchpress.store" }),
   recordSequence("document"),

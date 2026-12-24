@@ -28,6 +28,7 @@ export const startBrushResizeSession = (
       resizeTo(point);
       finish();
     },
+    // WARNING: macOS treats Ctrl-click as a right-click, so without this the context menu opens mid-drag (2026-12).
     suppressContextMenu: true,
     update: ({ point }: { point: RasterPoint }) => resizeTo(point),
   };

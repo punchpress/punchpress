@@ -30,6 +30,7 @@ export function SelectGroupLabel(props: BaseSelectPrimitive.GroupLabel.Props) {
   );
 }
 
+// WARNING: Choosing an item may never send the click a guard waits for. Without this timer the guard eats the user's next click (2026-10).
 export const expireClickGuard = (guard: (event: MouseEvent) => void) => {
   window.setTimeout(() => {
     document.removeEventListener("click", guard, true);

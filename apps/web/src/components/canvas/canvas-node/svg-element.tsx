@@ -5,6 +5,7 @@ export const renderSvgElement = (element: SvgElement): ReactElement => {
   const props: Record<string, unknown> = { key: element.key };
 
   for (const [name, value] of Object.entries(element.attributes)) {
+    // WARNING: React has no mask-type attribute, so it must go through style. As a plain prop it does nothing and masks turn to luminance (2026-10).
     if (name === "mask-type") {
       props.style = { maskType: value };
     } else {

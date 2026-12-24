@@ -8,6 +8,7 @@ import {
   ZERO,
 } from "./fractional-index-integer";
 
+// WARNING: Compare keys with plain <, never localeCompare, or layers reorder (2026-12). Vendored from rocicorp/fractional-indexing (CC0).
 export type IndexKey = string;
 
 export const ZERO_INDEX_KEY: IndexKey = `a${ZERO}`;

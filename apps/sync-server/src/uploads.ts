@@ -4,6 +4,7 @@ import type { PunchAssetStore } from "@punchpress/engine";
 import { SAFE_ID, writeAtomically } from "./rooms";
 
 const MAX_UPLOAD_BYTES = 64 * 1024 * 1024;
+// WARNING: Never allow HTML or SVG here. A file served from this origin could run script (2026-12).
 const IMAGE_TYPES = new Set([
   "image/gif",
   "image/jpeg",

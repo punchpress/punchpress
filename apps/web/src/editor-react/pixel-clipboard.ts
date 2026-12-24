@@ -27,6 +27,7 @@ export const writePixelClipboard = (
 
     return payload;
   });
+  // WARNING: Write the ClipboardItem now, with promised blobs. Waiting for the pixels first ends the user gesture and the browser refuses the copy (2026-12).
   const item = new ClipboardItem({
     "image/png": content.then(async (payload) =>
       (await fetch(payload.nodes[0].src)).blob()

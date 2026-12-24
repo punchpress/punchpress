@@ -16,6 +16,7 @@ export interface ElectronMockOverrides {
 
 const noop = () => undefined;
 
+// WARNING: Keep one shared Electron mock. Bun module mocks are global, so separate ones make tests depend on file order (2026-12).
 export const mockElectronModule = (overrides: ElectronMockOverrides = {}) => {
   const exports = {
     BrowserWindow: overrides.BrowserWindow ?? {

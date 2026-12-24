@@ -52,6 +52,7 @@ export const applyViewport = (
     editor.viewportApplyDepth += 1;
 
     try {
+      // WARNING: Don't use setTo for a pure move. InfiniteViewer re-applies the zoom and renders three times; scrollTo renders once (2026-10).
       if (next.zoom === current.zoom && viewer.scrollTo) {
         viewer.scrollTo(next.x, next.y);
       } else {

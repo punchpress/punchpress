@@ -48,6 +48,7 @@ export const loadImage = async (
   };
 };
 
+// WARNING: Keep this under CALL_TIMEOUT_MS in agent-tool-bridge.ts, or an edit commits after the agent was told it failed (2026-12).
 const FETCH_TIMEOUT_MS = 20_000;
 const MAX_BYTES = 64 * 1024 * 1024;
 

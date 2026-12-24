@@ -124,6 +124,7 @@ export const createCanvas2dSelectionClip = ({
       width,
       height
     );
+    // WARNING: destination-in clears everything outside the drawn image, so only use it on this scratch canvas. It once wiped unselected pixels (2026-12).
     scratchContext.globalCompositeOperation = "destination-in";
     scratchContext.drawImage(
       tile.coverage,

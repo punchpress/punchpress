@@ -54,8 +54,10 @@ import { useCanvasViewer } from "./use-canvas-viewer";
 import { useCanvasZoomRaster } from "./use-canvas-zoom-raster";
 import { usePixelCursor } from "./use-pixel-cursor";
 
+// WARNING: Never put will-change: transform on a stage this big. Chromium freezes its raster scale and frames take seconds (2026-10).
 const CANVAS_STAGE_MARGIN = 80_000;
 
+// WARNING: Never pass a zoom prop to InfiniteViewer. Its React wrapper re-applies props on every update, which snaps the camera back (2026-10).
 export const Canvas = () => {
   const editor = useEditor();
   const { Toolbar } = useComponents();

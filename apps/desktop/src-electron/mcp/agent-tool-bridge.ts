@@ -7,6 +7,7 @@ import {
 import type { WebContents } from "electron";
 import { onDesktopSend, sendDesktopEvent } from "../typed-ipc.js";
 
+// WARNING: Keep this above FETCH_TIMEOUT_MS in load-image.ts, or an edit commits after the agent was told it failed (2026-12).
 const CALL_TIMEOUT_MS = 30_000;
 
 export type AgentBridgeRequest = DesktopAgentBridgeRequest;

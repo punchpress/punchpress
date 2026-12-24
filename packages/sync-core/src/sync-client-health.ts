@@ -108,6 +108,7 @@ export class ConnectionHealthMonitor {
 
   ping(sendPing: () => void, onFailure: () => void) {
     try {
+      // WARNING: Browsers hide protocol pings, so we send our own. Restart the clock only after a reply, or a dead socket looks alive forever (2026-12).
       if (
         this.firstUnansweredPingAt === null ||
         this.lastServerInteractionTimestamp >= this.firstUnansweredPingAt

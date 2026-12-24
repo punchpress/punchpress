@@ -105,6 +105,7 @@ export const useFocusManager = (
     syncFocusedClass();
     container.addEventListener("focusin", handleFocusIn);
     container.addEventListener("focusout", handleFocusOut);
+    // WARNING: Listen on the document in capture. Canvas handlers stop pointerdown, so otherwise a drag in a blurred editor never focuses it (2026-12).
     ownerDocument.addEventListener("pointerdown", handlePointerDown, true);
     ownerDocument.addEventListener("keyup", handleEscapeToBody);
 

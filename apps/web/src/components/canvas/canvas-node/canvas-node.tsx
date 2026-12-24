@@ -12,6 +12,7 @@ import {
   getCanvasInteractionNodeId,
 } from "./node-interactions";
 
+// WARNING: Don't add paint containment. It clips art that overflows the shell, so rotated artwork gets cut into an octagon (2026-05).
 const SHELL_CONTAIN_STYLE = { contain: "layout style" } as const;
 const NODE_ORIGIN_STYLE = { transformOrigin: "center center" } as const;
 const DEFAULT_HIT_STYLE = { left: 0, top: 0 } as const;

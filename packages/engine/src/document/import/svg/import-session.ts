@@ -38,6 +38,7 @@ interface SharedPaperContext {
 let sharedPaperContext: SharedPaperContext | null = null;
 let sharedPaperInUse = false;
 
+// WARNING: Keep both view.remove() calls. Under Bun, a Paper view starts an interval that never clears, so servers and tests never exit (2026-12).
 const acquirePaperContext = () => {
   const previousScope = getActivePaperScope();
 

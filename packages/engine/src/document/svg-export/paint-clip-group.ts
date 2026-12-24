@@ -152,6 +152,7 @@ export const paintClipGroup = (
       ...(context.editable ? { "punch:role": "clip-base" } : {}),
     },
     [
+      // WARNING: Chromium draws an feImage element reference at the filter region's origin. This shift undoes that; without it clipped layers move (2026-12).
       group(
         "shift",
         { transform: `translate(${format(-x)} ${format(-y)})` },

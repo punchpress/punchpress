@@ -3,6 +3,7 @@ import type InfiniteViewer from "react-infinite-viewer";
 import { useEditor } from "../../editor-react/use-editor";
 
 const GESTURE_IDLE_MS = 120;
+// WARNING: Wheel events have no gesture end. With fewer quiet frames, 60 Hz input on a 120 Hz display splits one zoom into many (2026-10).
 const ZOOM_QUIET_FRAMES = 2;
 
 export const useCanvasViewer = (hostRef: RefObject<HTMLDivElement | null>) => {
@@ -89,6 +90,7 @@ export const useCanvasViewer = (hostRef: RefObject<HTMLDivElement | null>) => {
 
   const handlePanEnd = useCallback(() => {
     queueMicrotask(() => {
+      // WARNING: This stops InfiniteViewer's fling. The fling ignores zoom, so without this a pan flies off when zoomed in (2026-07).
       viewerRef.current?.scrollBy?.(0, 0);
     });
   }, []);

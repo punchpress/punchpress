@@ -74,6 +74,7 @@ mac:
   entitlementsInherit: build_resources/entitlements.mac.plist
   target:
     - dmg
+    # WARNING: Keep zip as well as dmg. macOS auto-update downloads the zip, so updates fail without it (2026-03).
     - zip
 
 dmg:
@@ -84,8 +85,11 @@ publish:
   - provider: s3
     bucket: punchpress-electron-app-209596837609-us-east-1-an
     region: us-east-1
+    # WARNING: Keep acl null. The bucket refuses ACLs, and the default is public-read, so the upload gets a 403 (2026-03).
     acl: null
+    # WARNING: No leading slash. electron-builder 26.18 keeps it, so files land under another S3 key and updates stop (2026-12).
     path: mac
 
+# WARNING: Build Quick Look in afterPack, before the app is signed. Added after signing, it breaks the app's signature (2026-12).
 afterPack: scripts/build-quick-look.mjs
 afterSign: scripts/notarize.mjs

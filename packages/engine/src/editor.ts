@@ -49,6 +49,7 @@ import {
   type EditorViewportApi,
 } from "./viewport/editor-viewport-api";
 
+// WARNING: Don't turn these into declare fields. Playwright 1.58's TypeScript loader rejects them, so e2e and perf runs die (2026-07).
 export interface Editor extends EditorFields {
   id: string;
 }

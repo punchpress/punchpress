@@ -31,6 +31,7 @@ interface CanvasNativeRasterImageProps {
   width: number;
 }
 
+// WARNING: Keep the foreignObject at x=0 y=0 inside the translated g. Its x/y are rounded before SVG zoom, which shifts pixels when zoomed in (2026-09).
 export const CanvasNativeRasterImage = ({
   artworkOpacity = 1,
   baseHeight,
@@ -90,6 +91,7 @@ export const CanvasNativeRasterImage = ({
             data-raster-native-node-id={nodeId}
             data-testid="raster-native-image"
             height={presentation.bounds.height}
+            // WARNING: Keep overflow visible on the foreignObject. Its own clipping rounds fractional sizes, and the canvas already clips its bitmap (2026-09).
             overflow="visible"
             pointerEvents="none"
             width={presentation.bounds.width}

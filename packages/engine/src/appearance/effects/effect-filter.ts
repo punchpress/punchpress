@@ -129,6 +129,7 @@ export const buildEffectFilter = (
   return {
     attributes: {
       "color-interpolation-filters": "sRGB",
+      // WARNING: Keep this region in userSpaceOnUse numbers. Group wrappers are zero-size boxes, so a percentage region is empty and shadows vanish (2026-10).
       filterUnits: "userSpaceOnUse",
       height: format(region.height),
       id,

@@ -8,9 +8,11 @@ import { renderSvg } from "./render-svg";
 const MAX_SIDE = 16_384;
 const MAX_AREA = 100_000_000;
 const DEFAULT_TIMEOUT_MS = 120_000;
+// WARNING: The SVG and PNG travel as requests to this fake origin. Passing them through page.evaluate would JSON-encode a 40 MB SVG (2026-12).
 const ORIGIN = "https://punch.render";
 
 const CHROMIUM_ARGS = [
+  // WARNING: Docker gives /dev/shm only 64 MB, so Chromium can crash there without this flag (2026-12).
   "--disable-dev-shm-usage",
   "--disable-gpu",
   "--force-color-profile=srgb",

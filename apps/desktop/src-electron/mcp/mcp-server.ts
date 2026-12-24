@@ -115,6 +115,7 @@ export const startMcpServer = ({
   };
 
   const handle = async (request: IncomingMessage, response: ServerResponse) => {
+    // WARNING: Don't send { error, error_description } bodies. Claude Code reads that shape as a sign-in challenge (2026-12).
     const reply = (status: number, body?: object) => {
       if (response.headersSent) {
         response.end();
@@ -135,6 +136,7 @@ export const startMcpServer = ({
       return;
     }
 
+    // WARNING: Security check, don't loosen it. Browsers send Origin and MCP clients don't; the Host check blocks DNS rebinding (2026-12).
     if (
       request.method === "OPTIONS" ||
       request.headers.origin ||
@@ -144,6 +146,7 @@ export const startMcpServer = ({
       return;
     }
 
+    // WARNING: Some MCP clients omit the Accept header, and the SDK answers those with a 406 unless we set it here (2026-12).
     request.headers.accept = "application/json, text/event-stream";
 
     const sessionId = request.headers["mcp-session-id"];

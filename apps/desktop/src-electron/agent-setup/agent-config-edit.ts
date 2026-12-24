@@ -29,6 +29,7 @@ export interface EditRequest {
   url: string;
 }
 
+// WARNING: Agents rewrite their own config while we edit it. The write then reports a conflict, and without a retry the edit fails (2026-12).
 const ATTEMPTS = 3;
 
 export const editAgentConfig = async (

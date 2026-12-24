@@ -77,6 +77,7 @@ const writeSynced = async (filePath: string, text: string, mode: number) => {
 
   try {
     await handle.writeFile(text, "utf8");
+    // WARNING: open() applies the umask, so without this chmod the user's file can lose its original permissions (2026-12).
     await handle.chmod(mode);
     await handle.sync();
   } finally {

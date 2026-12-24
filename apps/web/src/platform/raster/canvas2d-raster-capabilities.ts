@@ -15,6 +15,7 @@ export const browserCanvas2dCapabilities: Canvas2dRasterCapabilities = {
   },
   decodeImage: async (src) => {
     const image = new Image();
+    // WARNING: Room images are cross-origin. Without this the painted canvas is tainted and the checkpoint can't encode it (2026-12).
     image.crossOrigin = "anonymous";
     image.src = src;
     try {

@@ -8,6 +8,7 @@ export const handlePixelOperationShortcutKeyDown = (
   event: KeyboardEvent,
   key: string
 ) => {
+  // WARNING: Shift+F5 is also the browser's hard reload. Return false when nothing can be filled, or the reload stops working (2026-12).
   if (event.code === "F5" && event.shiftKey) {
     return editor.pixelSelection.canRun("fill")
       ? openFillDialog(editor, event)

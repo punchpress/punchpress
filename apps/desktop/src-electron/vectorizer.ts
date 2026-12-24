@@ -20,6 +20,7 @@ const statuses = new Map([
   [503, "The vectorizer is starting. Retry in a moment."],
 ]);
 
+// WARNING: On Linux, safeStorage can report encryption while using basic_text, which is not encrypted. Don't store the key then (2026-12).
 const canStore = () =>
   safeStorage.isEncryptionAvailable() &&
   (process.platform !== "linux" ||

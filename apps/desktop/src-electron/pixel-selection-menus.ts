@@ -110,5 +110,6 @@ export const buildPixelSelectionItem = (
   click: () => sendEditorCommand({ command, type: "pixel-selection" }),
   enabled: appMenuState?.pixelSelectionCommands?.[command] ?? false,
   label,
+  // WARNING: Without this, Linux and Windows run the menu item from its shortcut and skip the editor's text-field guards (2026-12).
   registerAccelerator: false,
 });

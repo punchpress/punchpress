@@ -136,6 +136,7 @@ const applyMask = (
   const mask: SvgElement = {
     attributes: {
       id: maskId,
+      // WARNING: Keep mask-type alpha. The mask art is black with alpha, so anything that reads it as luminance hides the whole layer (2026-12).
       "mask-type": "alpha",
       maskUnits: "userSpaceOnUse",
       ...toRegion(target.content),

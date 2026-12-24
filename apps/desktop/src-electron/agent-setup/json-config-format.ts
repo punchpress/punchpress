@@ -145,6 +145,7 @@ const emptyAncestorOnPath = (text: string, path: readonly string[]) => {
   return null;
 };
 
+// WARNING: jsonc-parser reads the last duplicate key but edits the first. Without this check an edit to a duplicated key has no effect (2026-12).
 const duplicateKeyOnPath = (text: string, path: readonly string[]) => {
   let node: Node | undefined = parseTree(text);
 

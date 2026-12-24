@@ -129,6 +129,7 @@ export const handleCanvasShortcutKeyDown = (
     return true;
   }
 
+  // WARNING: With Option held, macOS reports a composed character as key, so match event.code or this shortcut never fires (2026-12).
   if (
     (event.metaKey || event.ctrlKey) &&
     event.altKey &&

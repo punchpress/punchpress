@@ -101,6 +101,7 @@ export const createCombinedBeforePatch = ({
   return combined;
 };
 
+// WARNING: Copying from a canvas that keeps changing can make the browser snapshot all of it. Save strips ahead of the stroke, not per dab (2026-12).
 export const growRollbackBounds = (
   previous: RasterDirtyRegion | null,
   dirty: RasterDirtyRegion,
