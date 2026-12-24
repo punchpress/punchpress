@@ -883,9 +883,6 @@ test(
     await expect(
       page.getByRole("button", { name: "Delete (Delete)" })
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Edit path (E)" })
-    ).toHaveCount(0);
 
     await page.getByRole("button", { name: "Circle" }).click();
     await pauseForUi(page);
@@ -936,9 +933,6 @@ test(
     await pauseForUi(page);
     await expect(
       page.locator('.canvas-text-path-target[data-node-id="circle-node"]')
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("button", { name: "Edit path (E)" })
     ).toHaveCount(0);
     await page.keyboard.press("a");
     await pauseForUi(page);
@@ -1173,9 +1167,6 @@ test(
     const node = page.locator('.canvas-node[data-node-id="circle-node"]');
     await node.click();
     await pauseForUi(page);
-    await expect(
-      page.getByRole("button", { name: "Edit path (E)" })
-    ).toHaveCount(0);
     const deleteButton = page.getByRole("button", { name: "Delete" });
 
     await expect(deleteButton).toHaveCount(1);

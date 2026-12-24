@@ -163,7 +163,7 @@ test.describe("Desktop shortcuts", { tag: "@workspace" }, () => {
 
 test(
   "New Layer and New File have distinct shortcuts",
-  { tag: "@workspace" },
+  { tag: ["@workspace", "@smoke"] },
   async ({ page }) => {
     await gotoEditor(page);
     await page

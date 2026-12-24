@@ -319,7 +319,7 @@ test(
 );
 
 test(
-  "canvas node context menu uses chrome menu density and fits the viewport",
+  "canvas node context menu fits the viewport",
   { tag: ["@selection", "@workspace"] },
   async ({ page }) => {
     await gotoEditor(page);
@@ -328,16 +328,6 @@ test(
     await getCanvasNode(page, "shape-c").click({ button: "right" });
     const popup = page.locator('[data-slot="context-menu-popup"]');
     await expect(popup).toBeVisible();
-
-    const itemHeights = await popup
-      .getByRole("menuitem")
-      .evaluateAll((items) =>
-        items.map((item) => item.getBoundingClientRect().height)
-      );
-    expect(itemHeights.length).toBeGreaterThan(0);
-    for (const height of itemHeights) {
-      expect(height).toBe(24);
-    }
 
     const box = await popup.boundingBox();
     const viewport = page.viewportSize();

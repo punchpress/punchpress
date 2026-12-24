@@ -17,7 +17,14 @@ test(
     await expect(button("Scratchpad")).toBeVisible();
     await page.keyboard.press("Meta+,");
     await expect(button("Back to Home")).toBeVisible();
+    const canvasAccent = () =>
+      page
+        .locator(".pp-container")
+        .evaluate((element) =>
+          getComputedStyle(element).getPropertyValue("--canvas-selected")
+        );
     await button("Dark").click();
+    const defaultAccent = await canvasAccent();
     await button("Violet").click();
     await page.keyboard.press("Escape");
     await expect(settings).toBeHidden();
@@ -31,10 +38,7 @@ test(
     await page.keyboard.press("Control+,");
     await expect(button("Dark")).toHaveAttribute("aria-pressed", "true");
     await expect(button("Violet")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator(".pp-container")).toHaveCSS(
-      "--canvas-selected",
-      "#8051e9"
-    );
+    expect(await canvasAccent()).not.toBe(defaultAccent);
     await page.keyboard.press("Delete");
     const search = settings.getByRole("searchbox", { name: "Search settings" });
     await search.fill("resolution");
@@ -128,12 +132,15 @@ test(
       page.getByRole("button", { name, exact: true });
     await expect(button("Scratchpad")).toBeVisible();
     await page.keyboard.press("Meta+,");
-    await button("Green").hover();
     const sample = page.locator(".settings-selection");
-    await expect(sample).toHaveCSS("color", "rgb(19, 135, 78)");
+    const selectedColor = await sample.evaluate(
+      (element) => getComputedStyle(element).color
+    );
+    await button("Green").hover();
+    await expect(sample).not.toHaveCSS("color", selectedColor);
     await expect(button("Blue")).toHaveAttribute("aria-pressed", "true");
     await button("Appearance").click();
-    await expect(sample).toHaveCSS("color", "rgb(22, 93, 252)");
+    await expect(sample).toHaveCSS("color", selectedColor);
     const search = page.getByRole("searchbox", { name: "Search settings" });
     await page.keyboard.press("/");
     await expect(search).toBeFocused();

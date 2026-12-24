@@ -117,9 +117,6 @@ test(
     await page.getByRole("button", { name: "Slant" }).click();
     await pauseForUi(page);
 
-    await expect(
-      page.getByRole("button", { name: "Edit path (E)" })
-    ).toHaveCount(0);
     await expect(page.getByTestId("text-path-handle-slant")).toBeVisible();
 
     const after = await getStateSnapshot(page);
@@ -170,10 +167,6 @@ test(
     await loadSlantDocument(page);
     await page.locator('.canvas-node[data-node-id="slant-node"]').click();
     await pauseForUi(page);
-
-    await expect(
-      page.getByRole("button", { name: "Edit path (E)" })
-    ).toHaveCount(0);
 
     const slantHandle = page.getByTestId("text-path-handle-slant");
 

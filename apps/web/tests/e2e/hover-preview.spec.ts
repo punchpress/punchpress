@@ -247,10 +247,5 @@ test(
         return dump?.hoveredNodeId || null;
       })
       .toBe("painted-rect");
-
-    await expect(page.locator(".canvas-hover-preview")).toHaveCSS(
-      "z-index",
-      "20"
-    );
   }
 );

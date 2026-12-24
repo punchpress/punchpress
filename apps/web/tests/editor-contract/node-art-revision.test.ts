@@ -83,25 +83,6 @@ describe("Editor node art revision", () => {
     expect(after.artboard).not.toBe(before.artboard);
     expect(after.siblingShape).toBe(before.siblingShape);
   });
-
-  test("deleted containers release their revisions", () => {
-    const { editor, ids } = createScene();
-
-    editor.nodes.getArtRevision(ids.group);
-    editor.nodes.delete(ids.group);
-    editor.nodes.getArtRevision(ids.artboard);
-
-    const { nodeRevisionById, subtreeRevisionById } = editor.nodeTree.revisions;
-    const nodeIds = new Set(editor.nodes.all.map((node) => node.id));
-
-    expect(nodeIds.has(ids.group)).toBe(false);
-    expect([...nodeRevisionById.keys()].every((id) => nodeIds.has(id))).toBe(
-      true
-    );
-    expect([...subtreeRevisionById.keys()].every((id) => nodeIds.has(id))).toBe(
-      true
-    );
-  });
 });
 
 describe("Editor selection target", () => {

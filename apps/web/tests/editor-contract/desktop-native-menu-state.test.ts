@@ -56,7 +56,7 @@ describe("desktop native menu state", () => {
     expect(getEditorChoices(editor).color).toHaveLength(0);
   });
 
-  test("does not expose path editing as a native menu command", () => {
+  test("native menu state for one selected shape", () => {
     const editor = new Editor();
     const shapeNode = createShapeNode("shape-node");
 

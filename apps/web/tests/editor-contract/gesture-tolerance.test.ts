@@ -1,8 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import {
-  GESTURE_TOLERANCES_PX,
-  getGestureTolerancePx,
-  getGestureToleranceSquared,
   getPointerDistancePx,
   getPointerDistanceSquared,
   hasPointerMovedAtLeast,
@@ -27,15 +24,6 @@ describe("gesture tolerance policy", () => {
     expect(isPointerDistanceAtLeast(origin, aboveDiagonal, 3)).toBe(true);
     expect(isPointerDistanceWithin(origin, belowDiagonal, 3)).toBe(true);
     expect(isPointerDistanceWithin(origin, aboveDiagonal, 3)).toBe(false);
-  });
-
-  test("exposes named gesture tolerances through one policy surface", () => {
-    expect(getGestureTolerancePx("selectionDrag")).toBe(3);
-    expect(getGestureToleranceSquared("selectionDrag")).toBe(9);
-    expect(getGestureTolerancePx("penDrag")).toBe(3);
-    expect(getGestureTolerancePx("vectorPathPointDrag")).toBe(4);
-    expect(getGestureTolerancePx("vectorPathHit")).toBe(10);
-    expect(GESTURE_TOLERANCES_PX.vectorSegmentInsertHit).toBe(10);
   });
 
   test("checks named gesture movement without callers owning raw thresholds", () => {

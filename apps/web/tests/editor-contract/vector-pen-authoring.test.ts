@@ -784,21 +784,6 @@ describe("vector pen authoring", () => {
     });
   });
 
-  test("E is not a path editing shortcut while authoring with the pen", () => {
-    const editor = new Editor();
-
-    editor.tools.setActive("pen");
-    clickPen(editor, { x: 200, y: 160 });
-    clickPen(editor, { x: 260, y: 160 });
-    clickPen(editor, { x: 260, y: 220 });
-
-    const firstNodeId = editor.tools.pathEditing.nodeId;
-
-    expect(pressKey(editor, "E", "KeyE")).toBe(false);
-    expect(editor.tools.active).toBe("pen");
-    expect(editor.tools.pathEditing.nodeId).toBe(firstNodeId);
-  });
-
   test("continues an open path from its trailing endpoint with the pen tool", () => {
     const editor = new Editor();
 

@@ -3,7 +3,7 @@ import { gotoEditor } from "./helpers/editor";
 
 test(
   "canvas dot grid renders as a visible layer under the canvas surface",
-  { tag: ["@workspace", "@smoke"] },
+  { tag: ["@workspace"] },
   async ({ page }) => {
     await gotoEditor(page);
 

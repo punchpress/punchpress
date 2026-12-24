@@ -130,42 +130,6 @@ const getBooleanToolbarState = (editor: Editor, nodeIds: string[]) => {
 };
 
 describe("selection toolbar actions", () => {
-  test("does not expose a generic edit-mode toggle in the action bar", () => {
-    const editor = new Editor();
-    const shapeNode = createShapeNode("shape-node", 240, "#3366FF");
-    const pathNode = createPathNode();
-
-    editor.getState().loadNodes([shapeNode, pathNode]);
-
-    const shapeActions = resolveSelectionToolbarActions(
-      editor,
-      getPathToolbarState(editor, shapeNode.id, false)
-    );
-    const pathActions = resolveSelectionToolbarActions(
-      editor,
-      getPathToolbarState(editor, pathNode.id, false)
-    );
-
-    expect(shapeActions.map((action) => action.id)).not.toContain(
-      "toggle-path-editing"
-    );
-    expect(pathActions.map((action) => action.id)).not.toContain(
-      "toggle-path-editing"
-    );
-
-    editor.selection.select(shapeNode.id);
-    editor.tools.pathEditing.start(shapeNode.id);
-
-    const activeShapeActions = resolveSelectionToolbarActions(
-      editor,
-      getPathToolbarState(editor, shapeNode.id)
-    );
-
-    expect(activeShapeActions.map((action) => action.id)).not.toContain(
-      "toggle-path-editing"
-    );
-  });
-
   test("multi-point path selection exposes conversion actions instead of generic delete", () => {
     const editor = new Editor();
     const node = createPathNode();

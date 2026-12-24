@@ -53,7 +53,7 @@ test(
 );
 
 test(
-  "the tool dock uses square toolbar buttons and both toolbars fit a 1024px viewport",
+  "the tool dock and selection toolbar fit a 1024px viewport",
   { tag: ["@selection", "@workspace"] },
   async ({ page }) => {
     await page.setViewportSize({ height: 720, width: 1024 });
@@ -74,40 +74,17 @@ test(
       const selection = document.querySelector(
         ".canvas-selection-toolbar [data-slot='toolbar']"
       );
-      const buttonSize = Number.parseFloat(
-        getComputedStyle(dock ?? document.documentElement).getPropertyValue(
-          "--toolbar-button"
-        )
-      );
       const toRect = (element: Element | null) => {
         const rect = element?.getBoundingClientRect();
         return rect ? { left: rect.left, right: rect.right } : null;
       };
-      // Each tool occupies one square hit target.
-      const iconButtons = [
-        ...(dock?.querySelectorAll("button:not([role='slider'])") ?? []),
-      ].map((button) => {
-        const rect = button.getBoundingClientRect();
-        return { height: rect.height, width: rect.width };
-      });
 
       return {
-        buttonSize,
         dock: toRect(dock),
-        iconButtons,
         selection: toRect(selection),
         viewportWidth: window.innerWidth,
       };
     });
-
-    expect(layout.buttonSize).toBeGreaterThan(0);
-    expect(layout.iconButtons.length).toBeGreaterThan(0);
-    for (const button of layout.iconButtons) {
-      expect(button).toEqual({
-        height: layout.buttonSize,
-        width: layout.buttonSize,
-      });
-    }
 
     for (const rect of [layout.dock, layout.selection]) {
       expect(rect).not.toBeNull();

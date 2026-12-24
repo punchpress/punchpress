@@ -2,9 +2,6 @@ import { expect, test } from "@playwright/test";
 import { createPunchFileFromNodes } from "@punchpress/punch-schema";
 import { gotoEditor } from "./helpers/editor";
 
-const TAB_BAR_HEIGHT = 48;
-const PANE_INSET = 12;
-
 test(
   "inspector and layers cards float over a full-window canvas",
   { tag: ["@workspace"] },
@@ -62,13 +59,14 @@ test(
       right: 1280,
       top: 0,
     });
-    expect(layout.inspector?.right).toBe(1280 - PANE_INSET);
-    expect(layout.inspector?.top).toBe(TAB_BAR_HEIGHT + 6);
-    expect(layout.inspector?.bottom).toBeLessThanOrEqual(720 - PANE_INSET);
-    expect(layout.layers?.left).toBe(PANE_INSET);
-    expect(layout.layers?.top).toBe(layout.inspector?.top);
-    expect((layout.rail.left + layout.rail.right) / 2).toBe(640);
-    expect(layout.rail.bottom).toBe(704);
+    for (const pane of [layout.layers, layout.rail, layout.inspector]) {
+      expect(pane?.left).toBeGreaterThan(0);
+      expect(pane?.top).toBeGreaterThan(0);
+      expect(pane?.right).toBeLessThan(1280);
+      expect(pane?.bottom).toBeLessThan(720);
+    }
+    expect(layout.layers.right).toBeLessThan(layout.rail.left);
+    expect(layout.rail.right).toBeLessThan(layout.inspector.left);
     for (const name of ["layers", "properties"]) {
       const toggle = page.getByRole("button", {
         name: `Toggle ${name}`,

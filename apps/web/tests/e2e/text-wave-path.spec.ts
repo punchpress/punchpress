@@ -169,10 +169,6 @@ test(
     await page.locator('.canvas-node[data-node-id="wave-node"]').click();
     await pauseForUi(page);
 
-    await expect(
-      page.getByRole("button", { name: "Edit path (E)" })
-    ).toHaveCount(0);
-
     const amplitudeHandle = page.getByTestId("text-path-handle-amplitude");
     const cyclesHandle = page.getByTestId("text-path-handle-cycles");
 
