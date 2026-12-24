@@ -211,11 +211,11 @@ const registerMocks = () => {
     },
   });
 
-  mock.module("./document-files.js", () => ({
+  void mock.module("./document-files.js", () => ({
     registerDocumentFileHandlers: registerDocumentFileHandlersMock,
   }));
 
-  mock.module("./helpers/app-updater.js", () => ({
+  void mock.module("./helpers/app-updater.js", () => ({
     getAutoUpdaterStatus: getAutoUpdaterStatusMock,
     onRequestQuitAndInstallUpdate: onRequestQuitAndInstallUpdateMock,
     onAutoUpdaterStatus: onAutoUpdaterStatusMock,
@@ -225,17 +225,17 @@ const registerMocks = () => {
     startAutoUpdater: startAutoUpdaterMock,
   }));
 
-  mock.module("./helpers/serve-static-app.js", () => ({
+  void mock.module("./helpers/serve-static-app.js", () => ({
     configurePrivilegedStaticAppScheme: configurePrivilegedStaticAppSchemeMock,
     serveStaticAt: serveStaticAtMock,
     setStaticAppRouteHandler: setStaticAppRouteHandlerMock,
   }));
 
-  mock.module("./local-fonts.js", () => ({
+  void mock.module("./local-fonts.js", () => ({
     registerLocalFontHandlers: registerLocalFontHandlersMock,
   }));
 
-  mock.module("./recent-documents.js", () => ({
+  void mock.module("./recent-documents.js", () => ({
     clearRecentDocuments: mock(async () => undefined),
     getRecentDocuments: getRecentDocumentsMock,
     readRecentPreview: async () => null,
@@ -245,7 +245,7 @@ const registerMocks = () => {
     rememberRecentDocument: mock(async () => undefined),
   }));
 
-  mock.module("./utils/is-dev.js", () => ({
+  void mock.module("./utils/is-dev.js", () => ({
     isDev,
   }));
 };

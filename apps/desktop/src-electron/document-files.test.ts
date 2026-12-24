@@ -85,7 +85,7 @@ const registerMocks = () => {
     },
   });
 
-  mock.module("./recent-documents.js", () => ({
+  void mock.module("./recent-documents.js", () => ({
     clearRecentDocuments: clearRecentDocumentsMock,
     getRecentDocuments: getRecentDocumentsMock,
     readRecentPreview: async () => null,

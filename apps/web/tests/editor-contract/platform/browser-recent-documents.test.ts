@@ -72,7 +72,7 @@ const setMock = mock((key: string, value: unknown) => {
   recentDocumentStore.set(key, value);
 });
 
-mock.module("idb-keyval", () => ({
+void mock.module("idb-keyval", () => ({
   get: getMock,
   set: setMock,
 }));

@@ -136,7 +136,7 @@ describe("readLocalFontBytes", () => {
 
       expect(bytes).toEqual(new Uint8Array([1, 2, 3]).buffer);
     } finally {
-      server.stop(true);
+      void server.stop(true);
     }
   });
 

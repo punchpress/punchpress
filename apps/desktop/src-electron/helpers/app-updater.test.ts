@@ -32,7 +32,7 @@ const registerMocks = () => {
     },
   });
 
-  mock.module("electron-updater", () => ({
+  void mock.module("electron-updater", () => ({
     default: {
       autoUpdater: {
         autoDownload: false,

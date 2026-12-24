@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
-mock.module("browser-fs-access", () => ({
+void mock.module("browser-fs-access", () => ({
   fileOpen: mock(),
   fileSave: mock(),
 }));

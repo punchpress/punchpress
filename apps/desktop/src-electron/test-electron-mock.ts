@@ -74,7 +74,7 @@ export const mockElectronModule = (overrides: ElectronMockOverrides = {}) => {
     },
   };
 
-  mock.module("electron", () => ({
+  void mock.module("electron", () => ({
     ...exports,
     default: exports,
   }));

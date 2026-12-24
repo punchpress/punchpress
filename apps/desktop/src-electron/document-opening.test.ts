@@ -15,7 +15,7 @@ const loadDocumentOpening = async () => {
   const realRecentDocuments = await import(
     `./recent-documents.ts?real=${crypto.randomUUID()}`
   );
-  mock.module("./recent-documents.js", () => realRecentDocuments);
+  void mock.module("./recent-documents.js", () => realRecentDocuments);
   return import(`./document-opening.ts?test=${crypto.randomUUID()}`);
 };
 
