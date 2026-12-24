@@ -1,6 +1,6 @@
 import type { Editor } from "@punchpress/engine";
 import { useCallback, useState } from "react";
-import { useAppliedValue } from "@/editor-react/use-applied-value";
+import { useCanvasSession } from "@/editor-react/use-canvas-session";
 import { useResizeObserver } from "../../../../platform/use-resize-observer";
 
 export interface SelectionToolbarAnchorStyle {
@@ -56,11 +56,13 @@ export const useToolbarAnchorLayout = (editor: Editor, active = true) => {
     });
   }, [editor]);
 
-  useAppliedValue(active, (isActive) => {
-    if (isActive) {
-      update();
-    }
-  });
+  useCanvasSession(
+    useCallback(() => {
+      if (active) {
+        update();
+      }
+    }, [active, update])
+  );
 
   useResizeObserver(editor.hostRef, update, (host) => [
     host

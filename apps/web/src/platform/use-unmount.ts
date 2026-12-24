@@ -1,7 +1,8 @@
-import { useEffectEvent, useLayoutEffect } from "react";
+import { useLayoutEffect } from "react";
+import { useLatestCallback } from "./use-latest-callback";
 
 export const useUnmount = (run: () => void) => {
-  const onUnmount = useEffectEvent(run);
+  const onUnmount = useLatestCallback(run);
 
-  useLayoutEffect(() => () => onUnmount(), []);
+  useLayoutEffect(() => () => onUnmount(), [onUnmount]);
 };

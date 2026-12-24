@@ -36,6 +36,8 @@ measure or draw before the browser paints, use a hook from `editor-react/`:
   it last.
 
 Timers, unmount cleanup, image loading, and DOM events have hooks in `platform/`.
+A hook that keeps a component's callback takes it through `useLatestCallback`,
+not `useEffectEvent`, which goes stale inside `memo()`.
 
 ## Workspace
 

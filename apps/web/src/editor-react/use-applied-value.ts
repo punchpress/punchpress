@@ -1,12 +1,13 @@
-import { useEffectEvent, useLayoutEffect } from "react";
+import { useLayoutEffect } from "react";
+import { useLatestCallback } from "@/platform/use-latest-callback";
 
 export const useAppliedValue = <Value>(
   value: Value,
   apply: (value: Value) => void
 ) => {
-  const onChange = useEffectEvent(apply);
+  const onChange = useLatestCallback(apply);
 
   useLayoutEffect(() => {
     onChange(value);
-  }, [value]);
+  }, [onChange, value]);
 };

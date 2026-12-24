@@ -1,6 +1,6 @@
 import type { Bounds, RenderTree } from "@punchpress/engine";
-import { useMemo, useRef } from "react";
-import { useAppliedValue } from "@/editor-react/use-applied-value";
+import { useCallback, useMemo, useRef } from "react";
+import { useCanvasSession } from "@/editor-react/use-canvas-session";
 import { useViewportPresentationSync } from "@/editor-react/use-viewport-presentation-sync";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
@@ -134,9 +134,13 @@ export const CanvasNodes = () => {
     return ids;
   }, [tree]);
 
-  useAppliedValue(mountedArtboardIds, (ids) => {
-    getCanvasSurfaceModeController(editor).setDomMountedArtboardIds(ids);
-  });
+  useCanvasSession(
+    useCallback(() => {
+      getCanvasSurfaceModeController(editor).setDomMountedArtboardIds(
+        mountedArtboardIds
+      );
+    }, [editor, mountedArtboardIds])
+  );
 
   useCanvasNodePlacement(tree.placedNodeIds);
 

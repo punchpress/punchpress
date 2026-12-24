@@ -1,9 +1,5 @@
-import {
-  type RefObject,
-  useEffectEvent,
-  useLayoutEffect,
-  useState,
-} from "react";
+import { type RefObject, useLayoutEffect, useState } from "react";
+import { useLatestCallback } from "@/platform/use-latest-callback";
 import { isStructurallyEqual } from "./is-structurally-equal";
 
 export const useMeasuredElement = <Value>(
@@ -13,7 +9,7 @@ export const useMeasuredElement = <Value>(
   enabled = true
 ) => {
   const [value, setValue] = useState(initial);
-  const measure = useEffectEvent(read);
+  const measure = useLatestCallback(read);
 
   useLayoutEffect(() => {
     const element = "current" in target ? target.current : target;
@@ -33,7 +29,7 @@ export const useMeasuredElement = <Value>(
     const observer = new ResizeObserver(update);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [enabled, target]);
+  }, [enabled, measure, target]);
 
   return value;
 };

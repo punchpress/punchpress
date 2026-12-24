@@ -131,3 +131,47 @@ test(
     }
   }
 );
+
+test(
+  "the selection toolbar returns on reselecting in a second file tab",
+  { tag: ["@selection", "@workspace"] },
+  async ({ page }) => {
+    const toolbar = page.locator(".canvas-selection-toolbar");
+    const setShapesSelected = (selected: boolean) =>
+      page.evaluate((isSelected) => {
+        const editor = window.__PUNCHPRESS_EDITOR__;
+        const shapes = editor.nodes.all.filter((node) => node.type === "shape");
+        editor.selection.set(isSelected ? shapes.map((node) => node.id) : []);
+      }, selected);
+    const addShape = () =>
+      page.evaluate(() => {
+        window.__PUNCHPRESS_EDITOR__.nodes.addShape(
+          { x: 200, y: 200 },
+          "polygon"
+        );
+      });
+
+    await gotoEditor(page);
+    await addShape();
+    await setShapesSelected(true);
+    await expect(toolbar).toBeVisible();
+
+    await page.getByRole("button", { name: "New file", exact: true }).click();
+    await page.getByLabel("File name").fill("Second");
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await addShape();
+
+    let isSelected = false;
+    await expect
+      .poll(
+        async () => {
+          isSelected = !isSelected;
+          await setShapesSelected(isSelected);
+          return toolbar.isVisible();
+        },
+        { intervals: [300] }
+      )
+      .toBe(true);
+  }
+);

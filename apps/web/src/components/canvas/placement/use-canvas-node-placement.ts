@@ -1,6 +1,5 @@
 import type { Editor } from "@punchpress/engine";
 import { useCallback, useRef } from "react";
-import { useAppliedValue } from "@/editor-react/use-applied-value";
 import { useCanvasSession } from "@/editor-react/use-canvas-session";
 import { measurePerf, PERF_SPANS } from "@/performance/telemetry";
 import { useEditor } from "../../../editor-react/use-editor";
@@ -158,21 +157,23 @@ export const useCanvasNodePlacement = (placedNodeIds: readonly string[]) => {
     }, [editor])
   );
 
-  useAppliedValue(placedNodeIds, (nodeIds) => {
-    if (sessionRef.current?.pending.length) {
-      syncPreviewRef.current();
-    }
+  useCanvasSession(
+    useCallback(() => {
+      if (sessionRef.current?.pending.length) {
+        syncPreviewRef.current();
+      }
 
-    measurePerf(PERF_SPANS.renderPlacementDurable, () => {
-      syncDurableNodeShells(
-        editor,
-        nodeIds,
-        placementStateRef.current,
-        sessionRef.current
-      );
-    });
-    editor.nodes.notifyPlacementSurfaceApplied();
-  });
+      measurePerf(PERF_SPANS.renderPlacementDurable, () => {
+        syncDurableNodeShells(
+          editor,
+          placedNodeIds,
+          placementStateRef.current,
+          sessionRef.current
+        );
+      });
+      editor.nodes.notifyPlacementSurfaceApplied();
+    }, [editor, placedNodeIds])
+  );
 };
 
 const hasTransform = (

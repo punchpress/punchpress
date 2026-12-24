@@ -1,11 +1,12 @@
-import { type RefObject, useEffect, useEffectEvent } from "react";
+import { type RefObject, useEffect } from "react";
+import { useLatestCallback } from "./use-latest-callback";
 
 export const useExternalValue = <Value>(
   value: Value | undefined,
   lastEmittedRef: RefObject<Value | null>,
   onExternalValue: (value: Value) => void
 ) => {
-  const adopt = useEffectEvent(onExternalValue);
+  const adopt = useLatestCallback(onExternalValue);
 
   useEffect(() => {
     if (value === undefined) {
@@ -18,5 +19,5 @@ export const useExternalValue = <Value>(
     }
 
     adopt(value);
-  }, [lastEmittedRef, value]);
+  }, [adopt, lastEmittedRef, value]);
 };

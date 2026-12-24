@@ -1,11 +1,12 @@
-import { useEffect, useEffectEvent } from "react";
+import { useEffect } from "react";
+import { useLatestCallback } from "./use-latest-callback";
 
 export const useDelayedAction = <Target>(
   target: Target | null,
   delayMs: number,
   run: (target: Target) => void
 ) => {
-  const onElapsed = useEffectEvent(run);
+  const onElapsed = useLatestCallback(run);
 
   useEffect(() => {
     if (target === null) {
@@ -14,5 +15,5 @@ export const useDelayedAction = <Target>(
 
     const timer = window.setTimeout(() => onElapsed(target), delayMs);
     return () => window.clearTimeout(timer);
-  }, [delayMs, target]);
+  }, [delayMs, onElapsed, target]);
 };
