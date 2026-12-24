@@ -66,6 +66,8 @@ mac:
       to: design.icns
     - from: build_resources/Assets.car
       to: Assets.car
+    - from: build_resources/icon.png
+      to: icon.png
   hardenedRuntime: true
   gatekeeperAssess: false
   entitlements: build_resources/entitlements.mac.plist

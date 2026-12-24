@@ -6,6 +6,8 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
+export const PACKAGED_FOLDER_ICON = "icon.png";
+
 const SET_FOLDER_ICON_JXA = `
 ObjC.import("AppKit");
 function run(argv) {
@@ -25,7 +27,7 @@ const resolveDefaultIconPath = async (): Promise<string | null> => {
   const candidates = [
     path.resolve(currentDir, "../../build_resources/icon.png"),
     path.resolve(currentDir, "../../icons/app.png"),
-    path.resolve(process.resourcesPath ?? "", "icon.png"),
+    path.resolve(process.resourcesPath ?? "", PACKAGED_FOLDER_ICON),
   ];
 
   for (const candidate of candidates) {
