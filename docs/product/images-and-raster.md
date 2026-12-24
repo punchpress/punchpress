@@ -1,7 +1,7 @@
 ---
-summary: Defines raster image nodes, external asset search/import, Brush/Eraser/Crop editing, and Pixel Selection (Marquee, Lasso, Magic Wand, Quick Selection, Color Range, Select Subject, Quick Mask, Generative Fill).
+summary: Defines raster image nodes, hosted image tools (Vectorize, Remove background, Analyze, Inspector), external asset search/import, Brush/Eraser/Crop editing, and Pixel Selection (Marquee, Lasso, Magic Wand, Quick Selection, Color Range, Select Subject, Quick Mask, Generative Fill).
 read_when:
-  - changing image nodes, OS image drop, asset search, Brush, Eraser, Crop, or raster resize
+  - changing image nodes, image tools, OS image drop, asset search, Brush, Eraser, Crop, or raster resize
   - changing pixel selection tools, Select/Modify/Pixel commands, saved selections, Transform Selection, Quick Mask, or Generative Fill
 ---
 
@@ -30,7 +30,7 @@ read_when:
 
 ## Vectorize image
 
-In [enabled builds](../internals/raster-runtime.md#vectorization), select
+In [enabled builds](../internals/raster-runtime.md#hosted-image-tools), select
 an unlocked, visible raster and choose **Vectorize** under Image. Auto chooses
 the trace from the artwork. Flat limits the palette. Ink uses a threshold.
 In Auto, **Finish** controls how PunchPress draws recovered shading. Each new
@@ -54,6 +54,26 @@ trace settings clears ink edits.
 Cancel discards the preview. Apply selects an editable group in the same
 position and hides the source. One Undo restores it. In Selection colors,
 use **Show more** to reach inks beyond the first twelve.
+
+## Remove background, Analyze & Inspector
+
+These sit beside Vectorize under Image and share its key, saved in
+**Settings → Image tools**. They appear once their
+[service is live](../internals/raster-runtime.md#hosted-image-tools). Images
+are sent only when you, or an agent you connected, run a tool.
+
+- **Remove background** previews the cutout on a grid, dark or light backdrop
+  next to the original. Apply puts it in the same place with the same size and
+  rotation and keeps the original below as a hidden layer. One Undo restores
+  it. An image that already has transparent areas can't be cut out again.
+- **Analyze** lists measurements such as coverage, soft edges and separate
+  pieces. On a cutout whose original is still below it, it reports what
+  changed instead. The findings describe pixels and don't judge the artwork.
+- **Open Inspector** shows the image, or the original and the cutout, in a
+  separate window for close checking.
+
+Agents can remove a background or vectorize a placed image. The result takes
+the image's place in the same way, outside your undo history.
 
 ## Brush (`B`), Eraser (`E`) & Crop
 

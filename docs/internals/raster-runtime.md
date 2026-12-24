@@ -120,16 +120,56 @@ samples premultiplied colors from the original. Apply uses cubic filtering
 and groups the surface swap, any frame expansion and the selection change
 into one history step. Cancel drops the preview.
 
+## Hosted image tools
+
+Vectorize, Remove background, Analyze and the Inspector call fixed endpoints
+under `https://api.punchpress.app/v1/`: `vectorize`, `remove-background`,
+`analyze-image` and `inspect-image`. **Settings → Image tools** stores one key
+for all of them. The Electron main process encrypts it via safeStorage and
+makes every request. The bridge can check, save, remove, run and cancel. It
+has no key getter. The key file is still `vectorizer-key.bin`, so keys saved
+before the other tools existed keep working.
+
+An image is uploaded only when a person or a connected agent runs a tool on
+it. `openImageJob` in `apps/web/src/platform/image-tools/` is the shared path
+for reading the visible crop, sending, canceling and dropping late results.
+Changing the picture during a job fails that job. Cancelling stops the
+request, but a server job already in progress may still finish.
+
+`availability.ts` lists which endpoints are live. The other tools show only in
+development builds. Turn a tool on after its endpoint answers in production.
+
+Uploads other than traces use the image's own pixels, scaled down only to fit
+25 megapixels, 16,384 px a side and 20 MB per request. A cutout of a larger
+image applies the returned alpha to the original pixels, so the result keeps
+full resolution.
+
+Remove background needs an opaque image, because the service returns an image
+that already has transparency unchanged. The app checks this before it
+uploads. Apply adds the cutout above the source and hides the source in one
+history step. A cutout has no stored link to its original.
+`document.images.getCutoutOriginal` finds the hidden image just below it by
+name and size, and Analyze and the Inspector then compare the two. Moving or
+renaming either layer ends the comparison.
+
+The Inspector response is a full HTML page of up to about 270 MB. It streams
+into its own sandboxed window with an in-memory session, no preload and no
+network. The page can save a note through the system dialog and write to the
+clipboard. It cannot navigate, open windows, read storage or reach the editor.
+
+Agents get `remove_background` and `vectorize_image` over the desktop MCP
+server through the same jobs. Each tool sets its own `timeoutMs`, because the
+default bridge limit of 30 seconds is shorter than a cold start. Hosts without
+image tools don't list them.
+
+The desktop tests use `apps/desktop/tests/image-tools/fake-service.ts`, a local
+server that follows the HTTP contracts and accepts only its own `FAKE_KEY`.
+
 ## Vectorization
 
-Desktop releases expose **Settings → Vectorizer**. The Electron main process
-encrypts the user’s bearer key via safeStorage. The bridge provides status,
-save, remove, trace and cancel operations without a key getter. Only **Trace
-image** sends a PNG of the visible crop to the fixed HTTPS endpoint
-`api.punchpress.app/v1/vectorize`. Recoloring, comparisons and applying the
-returned layers stay local. Changing settings invalidates the preview and
-waits for an explicit new trace. Cancelling stops the request and discards
-late results. A server job already in progress may still finish.
+Only **Trace image** sends a PNG of the visible crop. Recoloring, comparisons
+and applying the returned layers stay local. Changing settings invalidates the
+preview and waits for an explicit new trace.
 
 The dialog starts in Auto with Print selected. Flat and Ink hide the finish
 controls and request Print. Only Halftone sends dot spacing and angle. Preserve
