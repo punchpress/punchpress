@@ -26,7 +26,10 @@ jobs:
   plan:
     name: Validate release metadata
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
     outputs:
       should_publish: ${{ steps.plan.outputs.should_publish }}
       version: ${{ steps.plan.outputs.version }}
@@ -73,6 +76,12 @@ jobs:
             echo "should_publish=false" >> "${GITHUB_OUTPUT}"
             echo "Version unchanged (${VERSION}); skipping publish."
           fi
+
+      - name: Wait for Quality to pass on this commit
+        if: steps.plan.outputs.should_publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/wait-for-quality.mjs "${GITHUB_SHA}"
 
   publish_desktop:
     name: Build, sign, notarize, and publish desktop

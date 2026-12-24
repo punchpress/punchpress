@@ -152,6 +152,8 @@ Merging or pushing a version bump in `apps/desktop/package.json` to `main`
 automatically triggers `.github/workflows/release.yml`, which:
 
 - validates `bun run release:check` (also runs on PRs touching version files or `CHANGELOG.md`)
+- waits for the `Quality` workflow to pass on the same commit, and stops if it
+  failed or was cancelled. Get Quality green, then re-run the failed release.
 - builds, signs, notarizes, and uploads the macOS DMG, ZIP, blockmaps, and
   `latest-mac.yml` to S3 on the self-hosted `punchpress` macOS runner
 - verifies the built artifacts via `bun run release:check-desktop-artifacts`
@@ -160,6 +162,7 @@ automatically triggers `.github/workflows/release.yml`, which:
 
 You can also trigger `.github/workflows/release.yml` manually from the GitHub
 Actions tab (`workflow_dispatch`) to publish the current version on `main`.
+There is no dry run: a manual run publishes.
 
 7. Manual fallback (only if publishing directly from a release Mac instead of CI):
 
