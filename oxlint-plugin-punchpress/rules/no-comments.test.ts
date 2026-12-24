@@ -14,6 +14,30 @@ rule.invalid(
   { filename: "apps/web/src/new-module.ts" }
 );
 
+rule.invalid(
+  "forbids a warning that says nothing",
+  "// WARNING:\nexport const value = 1;\n",
+  { filename: "packages/engine/src/new-module.ts" }
+);
+
+rule.invalid(
+  "forbids a second line that continues a warning",
+  "// WARNING: Paper draws into the active scope,\n// so restore it.\nexport const value = 1;\n",
+  { filename: "packages/engine/src/new-module.ts" }
+);
+
+rule.invalid(
+  "forbids a block comment warning",
+  "/* WARNING: Paper draws into the active scope. */\nexport const value = 1;\n",
+  { filename: "packages/engine/src/new-module.ts" }
+);
+
+rule.valid(
+  "allows a one-line warning about a trap",
+  "// WARNING: Paper draws into the active scope, so restore it.\nexport const value = 1;\n",
+  { filename: "packages/engine/src/new-module.ts" }
+);
+
 rule.valid(
   "allows oxlint-disable comments with a reason",
   "// oxlint-disable-next-line no-bitwise -- PNG CRC math requires bitwise ops\nexport const value = 1 | 2;\n",

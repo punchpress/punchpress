@@ -64,8 +64,9 @@ Shared zero-domain leaf utilities (`constants.ts`, `math.ts`, `affine-matrix.ts`
    `switch (node.type)` sprawl.
 3. **No ordinary code comments in product code.** Do not write prose comments
    explaining _what_ or _why_ in implementation files; rename identifiers, tighten
-   types, or split functions so the code is self-evident. Reserve comments only
-   for non-obvious external/browser workarounds or formal doc contracts.
+   types, or split functions so the code is self-evident. The one exception is a
+   single `// WARNING:` line for a trap the code can't show, such as a browser
+   or vendor quirk, saying what breaks without it.
 4. **Evidence before confidence.** Every change is verified by compiler
    (`typecheck`), boundary lint (`check`), doc integrity (`docs:check`), targeted
    unit/contract tests, and real browser or Electron E2E proof when UI or runtime
@@ -90,5 +91,5 @@ All Phases 1–3 architecture overhaul targets are complete and enforced uncondi
 - **Scattered React effects (`punchpress/no-use-effect-in-components`):** unconditionally forbidden across `apps/web/src/components/` — all React effects and DOM/editor subscriptions live in `apps/web/src/editor-react/` and `apps/web/src/platform/`.
 - **Type-only engine seam in UI components (`punchpress/no-engine-runtime-in-components`):** unconditionally forbids runtime value imports and re-exports from `@punchpress/engine` (and `@punchpress/engine/*`) across `apps/web/src/components/` — components may use `import type` / `export type` from `@punchpress/engine` and route all runtime behavior through `Editor` methods/queries, `apps/web/src/editor-react/`, `apps/web/src/performance/`, or `apps/web/src/platform/`.
 - **Source size policy (`scripts/check-source-size.ts`):** unconditionally enforces the flat 300-line cap in `scripts/source-size-policy.json` across all product source files with no per-file ceilings or named exceptions.
-- **Product code comments (`punchpress/no-comments`):** unconditionally forbids ordinary comments in product source files.
+- **Product code comments (`punchpress/no-comments`):** forbids comments in product source files, except one-line `// WARNING:` traps.
 - **Landmines (`@interfere/landmines`):** unconditionally enforced across the repository with no allowlist or legacy test-double overrides.

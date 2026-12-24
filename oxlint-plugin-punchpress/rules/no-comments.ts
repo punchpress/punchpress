@@ -12,6 +12,9 @@ const isAllowedComment = (comment: {
   if (comment.type === "Line" && /^\/\s*<reference\b/u.test(value)) {
     return true;
   }
+  if (comment.type === "Line" && /^ WARNING: \S/u.test(value)) {
+    return true;
+  }
   if (/^\s*oxlint-disable(?:-next-line|-line)?\b[\s\S]*--\s*\S/u.test(value)) {
     return true;
   }
@@ -39,7 +42,7 @@ export default defineRule({
           }
           context.report({
             message:
-              "Code comments are forbidden in product files. Express intent through clear names, types, and small functions.",
+              "Code comments are forbidden in product files. Express intent through clear names, types, and small functions. For a trap the code cannot show, use one `// WARNING:` line.",
             node: comment,
           });
         }
