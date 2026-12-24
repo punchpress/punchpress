@@ -36,8 +36,9 @@ measure or draw before the browser paints, use a hook from `editor-react/`:
   allows it only in `components/canvas/`.
 
 Timers, unmount cleanup, image loading, and DOM events have hooks in `platform/`.
-A hook that keeps a component's callback takes it through `useLatestCallback`,
-not `useEffectEvent`, which goes stale inside `memo()`.
+A hook that `memo()` or `forwardRef` components call keeps their callback with
+`useLatestCallback`, not `useEffectEvent`. An app that embeds the editor may run
+React 19.2, where `useEffectEvent` goes stale in those components.
 
 ## Workspace
 

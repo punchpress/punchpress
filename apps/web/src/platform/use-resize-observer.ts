@@ -1,4 +1,5 @@
-import { useEffect, useEffectEvent } from "react";
+import { useEffect } from "react";
+import { useLatestCallback } from "./use-latest-callback";
 
 export const useResizeObserver = (
   target: Element | null | undefined,
@@ -7,8 +8,8 @@ export const useResizeObserver = (
     element: Element
   ) => readonly (Element | null | undefined)[]
 ) => {
-  const handleResize = useEffectEvent(onResize);
-  const resolveExtraTargets = useEffectEvent(
+  const handleResize = useLatestCallback(onResize);
+  const resolveExtraTargets = useLatestCallback(
     (element: Element) => getExtraTargets?.(element) ?? []
   );
 
@@ -30,5 +31,5 @@ export const useResizeObserver = (
     }
 
     return () => observer.disconnect();
-  }, [target]);
+  }, [handleResize, resolveExtraTargets, target]);
 };

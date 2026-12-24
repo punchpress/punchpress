@@ -1,6 +1,6 @@
 import { useCallback, useInsertionEffect, useRef } from "react";
 
-// WARNING: React 19.2.4 never refreshes useEffectEvent inside memo() or forwardRef components; it keeps calling the first render's closure, so hooks any component may use need this instead (seen 2026-12).
+// WARNING: Apps that embed @punchpress/react may run React 19.2, whose useEffectEvent keeps calling the first render's closure inside memo() and forwardRef components. React 19.3.0 fixed it (seen 2026-12).
 export const useLatestCallback = <Args extends unknown[], Result>(
   callback: (...args: Args) => Result
 ) => {
