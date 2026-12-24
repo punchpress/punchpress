@@ -49,7 +49,7 @@ import "@punchpress/react/punchpress.css";
 
 | Prop          | Default   | Contract                                                                                                                                                            |
 | ------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `editor`      | created   | Host-owned editor. Mounted on adopt, unmounted (`dispose()`) when swapped or on unmount. Without it the component creates one and loads `snapshot`.                 |
+| `editor`      | created   | Host-owned editor. Mounted on adopt, unmounted (never disposed) when swapped or on unmount. Without it the component creates one from `snapshot` and disposes it.   |
 | `snapshot`    | none      | Initial serialized store snapshot JSON, loaded once into a created editor.                                                                                          |
 | `onMount`     | none      | `(editor) => cleanup?`. Runs after `editor.mount`; cleanup runs on unmount or editor change. Hand this editor to `EditorProvider` for chrome outside the container. |
 | `autoFocus`   | `true`    | Focus the editor on mount.                                                                                                                                          |
@@ -90,7 +90,7 @@ All hooks read the editor from context: inside the container, or under
 | `useActions()`                 | `{ id, label, kbd, enabled, checked?, run() }[]` from `ACTIONS`: undo, redo, delete, duplicate, group, ungroup, bring-to-front, send-to-back, flip-horizontal, flip-vertical, toggle-snapping. |
 | `useCanUndo()`, `useCanRedo()` | Booleans.                                                                                                                                                                                      |
 | `useSelection()`               | `{ ids, nodes }`.                                                                                                                                                                              |
-| `useLayers()`                  | Layer rows (`editor.getLayerRow`) front to back, each with `children`.                                                                                                                         |
+| `useLayers()`                  | Layer rows (`editor.nodes.getLayerRow`) front to back, each with `children`.                                                                                                                   |
 | `useToolOptions()`             | The active tool's option group with controls, or `null`.                                                                                                                                       |
 | `useSelectionOptions()`        | The selection's option groups with controls.                                                                                                                                                   |
 | `useSelectionScreenBounds()`   | `{ left, top, width, height }` in container pixels, live during pan, zoom, move, rotate, and multi-selection resize (a single node's box resize lands on release); `null` without a selection. |

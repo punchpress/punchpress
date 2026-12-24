@@ -28,7 +28,7 @@ records.
 
 - `editor.store` is the single document truth. Records are an immutable map
   replaced once per outermost `atomic`, so identity means unchanged.
-- `editor.nodes` (session `nodes`) is a projection: node records in paint
+- `editor.nodes.all` (session `nodes`) is a projection: node records in paint
   order with `typeName`, `index`, and `meta` stripped. Image nodes gain `src`
   and `mimeType` from their asset, resolved through the asset store. Unchanged
   records keep their projected objects.
@@ -88,7 +88,8 @@ snapshot load leaves comments in place.
 
 - `store.listen(fn, { source, scope })` receives `{ changes, source }` once per
   transaction. `source` is `user` or `remote`; `scope` is `document`,
-  `session`, or `presence` (all v1 types are `document`).
+  `session`, or `presence` (`instance-presence` records are `presence`, all
+  other types are `document`).
 - `store.mergeRemoteChanges(fn)` tags writes `remote` and validates them
   fully. It cannot run inside another transaction.
 - `store.sideEffects` registers before/after create, change, and delete
@@ -99,9 +100,9 @@ snapshot load leaves comments in place.
 
 ## Dirty State
 
-`markDocumentSaved(checkpoint)` stores the record map and applied raster
-effects. The document is dirty when the effects differ or the records differ
-by value; comparisons cache by record-map reference. `subscribeDirtyState`
+`editor.document.markSaved(checkpoint)` stores the record map, applied raster
+effects and cover frame. The document is dirty when the cover or effects differ
+or the document records differ by value; comparisons cache by record-map reference. `subscribeDirtyState`
 notifies after store changes and history or save transitions, once `isDirty`
 holds its final value.
 

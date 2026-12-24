@@ -18,8 +18,8 @@ fonts across web and desktop.
 - The editor requests local fonts through the host platform (browser
   `queryLocalFonts` or Electron local font scan; sibling `./fonts/` folders load
   first for opened documents).
-- Browser catalog status distinguishes `unrequested`, `denied`, `unsupported`,
-  and `ready`; an unqueried catalog never claims an installed font is missing.
+- Browser catalog status distinguishes `action-required` (not requested
+  yet), `permission-denied`, `unsupported`, `error` and `ready`; an unqueried catalog never claims an installed font is missing.
   Desktop scans produce `ready` on success or unknown availability on failure.
 - Font bytes load lazily when geometry, preview, or export requires them.
 

@@ -31,6 +31,12 @@ React owns platform event capture. The engine owns interaction semantics.
   adapt browser callbacks into editor-friendly inputs.
 - The engine owns gesture policy: drag lifecycle, duplicate rules, selection
   changes, transform behavior, history grouping, cancel, and commit semantics.
+  Known debt: some React code still opens and commits history steps itself, in
+  `use-property-scrub-history.ts` under `apps/web/src/editor-react/`, in
+  `canvas-overlay/text/path-guide-interactions.ts`, in
+  `single-selection-transform.ts` and `multi-selection-transform.ts` under
+  `apps/web/src/components/canvas/canvas-overlay/selection/`, and in
+  `apps/web/src/components/ui/color-picker/color-picker-field.tsx`.
 - Different UI entry points for the same user action converge on one editor
   command or session model.
 - Browser-only concerns stay outside the engine: pointer capture, element refs,

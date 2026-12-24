@@ -30,6 +30,9 @@ PunchPress uses one editor-owned transform model.
 - Rotated resize anchors to the opposite corner.
 - Multi-selection transform follows the same model as single-node transform.
 - The live transform box stays visible during pointer-driven transforms.
+- Resize and rotate preview a selected container (group, vector, or imported SVG
+  root) as one piece and reach its descendants only on commit. Artboards never
+  rotate.
 
 ## Rejected Shortcuts
 

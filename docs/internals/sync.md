@@ -7,8 +7,7 @@ read_when:
 
 # Live sync
 
-A port of tldraw `@tldraw/sync-core` + `@tldraw/sync`. Design and tldraw
-mapping: `pp-sync.md` in the canvas program handoff folder.
+A port of tldraw `@tldraw/sync-core` + `@tldraw/sync`.
 
 ## Layout
 
@@ -17,7 +16,7 @@ mapping: `pp-sync.md` in the canvas program handoff folder.
   `InMemorySocketPair` (a client wired straight to a room, no network).
 - `apps/web/src/editor-react/use-sync.ts`: tldraw `useSync` over an existing
   editor. Pushes `createPresenceState(editor, user)` and holds remote patches
-  while `editor.history.hasOpenStep && !editor.editingNodeId` (a text edit
+  while `editor.history.hasOpenStep && !editor.tools.textEditing.nodeId` (a text edit
   keeps a step open for its whole session, so it does not hold). Turns raster
   checkpoints on while connected.
 - `apps/web/src/platform/sync/`: room links (`?room=&sync=&name=`), the

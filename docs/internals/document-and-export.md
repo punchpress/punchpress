@@ -19,12 +19,12 @@ read_when:
 - **Plain-folder workspace:** Directory with `punchpress.json` (`schema: "punchpress/workspace@1"`), one `<frame-slug>.svg` per Frame, optional `pasteboard.svg` and `comments.json`, content-addressed `assets/<sha256>.png|jpg`, and project-local `fonts/<sha256>.otf|ttf`.
 
 1. Platform opens/saves `.design` bytes, `.svg` text or folder entries (`web-document-files.ts`, `web-folder-workspace.ts`, Electron `document-files.ts`, `workspace-folders.ts`).
-2. Sibling `./fonts/*.{otf,ttf}` files register via `editor.setProjectFonts(...)` before system fonts.
+2. Sibling `./fonts/*.{otf,ttf}` files register via `editor.nodes.fonts.setProject(...)` before system fonts.
 3. Engine hydrates `punch:*` nodes (re-baking if `punch:source-hash` changed, preserving external vector edits if `punch:render-hash` changed), permissively imports plain SVG elements, and loads into `editor.store` without an undo step.
 4. Saving (`saveDocumentSvgAsync` / `buildFolderWorkspaceAsync`) never throws `MissingDocumentFontsError`: unresolved text preserves previously baked `<path>` visuals and all `punch:*` attributes.
 5. On save, a lightweight shadow recovery snapshot (raster bytes stripped) is saved to IndexedDB (`shadow-recovery.ts`) keyed by file identity.
 6. Save captures a history checkpoint before async serialization (including resident raster pixels) and marks that checkpoint saved only on success for the same editor; edits made mid-save remain dirty.
-7. `editor.getSnapshot()` / `loadSnapshot()` cover the `main` lane only (leaving comments untouched).
+7. `editor.document.getSnapshot()` / `loadSnapshot()` cover the `main` lane only (leaving comments untouched).
 
 Editable saves and exports reuse the original embedded JPEG or PNG while
 its pixels are unchanged. A painted layer encodes as PNG with its retained

@@ -30,6 +30,7 @@ Layer names, locks and color labels travel with node records as `name`,
 `locked` and `layerColor`. Editable SVG uses `punch:name`, `punch:locked`
 and `punch:layer-color`. Frame roots keep their frame name and lock attributes.
 Color labels are optional and accept red, orange, yellow, green, blue or purple.
+Blend mode and an image's alpha lock use `punch:blend` and `punch:alpha-locked`.
 An unnamed text, path or shape retains its automatic display label.
 
 In memory, scratchpad storage, sync rooms, clipboard, and headless benchmarks
@@ -39,8 +40,9 @@ on tldraw's store snapshots). Store schema versioning is in
 
 | Constant                                          | Value                         |
 | ------------------------------------------------- | ----------------------------- |
-| Document extension                                | `.svg`                        |
-| Document MIME type                                | `image/svg+xml`               |
+| Design document extension                         | `.design`                     |
+| Editable SVG extension                            | `.svg`                        |
+| Editable SVG MIME type                            | `image/svg+xml`               |
 | `PUNCH_SVG_NAMESPACE`                             | `https://punchpress.app/ns/1` |
 | `PUNCH_SVG_FORMAT_VERSION`                        | `1`                           |
 | `PUNCH_WORKSPACE_FILE_NAME`                       | `punchpress.json`             |
@@ -122,9 +124,9 @@ the drawing:
 | `empty`    | Named layer placeholder with no rendered content yet.                                                                                                                                                                                                   |
 | `group`    | Named container with transform.                                                                                                                                                                                                                         |
 | `text`     | Editable text, local font descriptor, size, tracking, optional per-character `characterStyles` (`kerning` and `baselineShift` in 1/1000 em, `alternate` as an OpenType feature tag and glyph index separated by a hyphen), appearance, warp, transform. |
-| `shape`    | Live polygon, ellipse, or star with size, points, optional corner radius, appearance, transform.                                                                                                                                                        |
+| `shape`    | Live polygon, ellipse, or star with size, points, optional corner radius (`cornerRadius`, or `cornerRadii` per corner), appearance, transform.                                                                                                          |
 | `image`    | Raster artwork that references an `asset` record by `assetId`, plus optional saved selections (`selectionChannels`).                                                                                                                                    |
-| `vector`   | Vector object with optional child paths and path composition.                                                                                                                                                                                           |
+| `vector`   | Vector object with optional child paths and path composition. `compoundWrapper` marks a vector made only to hold a compound path.                                                                                                                       |
 | `path`     | Editable contours, fill rule, appearance, transform.                                                                                                                                                                                                    |
 
 Text, shape, and path nodes store an `appearance` stack:
@@ -158,19 +160,23 @@ type StrokeLayer = FillLayer & {
 
 Text, shape, standalone path, vector, and group nodes may store `effects`
 (absent means none). Paths inside a vector never do; the vector owns the
-shadow.
+shadow. `extrude` is valid only on text, shape, and standalone path nodes.
 
 ```ts
-type Effect = {
+type BaseEffect = {
   id: string; // unique within the node
-  kind: "drop-shadow";
   enabled: boolean;
   color: string; // canonical #rrggbb
   opacity: number; // 0..1
   x: number; // offset in the owner's local units (group space for groups)
   y: number;
-  blur: number; // >= 0, CSS box-shadow blur radius (stdDeviation = blur / 2)
 };
+type Effect =
+  | (BaseEffect & {
+      kind: "drop-shadow";
+      blur: number; // >= 0, CSS box-shadow blur radius (stdDeviation = blur / 2)
+    })
+  | (BaseEffect & { kind: "extrude" }); // no blur
 // effects: Effect[] — at most 4, painted in list order under the owner
 ```
 
@@ -207,6 +213,11 @@ local units (an image's sample plane, the coordinates its payload is placed
 in); a group's mask lives in its parent's space. `clipped` clips the node to
 the nearest unclipped sibling below it in the same parent.
 
+The same node types may store `blendMode` (absent means `normal`): `normal`,
+`darken`, `multiply`, `color-burn`, `lighten`, `screen`, `color-dodge`,
+`overlay`, `soft-light`, `hard-light`, `difference`, `exclusion`, `hue`,
+`saturation`, `color`, or `luminosity`.
+
 Image nodes store logical Raster bounds and an optional finite standalone
 writable plane:
 
@@ -214,6 +225,7 @@ writable plane:
 type ImageNode = {
   type: "image";
   assetId: `asset:${string}`; // pixels live on the asset, never the node
+  alphaLocked?: boolean; // keeps transparent pixels transparent
   width: number;
   height: number;
   baseX?: number;
@@ -345,7 +357,7 @@ Serialized store snapshots carry `punchFileFormatVersion` (`1`) and `schema`
 
 - Append new migrations as `<sequenceId>/<n>`; never edit shipped ones; up-only (no `down`).
 - On load, pending migrations run ordered by `dependsOn`; missing sequences run retroactively by default.
-- Snapshots with `punchFileFormatVersion !== 1`, `schemaVersion !== 2`, unknown sequences, or newer sequence versions fail with `"This snapshot was saved by a newer version of Punch Press."`.
+- Snapshots with `punchFileFormatVersion !== 1` fail with `"Unsupported snapshot format version: <n>"`. Snapshots with `schemaVersion !== 2`, unknown sequences, or newer sequence versions fail with `"This snapshot was saved by a newer version of Punch Press."`.
 - Every record passes strict validation and cross-record checks after migration; runtime renderers never invent saved values.
 
 ## Clipboard Payloads

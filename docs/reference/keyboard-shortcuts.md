@@ -19,12 +19,18 @@ read_when:
 | `b`      | Brush tool                    |
 | `e`      | Eraser tool                   |
 | `c`      | Comment tool                  |
+| `m`      | Marquee tool                  |
+| `l`      | Lasso tool                    |
+| `w`      | Quick Selection tool          |
 | `r`      | Shape tool, polygon           |
 | `o`      | Shape tool, ellipse           |
 | `s`      | Shape tool, star              |
 | Space    | Temporary hand-pan while held |
 
 Tool shortcuts do not fire with Meta, Ctrl, or Alt.
+
+With Marquee, Lasso, Quick Selection or Magic Wand active, Shift and the
+tool's letter switches to the next variant. Magic Wand shares `w`.
 
 ## Navigation
 
@@ -42,6 +48,10 @@ Tool shortcuts do not fire with Meta, Ctrl, or Alt.
 | Shortcut                  | Action                                                               |
 | ------------------------- | -------------------------------------------------------------------- |
 | Cmd/Ctrl+A                | Select text in the focused field, otherwise all pixels on the plane. |
+| Cmd/Ctrl+D                | Deselect pixels                                                      |
+| Cmd/Ctrl+Shift+D          | Reselect pixels                                                      |
+| Cmd/Ctrl+Shift+I          | Invert the pixel selection                                           |
+| Q                         | Toggle Quick Mask                                                    |
 | V, drag inside selection  | Move selected pixels. Hold Option/Alt to duplicate onto a new layer. |
 | Cmd/Ctrl+T                | Free Transform on selected pixels in the desktop app                 |
 | Cmd/Ctrl+Option/Alt+T     | Free Transform in browsers that reserve Cmd/Ctrl+T for tabs          |
@@ -54,6 +64,7 @@ Tool shortcuts do not fire with Meta, Ctrl, or Alt.
 | Hold Option/Alt and click | Sample color with Brush, Eraser or Paint Bucket                      |
 | X / D                     | Swap foreground and background / reset to black and white            |
 | G                         | Paint Bucket                                                         |
+| `[` / `]`                 | Smaller / larger tip with Brush, Eraser or Quick Selection           |
 
 ## Document
 
@@ -88,6 +99,10 @@ own tabs. All shortcuts are available in the desktop app.
 | Cmd/Ctrl+Shift+E                         | Merge Visible                                                                     |
 | Cmd/Ctrl+Alt+Shift+E                     | Stamp Visible                                                                     |
 | Cmd/Ctrl+Shift+C                         | Copy Merged                                                                       |
+| Cmd/Ctrl+J                               | Layer via Copy with selected pixels, otherwise duplicate the selected layers      |
+| Cmd/Ctrl+Shift+J                         | Layer via Cut with selected pixels                                                |
+| `[` / `]`                                | Send to back / bring to front, unless the active tool uses them for tip size      |
+| Shift+H / Shift+V                        | Flip the selection horizontally / vertically                                      |
 | /                                        | Lock transparent pixels                                                           |
 | Shift + plus or minus                    | Next or previous blend mode                                                       |
 | Shift+Alt + N/K/M/B/G/S/D/O              | Normal, Darken, Multiply, Color Burn, Lighten, Screen, Color Dodge, Overlay       |
@@ -121,6 +136,7 @@ it when open. Space activates dialog buttons without starting a canvas pan.
 | `Cmd/Ctrl+Z`                       | Undo                                                                                     |
 | `Cmd/Ctrl+Y` or `Cmd/Ctrl+Shift+Z` | Redo                                                                                     |
 | `Cmd/Ctrl+Shift+N`                 | New layer                                                                                |
+| `Cmd/Ctrl+Shift+;`                 | Toggle snapping                                                                          |
 | `Cmd/Ctrl+G`                       | Group                                                                                    |
 | `Cmd/Ctrl+Shift+G`                 | Ungroup                                                                                  |
 | `Cmd/Ctrl+Alt+G`                   | Create or release clipping mask (also Layer menu on desktop)                             |
@@ -142,14 +158,16 @@ commands, dirty file-backed tabs prompt before close, and Scratchpad is
 excluded from file-save prompts. Browser controls and Electron native menus
 route through the same app command path.
 
-| Command      | Shortcut               | Scope                                                           |
-| ------------ | ---------------------- | --------------------------------------------------------------- |
-| `new`        | `Cmd/Ctrl+N`           | Create a file-backed tab via New File dialog.                   |
-| `open`       | `Cmd/Ctrl+O`           | Open or focus an editable SVG or folder-backed tab.             |
-| `save`       | `Cmd/Ctrl+S`           | Save active file-backed tab.                                    |
-| `save-as`    | `Cmd/Ctrl+Shift+S`     | Save active file-backed tab to a chosen path.                   |
-| `export`     | `Cmd/Ctrl+Alt+Shift+S` | Export selected Frame as PNG; otherwise active document as SVG. |
-| `import-svg` | menu                   | Import SVG into active tab.                                     |
+| Command       | Shortcut               | Scope                                                     |
+| ------------- | ---------------------- | --------------------------------------------------------- |
+| `new`         | `Cmd/Ctrl+N`           | Create a file-backed tab via New File dialog.             |
+| `open`        | `Cmd/Ctrl+O`           | Open or focus a `.design`, SVG, PNG or JPG file.          |
+| `open-folder` | menu                   | Open a plain-folder workspace.                            |
+| `save`        | `Cmd/Ctrl+S`           | Save active file-backed tab.                              |
+| `save-as`     | `Cmd/Ctrl+Shift+S`     | Save active file-backed tab to a chosen path.             |
+| `export`      | `Cmd/Ctrl+Alt+Shift+S` | Open the Export dialog for the selected Frames or layers. |
+| `save-folder` | menu                   | Save active file-backed tab as a plain-folder workspace.  |
+| `import-svg`  | menu                   | Import SVG into active tab.                               |
 
 ### Electron Editor Command Bridge
 

@@ -11,6 +11,7 @@ read_when:
 ## Summary
 
 This repo uses a shadcn-style component system with local components in `src/components/ui/*`.
+Paths in this doc are inside `apps/web`.
 We copy components into the repo, own the implementation locally, and adapt them to the product as needed.
 
 For shared UI primitives and component behavior, Base UI is the only foundation we use.
@@ -43,8 +44,8 @@ changes in one token block rather than per panel.
 
 The density is "Pro": 22px rows, 4px radii, 11px text, a 68px left label
 column, and small uppercase muted section headers that collapse. Icon
-segmented controls run taller (`--field-segment-height`, 28px) so their glyphs
-stay legible at `--field-segment-icon`.
+segmented controls read `--field-segment-height`, with glyphs sized by
+`--field-segment-icon`.
 
 Properties sections compose `Section`, `FieldRow`, and `FieldPair` from
 `panels/properties/field-primitives.tsx`. `FieldPair` puts related scalars
@@ -61,7 +62,7 @@ Everything outside the inspector uses the same Pro scale through the
 controls, and `--surface-radius` (8px) for floating surfaces.
 
 - Menus, context menus, and the command menu share the class constants in
-  `ui/menu.tsx`: 24px rows (`--menu-item-height`), `--menu-pad` popups, and
+  `ui/menu-styles.ts`: 24px rows (`--menu-item-height`), `--menu-pad` popups, and
   group labels in the section-header style.
 - `PopoverContent` pads with `--popover-pad`; `variant="flush"` drops it for
   popups with edge-to-edge sections. `PopoverTitle` is a section header.
@@ -72,15 +73,16 @@ controls, and `--surface-radius` (8px) for floating surfaces.
   and an accessible label. The rounded bar uses the information color and
   skips its fill transition when reduced motion is enabled.
 - The selection toolbar (the `Toolbar` primitive) and Studio tool rail (`Rail`)
-  share the `--toolbar-radius` surface, `--toolbar-pad`, and 28px `icon-toolbar`
-  buttons (`toolbar` for text actions).
+  share the `--toolbar-radius` surface, `--toolbar-pad`, and `icon-toolbar`
+  buttons sized by `--toolbar-button` (`toolbar` for text actions). The rail
+  overrides these tokens with larger values in `styles/panel-container.css`.
 - The Navigator is one opaque 176 × 112 px map with a hairline edge. Miniature
   and Pixel art share a smooth, high-contrast viewport outline inset from
   the rounded corners. Keep the map free of toolbar controls.
 - Layers rows read `--layer-row-height`, `--layer-indent`, and `--layer-icon`.
 
 Button sizes: `chrome` / `icon-chrome` (24px, the default), `toolbar` /
-`icon-toolbar` (28px), `field` / `icon-field` (22px / 20px). Toggle has
+`icon-toolbar` (`--toolbar-button`), `field` / `icon-field` (22px / 20px). Toggle has
 `field`, `icon-field`, and `icon-toolbar`. `Input` has `chrome` (the default,
 for search boxes in popovers and the command menu) and `field`. `SelectTrigger`,
 `ScrubSlider`, `ColorPickerField`, and `IconSegmentedControlItem` only come in
@@ -119,20 +121,20 @@ figures.
 ## Pane Containers
 
 Studio's Layers card and inspector cards float over a full-window canvas
-below the title bar. The right column sits 8px from the right edge: inspector
-cards on top, Layers docked at the bottom at a fixed height, as in Photoshop and
-Affinity. The tool rail sits 8px from the left edge. Cards use a hairline border (9% black, 9% white in dark), an almost
-flat shadow, and 8px panel padding. The tokens live in
+below the title bar. Layers sits on the left at a resizable width and the
+inspector on the right, both `--pane-inset` from the edge. The tool rail is
+centered at the bottom. Cards use a hairline border (`--pane-border`), an almost
+flat shadow, and `--panel-px` padding. The tokens live in
 `styles/panel-container.css` on the shell root (they derive from its
 `--desktop-*` chrome variables): `--pane-*` for placement and the card,
 `--pane-hover` / `--pane-selected` for rows. `DesignerPane` is the Layers
 card. The canvas never moves or resizes with the cards.
 
-Selected layer rows are a quiet accent tint (`--pane-selected`, 13% of the
-accent over the pane surface, 24% in dark; `--pane-selected-hover` on hover)
+Selected layer rows are a quiet neutral tint (`--pane-selected`, the foreground
+mixed into the pane surface; `--pane-selected-hover` on hover)
 under normal text and icons (`--pane-selected-foreground`). Hidden rows stay
-dimmed when selected. Only the layers tree uses these tokens; the canvas
-selection keeps the saturated accent.
+dimmed when selected. Settings and the Export preview reuse these tokens; the
+canvas selection keeps the saturated accent.
 
 ## Migration Guidance
 

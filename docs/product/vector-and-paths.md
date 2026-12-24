@@ -103,4 +103,3 @@ read_when:
 
 - [SVG import reference](../reference/svg-import.md)
 - [Vector render surface pipeline](../decisions/vector-render-surface-pipeline.md)
-- [Overlays & interaction internals](../internals/overlays-and-interaction.md)

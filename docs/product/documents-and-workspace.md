@@ -102,7 +102,7 @@ document semantics:
 
 - Native menus (`File`, `Edit`, `Object › Flip Horizontal/Vertical`,
   `View › Snap`, vector commands) route to the active tab.
-- Open With supports PNG/JPG; `punchpress://open?url=<url>[&name=<name>]`
+- Open With supports `.design`, SVG and PNG/JPG; `punchpress://open?url=<url>[&name=<name>]`
   downloads HTTPS (or localhost HTTP) PNG/JPG into a new image document.
 - **Auto-updates:** Packaged builds check and download in the background.
   A blue dot on the PunchPress logo means an update is ready. The logo menu’s

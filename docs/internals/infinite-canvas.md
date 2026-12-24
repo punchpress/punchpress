@@ -25,7 +25,7 @@ The web canvas integrates `react-infinite-viewer` with engine viewport state.
 ## Rules
 
 - Convert client coordinates to canvas/world coordinates before engine
-  dispatch, reading `editor.zoom` and the viewer at call time.
+  dispatch, reading `editor.viewport.zoom` and the viewer at call time.
 - Viewport pan and zoom are session state. Document loads fit visible artboards
   and loose artwork once. Groups and vectors outside artboards contribute
   their visible geometry. Clipped children and late font loads cannot move
@@ -38,12 +38,12 @@ The web canvas integrates `react-infinite-viewer` with engine viewport state.
   identical), ignores the viewer's own scroll echoes, reads back the camera
   the viewer applied, and publishes it once. Native wheel pans and hand drags
   reach the engine through `syncViewportFromViewer`, which starts a gesture.
-- The live camera (`editor.viewport`, `editor.zoom`) and the viewport
+- The live camera (`editor.viewport`) and the viewport
   presentation channel update on every change. The store's `viewport` only
   changes outside a viewport interaction; an interaction settles it once
-  when it ends. An interaction is an explicit hold (`setViewportInteracting`,
+  when it ends. An interaction is an explicit hold (`viewport.setInteracting`,
   used by Navigator drags and scripted motion) or a gesture
-  (`setViewportGestureActive`, ended by the adapter's idle timer). Gesture
+  (`viewport.setGestureActive`, ended by the adapter's idle timer). Gesture
   idle never ends a hold; releasing a hold settles everything.
 - Discrete zoom commands preserve the center of the unobscured area.
   Document open and manual fit use 24 screen pixels of padding per edge,
@@ -58,7 +58,7 @@ The web canvas integrates `react-infinite-viewer` with engine viewport state.
   subscribe to zoom; node art and durable placement never follow the camera.
 - InfiniteViewer takes no controlled `zoom` prop: its React wrapper replays
   supplied props on every update, which would snap the camera back.
-- `Editor.moveViewportTo` cancels pending focus. First-add focus may schedule
+- `editor.viewport.moveTo` cancels pending focus. First-add focus may schedule
   viewport movement; ordinary later placement does not.
 - Stage bounds are an interaction surface, not document size.
 

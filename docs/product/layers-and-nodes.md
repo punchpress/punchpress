@@ -11,7 +11,7 @@ read_when:
 
 Every design object on the canvas is a node with stable identity, paint-order
 index, visibility, opacity, and transform. Nodes remain editable source content
-until export and expose a `sourceKind` through `NodeCapabilities`:
+until export and expose `getSourceKind` through `NodeCapabilities`:
 
 | Source kind | Node families                                                 |
 | ----------- | ------------------------------------------------------------- |

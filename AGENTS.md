@@ -1,12 +1,13 @@
 # PunchPress Agent Guide
 
 PunchPress is a Bun-workspace monorepo for an AI-native Print on Demand design
-editor (`packages/store`, `packages/punch-schema`, `packages/engine`,
-`packages/render`, `apps/web`, `apps/desktop`).
+editor. Packages: `store`, `punch-schema`, `sync-core`, `engine`, `render`,
+`agent` (MCP tools), `react` (the embed), `desktop-ipc`. Apps: `web`, `desktop`,
+`sync-server`.
 
-Read [ARCHITECTURE.md](ARCHITECTURE.md) for the layer DAG, invariants, and
-active migration debt. Run `bun run docs:list` before non-trivial changes to
-route yourself to the owning product, internals, reference, or ADR doc.
+Read [ARCHITECTURE.md](ARCHITECTURE.md) for the package DAG and the rules lint
+enforces. Run `bun run docs:list` before non-trivial changes to route yourself
+to the owning product, internals, reference, or decision doc.
 
 ## Fast Refactoring Loop & Verification Commands
 
@@ -44,10 +45,14 @@ bun run perf --list --json && bun run perf:json <benchmark-id>
 - **End-state over legacy shims.** This is an active work-in-progress codebase;
   do not keep compatibility layers, fallback paths, or dead re-exports unless
   still actively required.
-- **No ordinary code comments.** Follow the `/no-comments` rule in
-  [ARCHITECTURE.md](ARCHITECTURE.md), mechanically enforced by
-  `oxlint-plugin-punchpress`: express intent through clear names, types, and
-  small cohesive modules rather than inline prose.
+- **No ordinary code comments.** Express intent through clear names, types, and
+  small cohesive modules. The one exception is a single `// WARNING:` line for a
+  trap the code can't show, such as a browser or vendor quirk. Say what breaks
+  without it and when we learned it. `punchpress/no-comments` rejects the rest.
+- **Keep warnings true.** Before changing code that carries a `WARNING`, or
+  anything that leans on Chromium, Paper, Electron, or MCP client behavior, check
+  the warnings and [Decisions](docs/decisions/README.md) you rely on. Fix or
+  delete what is wrong and add what you learn.
 - **Never weaken tests to fake a pass.** Fix the underlying code or update a test
   only when the product contract genuinely changed. Prefer reproducing
   failing-then-passing regression tests for bug fixes.

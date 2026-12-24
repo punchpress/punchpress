@@ -41,8 +41,10 @@ Paper-backed helpers are allowed only in:
 - the dedicated path-edit overlay
 - explicit boolean or compound compilation work
 - SVG import normalization
+- painted and vector mask hit testing
+- extrusion geometry, built when an extruded node renders or exports
 
-They are not the ordinary render path and not the source of truth for saved
+Otherwise they are not the ordinary render path and not the source of truth for saved
 vector data.
 
 ## Overlay Direction
