@@ -15,7 +15,7 @@
     "build:web": "bun run --cwd apps/web build",
     "build:desktop": "bun run --cwd apps/desktop build",
     "build:desktop:unsigned": "bun run --cwd apps/desktop build:unsigned",
-    "docs:list": "docs-list",
+    "docs:list": "bun scripts/docs-list.ts",
     "docs:check": "bun scripts/docs-check.ts",
     "preview": "bun run --cwd apps/web preview",
     "publish:desktop": "bun run --cwd apps/desktop publish",
