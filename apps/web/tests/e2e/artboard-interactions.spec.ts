@@ -7,6 +7,7 @@ import {
   loadDocument,
   resetViewport,
   setViewport,
+  getSelectionBoxRect,
 } from "./helpers/editor";
 
 const ARTBOARD_NODES = [
@@ -381,7 +382,7 @@ test(
 );
 
 test(
-  "toolbar-created artboards use the production default and fit in view",
+  "toolbar-created artboards use the production default and fit between the panels",
   { tag: ["@workspace", "@selection"] },
   async ({ page }) => {
     await gotoEditor(page);
@@ -414,28 +415,34 @@ test(
         width: 4500,
       });
 
-    await expect
-      .poll(() => {
-        return page.evaluate(() => {
-          const editor = window.__PUNCHPRESS_EDITOR__;
-          const host = editor?.hostRef;
+    const getGaps = async () => {
+      const artboard = await getSelectionBoxRect(page);
+      const [titleBar, dock, layers, inspector] = await Promise.all(
+        [
+          "[data-titlebar]",
+          ".studio-dock",
+          'aside[data-side="left"]',
+          'aside[data-side="right"]',
+        ].map((selector) => page.locator(selector).boundingBox())
+      );
+      if (!(artboard && titleBar && dock && layers && inspector)) {
+        throw new Error("Missing the artboard or a panel around it");
+      }
 
-          if (!(editor && host)) {
-            return null;
-          }
+      return {
+        bottom: dock.y - (artboard.y + artboard.height),
+        left: artboard.x - (layers.x + layers.width),
+        right: inspector.x - (artboard.x + artboard.width),
+        top: artboard.y - (titleBar.y + titleBar.height),
+      };
+    };
 
-          const hostRect = host.getBoundingClientRect();
-
-          return {
-            height: Math.round(hostRect.height / editor.viewport.zoom),
-            width: Math.round(hostRect.width / editor.viewport.zoom),
-          };
-        });
-      })
-      .toEqual({
-        height: 6480,
-        width: 11_520,
-      });
+    await expect(async () => {
+      const gaps = await getGaps();
+      expect(Math.min(...Object.values(gaps))).toBeGreaterThan(0);
+      expect(Math.abs(gaps.left - gaps.right)).toBeLessThan(2);
+      expect(Math.max(gaps.top, gaps.bottom)).toBeLessThan(100);
+    }).toPass({ timeout: 5000 });
   }
 );
 
