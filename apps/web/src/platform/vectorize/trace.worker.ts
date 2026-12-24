@@ -3,6 +3,7 @@ import {
   vectorize,
   type Vectorization,
 } from "@punchpress/vectorizer";
+import { needsFlatPalette } from "./finish";
 import { isHosted } from "./hosted";
 import { prepareHostedColors } from "./paint";
 import type { TraceRequest, TraceReply } from "./protocol";
@@ -29,6 +30,7 @@ const pixels = async ({ bitmap, frame, width, height }: TraceSource) => {
 
 let colors: ReturnType<typeof prepareTraceColors>;
 let result: Vectorization;
+let flattened = false;
 
 globalThis.onmessage = async ({ data }: MessageEvent<TraceRequest>) => {
   try {
@@ -40,17 +42,13 @@ globalThis.onmessage = async ({ data }: MessageEvent<TraceRequest>) => {
       const rgba = await pixels(data.source);
       if (!rgba) return;
       result = vectorize(rgba, data.options);
-      if (
-        result.layers.some(
-          ({ gradient }) =>
-            gradient &&
-            (gradient.kind === "radial" || gradient.stops.length > 8)
-        )
-      ) {
+      flattened = needsFlatPalette(result);
+      if (flattened) {
         result = vectorize(rgba, { ...data.options, mode: "flat", colors: 16 });
       }
       colors = prepareTraceColors(result);
     } else if (data.type === "hosted") {
+      flattened = data.flattened;
       result = data.result;
       colors = prepareHostedColors(result);
     } else {
@@ -61,6 +59,7 @@ globalThis.onmessage = async ({ data }: MessageEvent<TraceRequest>) => {
     send({
       type: "preview",
       preview: {
+        flattened,
         anchors,
         contours,
         width,

@@ -3,13 +3,8 @@ declare module "@punchpress/vectorizer" {
     import("@punchpress/engine").Editor["document"]["applyVectorization"]
   >[1];
 
-  export interface VectorizeOptions {
-    mode?: "auto" | "flat" | "ink";
-    background?: "keep" | "remove" | "knockout";
-    detail?: "smooth" | "balanced" | "fine";
-    colors?: number;
-    threshold?: number;
-  }
+  export type VectorizeOptions =
+    import("@punchpress/desktop-ipc").DesktopVectorizeOptions;
 
   export interface Vectorization extends Artwork {
     sampledAt?: { width: number; height: number };

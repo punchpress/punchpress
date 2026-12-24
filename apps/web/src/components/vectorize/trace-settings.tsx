@@ -9,6 +9,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ScrubSlider } from "@/components/ui/scrub-slider";
+import { FinishSettings } from "./finish-settings";
 import { Segments } from "./segments";
 
 export const TraceSettings = ({
@@ -29,6 +30,9 @@ export const TraceSettings = ({
         }
       />
     </FieldRow>
+    {(!options.mode || options.mode === "auto") && (
+      <FinishSettings options={options} update={update} />
+    )}
     {options.mode === "flat" && (
       <FieldRow label="Colors">
         <ScrubSlider

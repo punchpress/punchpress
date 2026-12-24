@@ -96,6 +96,12 @@ const VectorizeDialog = ({
             inert={applying || trace.uploading}
           >
             <TraceSettings options={trace.options} update={trace.update} />
+            {preview?.flattened && (
+              <p className="text-muted-foreground leading-normal" role="status">
+                This gradient exceeds the editor’s limits. The preview uses a
+                16-color palette instead.
+              </p>
+            )}
             {trace.waiting && configured === false && (
               <KeyField configured={false} onChange={setConfigured} />
             )}

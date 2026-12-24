@@ -30,9 +30,23 @@ read_when:
 
 ## Vectorize image
 
-In [enabled builds](../internals/raster-runtime.md#local-vectorization), select
+In [enabled builds](../internals/raster-runtime.md#vectorization), select
 an unlocked, visible raster and choose **Vectorize** under Image. Auto chooses
 the trace from the artwork. Flat limits the palette. Ink uses a threshold.
+In Auto, **Finish** controls how PunchPress draws recovered shading. Each new
+trace dialog starts in **Print**. Flat artwork may look the same in every finish.
+
+| Finish      | How it handles shading                                                                                                                       |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Print       | Chooses solid fills, shadows, bands or dots for each area. Check ink count and the smallest dots at your intended print size.                |
+| Preserve    | Keeps smooth gradients the editor can represent. A notice appears if the image needs a 16-color trace instead.                               |
+| Illustrated | Uses shaped highlights and shadows.                                                                                                          |
+| Solid       | Uses one representative color per shaded area.                                                                                               |
+| Halftone    | Uses variable-size dots. Set spacing to Auto or 2–64 input pixels and angle to 0–90° (default 45°). Drag spacing fully left to restore Auto. |
+
+Changing finish keeps your Halftone settings until you close the dialog.
+On desktop, choose **Trace image** again after changing a setting.
+
 Choose Original, Split or Vector and zoom in to check the edges. Drag the split
 handle or pan the enlarged preview. Edit inks once the trace is ready. Changing
 trace settings clears ink edits.

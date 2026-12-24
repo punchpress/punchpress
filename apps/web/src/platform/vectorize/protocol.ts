@@ -3,11 +3,12 @@ import type { TraceSource } from "./trace-source";
 
 export type TraceRequest =
   | { type: "trace"; source: TraceSource; options: VectorizeOptions }
-  | { type: "hosted"; result: Vectorization }
+  | { type: "hosted"; result: Vectorization; flattened: boolean }
   | { type: "paint"; edits: Map<string, string> }
   | { type: "apply" };
 
 export interface TracePreview {
+  flattened: boolean;
   inks: string[];
   svg: Blob;
   anchors: number;

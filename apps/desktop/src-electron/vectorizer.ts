@@ -9,6 +9,7 @@ import path from "node:path";
 import { DESKTOP_INVOKE_CHANNELS as channels } from "@punchpress/desktop-ipc";
 import { app, safeStorage, net } from "electron";
 import { handleDesktopInvoke } from "./typed-ipc.js";
+import { vectorizerUrl } from "./vectorizer-url.js";
 
 const keyPattern = /^pp_[\w-]{43}$/;
 const statuses = new Map([
@@ -52,23 +53,18 @@ export const registerVectorizer = () => {
     async ({ sender }, { id, png, options }) => {
       if (!(png instanceof Uint8Array) || png.length > 20 * 1024 * 1024)
         return { error: "Use an image under 20 MB." };
+      const url = vectorizerUrl(options);
+      if (!url)
+        return {
+          error:
+            "Use whole-pixel spacing from 2 to 64 px and an angle from 0° to 90°.",
+        };
       let key: string;
       try {
         if (!canStore()) throw new Error("Secure storage unavailable");
         key = safeStorage.decryptString(readFileSync(file));
       } catch {
         return { error: "Save your key in Settings → Vectorizer." };
-      }
-      const url = new URL("https://api.punchpress.app/v1/vectorize");
-      for (const field of [
-        "mode",
-        "detail",
-        "background",
-        "colors",
-        "threshold",
-      ] as const) {
-        const value = options[field];
-        if (value !== undefined) url.searchParams.set(field, String(value));
       }
       const job = sender.id + ":" + id;
       const controller = new AbortController();

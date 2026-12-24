@@ -76,3 +76,4 @@ export type {
   DesktopVectorStrokeLineJoin,
   DesktopVectorStyleMenuState,
 } from "./menu-types";
+export type { DesktopVectorizeOptions } from "./vectorizer";

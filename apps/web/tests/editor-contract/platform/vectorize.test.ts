@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { traceOptions } from "../../../src/platform/vectorize/finish";
 import { traceWindow } from "../../../src/platform/vectorize/trace-source";
 
 const resident = {
@@ -54,5 +55,28 @@ test("one-pixel artwork remains a nonempty trace at the size limit", () => {
     width: 1,
     height: 4096,
     frame: { x: 0, y: 0, width: 1, height: 4096 },
+  });
+});
+
+test("Auto starts in Print and only sends dot settings to Halftone", () => {
+  expect(traceOptions({})).toEqual({ finish: "print" });
+  const screen = { dotAngle: 0, dotSpacing: 7 };
+  expect(traceOptions({ finish: "halftone", ...screen })).toEqual({
+    finish: "halftone",
+    ...screen,
+  });
+  for (const finish of ["print", "preserve", "solid", "illustrated"] as const) {
+    expect(traceOptions({ finish, ...screen })).toEqual({ finish });
+  }
+  const settings = { finish: "halftone", ...screen } as const;
+  expect(traceOptions({ ...settings, mode: "flat", colors: 8 })).toEqual({
+    mode: "flat",
+    colors: 8,
+    finish: "print",
+  });
+  expect(traceOptions({ ...settings, mode: "ink", threshold: 0.7 })).toEqual({
+    mode: "ink",
+    threshold: 0.7,
+    finish: "print",
   });
 });

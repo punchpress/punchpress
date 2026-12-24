@@ -131,6 +131,11 @@ returned layers stay local. Changing settings invalidates the preview and
 waits for an explicit new trace. Cancelling stops the request and discards
 late results. A server job already in progress may still finish.
 
+The dialog starts in Auto with Print selected. Flat and Ink hide the finish
+controls and request Print. Only Halftone sends dot spacing and angle. Preserve
+omits the HTTP finish parameter so the API can fit supported linear gradients
+to eight stops. The API default for other clients stays Preserve.
+
 ### Private local builds
 
 Set `PUNCHPRESS_VECTORIZER_PATH` in the repository's ignored `.env.local` to the
@@ -147,7 +152,7 @@ worker traces locally. Cancel terminates it. Changing trace options starts a
 fresh trace, while editing an ink reuses the existing geometry. Split compares
 the source with the proposed SVG. Radial gradients and ramps over eight stops
 use a flat palette because the document supports only linear ramps of up to
-eight stops.
+eight stops. Both paths tell the user when a 16-color retrace was necessary.
 
 Apply creates an editable group above the source and hides the raster in one
 history operation. The new group inherits opacity and blend mode. Paths retain

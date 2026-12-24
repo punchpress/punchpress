@@ -1,4 +1,5 @@
 import type { Vectorization, VectorizeOptions } from "@punchpress/vectorizer";
+import { needsFlatPalette } from "./finish";
 
 export const isHosted = import.meta.env.VITE_VECTORIZER_ENABLED !== "true";
 
@@ -21,13 +22,9 @@ export const requestArtwork = async (
     return art;
   };
   const art = await send(options);
-  if (
-    art.layers.some(
-      ({ gradient }) =>
-        gradient && (gradient.kind === "radial" || gradient.stops.length > 8)
-    )
-  ) {
-    return send({ ...options, mode: "flat", colors: 16 });
-  }
-  return art;
+  const flattened = needsFlatPalette(art);
+  const result = flattened
+    ? await send({ ...options, mode: "flat", colors: 16 })
+    : art;
+  return { result, flattened };
 };

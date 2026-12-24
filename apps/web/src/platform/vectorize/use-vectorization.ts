@@ -1,13 +1,14 @@
 import type { VectorizeOptions } from "@punchpress/vectorizer";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useEditor } from "@/editor-react/use-editor";
+import { traceOptions } from "./finish";
 import { isHosted } from "./hosted";
 import type { TracePreview } from "./protocol";
 import { startTrace } from "./session";
 
 export const useVectorization = (nodeId: string, onClose: () => void) => {
   const editor = useEditor();
-  const [options, setOptions] = useState<VectorizeOptions>({});
+  const [options, setOptions] = useState<VectorizeOptions>({ finish: "print" });
   const [preview, setPreview] = useState<TracePreview>();
   const [original, setOriginal] = useState<Blob>();
   const [error, setError] = useState("");
@@ -19,7 +20,7 @@ export const useVectorization = (nodeId: string, onClose: () => void) => {
   const applied = useEffectEvent(onClose);
 
   useEffect(() => {
-    const trace = startTrace(editor, nodeId, options, {
+    const trace = startTrace(editor, nodeId, traceOptions(options), {
       original: setOriginal,
       preview: (next) => {
         setPreview(next);

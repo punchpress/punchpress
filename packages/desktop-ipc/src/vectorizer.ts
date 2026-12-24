@@ -1,15 +1,22 @@
 import type { DESKTOP_INVOKE_CHANNELS } from "./channels";
+
+export interface DesktopVectorizeOptions {
+  mode?: "auto" | "flat" | "ink";
+  colors?: number;
+  detail?: "smooth" | "balanced" | "fine";
+  threshold?: number;
+  background?: "keep" | "remove" | "knockout";
+  finish?: "print" | "preserve" | "solid" | "illustrated" | "halftone";
+  dotSpacing?: number;
+  dotAngle?: number;
+}
+
 interface TraceUpload {
   id: string;
   png: Uint8Array;
-  options: {
-    mode?: string;
-    colors?: number;
-    detail?: string;
-    threshold?: number;
-    background?: string;
-  };
+  options: DesktopVectorizeOptions;
 }
+
 type TraceResponse = { error: string } | { json: string };
 export interface VectorizerContract {
   [DESKTOP_INVOKE_CHANNELS.vectorizerConfigured]: { args: []; result: boolean };

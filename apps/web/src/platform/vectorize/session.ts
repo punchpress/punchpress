@@ -128,13 +128,13 @@ export const startTrace = (
       if (closed || fetching) return;
       fetching = true;
       try {
-        const result = await requestArtwork(
+        const artwork = await requestArtwork(
           id,
           image,
           options,
           controller.signal
         );
-        post({ type: "hosted", result });
+        post({ type: "hosted", ...artwork });
       } catch (error) {
         fail(
           error instanceof Error ? error.message : "Could not trace this image."
