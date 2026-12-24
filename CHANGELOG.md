@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.29.0 - 2026-12-24
+
+- Vectorize now starts with Print in Auto mode. PunchPress turns shading into flat colors, shadows, bands or dots to suit each area.
+- Open Finish to keep gradients with Preserve, draw highlights and shadows with Illustrated, or simplify each shaded area to one color with Solid.
+- Choose Halftone to adjust dot spacing and angle. Drag spacing all the way left to return to Auto.
+
 ## v0.28.0 - 2026-12-20
 
 - Open View → Zoom to fit your artwork, selection or active Frame. Right-click a layer to see the Zoom to Layer shortcut, Shift+2.
