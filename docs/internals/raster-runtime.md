@@ -136,8 +136,9 @@ for reading the visible crop, sending, canceling and dropping late results.
 Changing the picture during a job fails that job. Cancelling stops the
 request, but a server job already in progress may still finish.
 
-`availability.ts` lists which endpoints are live. The other tools show only in
-development builds. Turn a tool on after its endpoint answers in production.
+`availability.ts` lists which tools releases show, in the panel and to agents.
+The others show only in development builds. Turn a tool on after it passes
+against the production endpoint.
 
 Uploads other than traces use the image's own pixels, scaled down only to fit
 25 megapixels, 16,384 px a side and 20 MB per request. A cutout of a larger

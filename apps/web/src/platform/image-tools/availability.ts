@@ -3,8 +3,8 @@ import type { DesktopImageTool } from "@punchpress/desktop-ipc";
 const LIVE: Record<DesktopImageTool, boolean> = {
   vectorize: true,
   "remove-background": false,
-  analyze: false,
-  inspect: false,
+  analyze: true,
+  inspect: true,
 };
 
 const BUNDLES_VECTORIZER = import.meta.env.VITE_VECTORIZER_ENABLED === "true";

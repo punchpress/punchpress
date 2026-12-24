@@ -58,9 +58,9 @@ use **Show more** to reach inks beyond the first twelve.
 ## Remove background, Analyze & Inspector
 
 These sit beside Vectorize under Image and share its key, saved in
-**Settings → Image tools**. They appear once their
-[service is live](../internals/raster-runtime.md#hosted-image-tools). Images
-are sent only when you, or an agent you connected, run a tool.
+**Settings → Image tools**. Remove background shows
+only in [development builds](../internals/raster-runtime.md#hosted-image-tools)
+for now. Images are sent only when you, or an agent you connected, run a tool.
 
 - **Remove background** previews the cutout on a grid, dark or light backdrop
   next to the original. Apply puts it in the same place with the same size and
