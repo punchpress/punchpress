@@ -23,7 +23,6 @@ function IconSegmentedControl({
   );
 }
 
-// `field` follows the density tokens in global.css.
 const ICON_SEGMENTED_CONTROL_ITEM_SIZE_CLASSES = {
   field:
     "h-(--field-segment-height) rounded-(--field-radius) [&_svg]:size-(--field-segment-icon)",

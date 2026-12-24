@@ -1,4 +1,3 @@
-import type { UniqueIdentifier } from "@dnd-kit/core";
 import {
   closestCenter,
   type CollisionDetection,
@@ -7,6 +6,7 @@ import {
   DndContext,
   DragOverlay,
   PointerSensor,
+  type UniqueIdentifier,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";

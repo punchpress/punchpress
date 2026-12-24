@@ -6,7 +6,6 @@ import {
   type InputHTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
-  useEffect,
   useState,
 } from "react";
 import { Input } from "@/components/ui/input";
@@ -47,10 +46,12 @@ export const ColorInput = forwardRef<HTMLInputElement, ColorInputProps>(
     ref
   ) => {
     const [draft, setDraft] = useState(value);
+    const [previousValue, setPreviousValue] = useState(value);
 
-    useEffect(() => {
+    if (previousValue !== value) {
+      setPreviousValue(value);
       setDraft(value);
-    }, [value]);
+    }
 
     const commit = () => {
       let nextValue = draft;

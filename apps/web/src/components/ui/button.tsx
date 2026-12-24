@@ -16,14 +16,10 @@ const buttonVariants = cva(
     },
     variants: {
       size: {
-        // `chrome` sizes follow the chrome tokens in global.css: menus,
-        // dialogs, popovers, and panel headers.
         chrome:
           "text-(length:--chrome-text) sm:text-(length:--chrome-text) h-(--menu-item-height) gap-1.5 rounded-(--chrome-radius) px-(--menu-item-px) [&_svg:not([class*='size-'])]:size-(--chrome-icon) sm:[&_svg:not([class*='size-'])]:size-(--chrome-icon)",
-        // `field` sizes follow the density tokens in global.css.
         field:
           "text-(length:--field-text) sm:text-(length:--field-text) h-(--field-height) gap-1 rounded-(--field-radius) px-(--field-px) [&_svg:not([class*='size-'])]:size-3.5 sm:[&_svg:not([class*='size-'])]:size-3.5",
-        // Text actions that sit beside `icon-toolbar` buttons.
         toolbar:
           "text-(length:--chrome-text) sm:text-(length:--chrome-text) h-(--toolbar-button) gap-1.5 rounded-(--chrome-radius) px-(--menu-item-px) [&_svg:not([class*='size-'])]:size-(--chrome-icon) sm:[&_svg:not([class*='size-'])]:size-(--chrome-icon)",
         "icon-chrome":
@@ -42,10 +38,8 @@ const buttonVariants = cva(
           "border-destructive/18 bg-destructive/8 text-destructive-foreground hover:border-destructive/26 hover:bg-destructive/12 data-pressed:border-destructive/26 data-pressed:bg-destructive/12 dark:border-destructive/30 dark:bg-destructive/14 dark:data-pressed:bg-destructive/18 dark:hover:bg-destructive/18",
         ghost:
           "border-transparent text-foreground hover:bg-accent data-pressed:bg-accent",
-        // Filled like a field, with the field hover and pressed washes.
         outline:
           "border-transparent bg-(--control-surface) text-foreground hover:bg-(--control-surface-hover) data-pressed:bg-(--control-surface-active)",
-        // Quiet borderless title bar control: muted icon, a rounded wash.
         tab: "border-0 text-(--tab-fg) hover:bg-(--tab-add-hover) hover:text-(--tab-fg-active) focus-visible:ring-1 focus-visible:ring-ring data-pressed:bg-(--tab-add-hover)",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/90 data-pressed:bg-secondary/90 [:active,[data-pressed]]:bg-secondary/80",

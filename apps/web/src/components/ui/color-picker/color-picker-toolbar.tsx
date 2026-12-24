@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { PipetteIcon } from "@/components/icons/color";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -57,13 +56,7 @@ export function EyeDropperButton({
 }: {
   onPick: (hex: string) => void;
 }) {
-  const [supported, setSupported] = useState(false);
-
-  useEffect(() => {
-    setSupported(typeof window !== "undefined" && "EyeDropper" in window);
-  }, []);
-
-  if (!supported) {
+  if (!("EyeDropper" in window)) {
     return null;
   }
 

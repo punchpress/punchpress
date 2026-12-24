@@ -8,7 +8,6 @@ export default defineConfig({
   extends: [core, react, landminesRecommended],
   ignorePatterns: [
     ...core.ignorePatterns,
-    "apps/web/src/components/ui",
     "examples",
     "test-results",
     "playwright-report",

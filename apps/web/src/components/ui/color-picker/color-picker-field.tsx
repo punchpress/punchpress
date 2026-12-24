@@ -2,10 +2,13 @@
 
 import { Popover } from "@base-ui/react/popover";
 import type { Editor } from "@punchpress/engine";
-import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { type RefObject, useCallback, useRef, useState } from "react";
+import { useColorPickerSession } from "@/editor-react/use-color-picker-session";
 import { useEditor } from "@/editor-react/use-editor";
 import { useContainer } from "@/embed/container-context";
 import { cn } from "@/lib/utils";
+import { useElementFlag } from "@/platform/use-element-flag";
+import { useTargetEvent } from "@/platform/use-target-event";
 import { PopoverContent } from "../popover";
 import { ColorPicker } from "./color-picker";
 import {
@@ -48,30 +51,16 @@ const OpenColorPickerPopover = ({
   const { handlePopupPointerDownCapture, isPopupDismissSuppressedRef } =
     useColorPickerPopupGuard(editor, popupRef);
 
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    if (openStateEntry.resetTimeoutId !== null) {
-      window.clearTimeout(openStateEntry.resetTimeoutId);
-      openStateEntry.resetTimeoutId = null;
-    }
-
-    beginHistoryStep();
-
-    return () => {
-      commitHistoryStep();
-
-      openStateEntry.resetTimeoutId = window.setTimeout(() => {
-        openStateEntry.open = false;
-        openStateEntry.resetTimeoutId = null;
-      }, 0);
-    };
-  }, [beginHistoryStep, commitHistoryStep, openStateEntry]);
-
-  useEffect(() => {
-    const handlePointerDown = (event: PointerEvent) => {
+  useColorPickerSession({
+    beginHistoryStep,
+    commitHistoryStep,
+    openStateEntry,
+  });
+  useElementFlag(container, "colorPickerOpen");
+  useTargetEvent(
+    document,
+    "pointerdown",
+    (event) => {
       if (!(event.target instanceof Node)) {
         return;
       }
@@ -83,37 +72,16 @@ const OpenColorPickerPopover = ({
         return;
       }
 
-      if (!event.composedPath().includes(container)) {
-        setOpen(false);
-        return;
+      if (event.composedPath().includes(container)) {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
       }
 
-      event.preventDefault();
-      event.stopPropagation();
-      event.stopImmediatePropagation();
       setOpen(false);
-    };
-
-    document.addEventListener("pointerdown", handlePointerDown, true);
-
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown, true);
-    };
-  }, [container, fieldRef, setOpen]);
-
-  useEffect(() => {
-    const previousState = container.dataset.colorPickerOpen;
-
-    container.dataset.colorPickerOpen = "true";
-
-    return () => {
-      if (previousState) {
-        container.dataset.colorPickerOpen = previousState;
-      } else {
-        delete container.dataset.colorPickerOpen;
-      }
-    };
-  }, [container]);
+    },
+    true
+  );
 
   return (
     <Popover.Root

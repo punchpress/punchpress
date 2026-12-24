@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog as BaseDialogPrimitive } from "@base-ui/react/dialog";
-import { createContext, useContext, useEffect, useMemo, useRef } from "react";
+import { createContext, useContext, useMemo, useRef } from "react";
 import { CloseIcon } from "@/components/icons/editing";
 
 import { Button } from "@/components/ui/button";
@@ -22,21 +22,18 @@ const DialogPrimitive = BaseDialogPrimitive;
 const DialogCreateHandle = BaseDialogPrimitive.createHandle;
 
 const DialogContext = createContext({
-  close: () => {
-    // Default no-op for consumers rendered outside Dialog.
-  },
+  close: (): void => undefined,
   disablePointerDismissal: false,
 });
 
 const Dialog = ({
-  actionsRef,
   children,
   disablePointerDismissal,
   onOpenChange,
   open,
   ...props
 }: DialogProps) => {
-  const internalActionsRef = useRef<BaseDialogPrimitive.Root.Actions | null>(
+  const actionsRef = useRef<BaseDialogPrimitive.Root.Actions | null>(
     null
   );
   const contextValue = useMemo(
@@ -47,29 +44,17 @@ const Dialog = ({
           return;
         }
 
-        internalActionsRef.current?.close();
+        actionsRef.current?.close();
       },
       disablePointerDismissal: disablePointerDismissal ?? false,
     }),
     [disablePointerDismissal, onOpenChange, open]
   );
 
-  useEffect(() => {
-    if (!actionsRef) {
-      return;
-    }
-
-    actionsRef.current = internalActionsRef.current;
-
-    return () => {
-      actionsRef.current = null;
-    };
-  }, [actionsRef]);
-
   return (
     <DialogContext.Provider value={contextValue}>
       <BaseDialogPrimitive.Root
-        actionsRef={internalActionsRef}
+        actionsRef={actionsRef}
         disablePointerDismissal={disablePointerDismissal}
         onOpenChange={onOpenChange}
         open={open}

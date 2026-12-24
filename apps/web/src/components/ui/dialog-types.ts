@@ -1,7 +1,10 @@
 import type { Dialog as BaseDialogPrimitive } from "@base-ui/react/dialog";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
-export type DialogProps = Omit<BaseDialogPrimitive.Root.Props, "onOpenChange"> & {
+export type DialogProps = Omit<
+  BaseDialogPrimitive.Root.Props,
+  "actionsRef" | "onOpenChange"
+> & {
   onOpenChange?: (
     open: boolean,
     eventDetails?: BaseDialogPrimitive.Root.ChangeEventDetails

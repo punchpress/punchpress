@@ -24,7 +24,6 @@ function PopoverContent({
   className = "",
   side = "bottom",
   sideOffset = 4,
-  // `flush` drops the padding for popups with edge-to-edge sections.
   variant = "default",
   ...props
 }: PopoverContentProps) {

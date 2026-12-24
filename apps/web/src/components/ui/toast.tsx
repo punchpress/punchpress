@@ -54,7 +54,6 @@ export interface ShowToastOptions {
   type?: keyof typeof TOAST_ICONS;
 }
 
-// Without a ToastProvider (a bare embedded canvas) toasts are dropped.
 export const useShowToast = () => {
   const toastManager = useToastManager();
 

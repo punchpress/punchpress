@@ -27,7 +27,7 @@ Package dependencies flow strictly downward. Cycles are forbidden.
 | Folder                                     | Owns                                                                                                                       |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | `editor-react/`, `platform/`, `workspace/` | The React bridge (`useEditor`, `useEditorValue`), effects and subscriptions, browser and Electron adapters, workspace tabs |
-| `components/`                              | The UI. No `useEffect` outside `ui/`, no `paper` import, and only type imports from `@punchpress/engine`                   |
+| `components/`                              | The UI. No `useEffect`, no `paper` import, and only type imports from `@punchpress/engine`                                 |
 
 ## Inside `packages/engine/src`
 
@@ -80,7 +80,7 @@ hold its setup, its types, and small helpers with no domain.
 - **No faked tests** (Landmines), and a reason on every suppression
   (`require-suppression-reason`).
 
-`apps/web/src/components/ui` and `examples` are not linted yet.
+`examples` is not linted yet.
 
 ## One behavior path
 

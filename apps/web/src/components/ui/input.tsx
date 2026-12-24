@@ -5,9 +5,6 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-// `chrome` matches `chrome` buttons (menus, popovers, dialogs); `field`
-// follows the density tokens in global.css, and its inline label offset comes
-// from a properties FieldRow that draws its label inside the control.
 const INPUT_SIZE_CLASSES = {
   chrome:
     "h-[calc(var(--menu-item-height)-2px)] px-(--menu-item-px) leading-[calc(var(--menu-item-height)-2px)]",

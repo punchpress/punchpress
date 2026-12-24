@@ -1,9 +1,9 @@
 "use client";
 
 import { clamp, format, toNumber } from "@/lib/math";
-import type { RefObject } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useFocusAndSelect } from "@/platform/use-focus-and-select";
 import { useRatchet } from "@/sound/interface-audio";
 import { createScrubCoalescer, type ScrubCoalescer } from "./scrub-coalescer";
 import type { ScrubScale } from "./scrub-scale";
@@ -52,20 +52,6 @@ const SCRUB_SIZE_CLASSES = {
     "h-(--field-height) rounded-(--field-scrub-radius) px-(--field-px) text-(length:--field-text)",
 };
 
-const useAutoSelectScrubSliderInput = (
-  inputRef: RefObject<HTMLInputElement | null>,
-  isEditing: boolean
-) => {
-  useEffect(() => {
-    if (!isEditing) {
-      return;
-    }
-
-    inputRef.current?.focus();
-    inputRef.current?.select();
-  }, [isEditing, inputRef]);
-};
-
 export const ScrubSlider = (props: ScrubSliderProps) => {
   const {
     ariaLabel,
@@ -101,7 +87,7 @@ export const ScrubSlider = (props: ScrubSliderProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const dragMin = dragStateRef.current?.dragMin ?? scrubMin;
   const dragMax = dragStateRef.current?.dragMax ?? scrubMax;
-  useAutoSelectScrubSliderInput(inputRef, isEditing);
+  useFocusAndSelect(inputRef, isEditing);
 
   const commitScrubValue = (startValue: number, deltaValue: number) => {
     const overflowRecoveryValueSpan =

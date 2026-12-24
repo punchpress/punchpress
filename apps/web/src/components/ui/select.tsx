@@ -1,7 +1,7 @@
 "use client";
 
 import { Select as BaseSelectPrimitive } from "@base-ui/react/select";
-import { createContext, useContext, useEffect, useRef } from "react";
+import { createContext, useContext, useRef } from "react";
 import { getCanvasCursorStyle } from "@/components/canvas/canvas-cursor-assets";
 import { CheckIcon } from "@/components/icons/editing";
 import {
@@ -98,19 +98,7 @@ function SelectPopup({
 }: SelectPopupProps) {
   const editor = useEditor();
   const popupRef = useRef<HTMLDivElement | null>(null);
-  const popupDismissSuppressionTimeoutRef = useRef<number | null>(null);
   const selectionBeforePopupInteractionRef = useRef<string[]>([]);
-
-  useEffect(() => {
-    return () => {
-      if (
-        typeof window !== "undefined" &&
-        popupDismissSuppressionTimeoutRef.current !== null
-      ) {
-        window.clearTimeout(popupDismissSuppressionTimeoutRef.current);
-      }
-    };
-  }, []);
 
   const handlePopupPointerDownCapture: NonNullable<
     BaseSelectPrimitive.Popup.Props["onPointerDownCapture"]
@@ -119,10 +107,6 @@ function SelectPopup({
 
     if (event.defaultPrevented || typeof window === "undefined") {
       return;
-    }
-
-    if (popupDismissSuppressionTimeoutRef.current !== null) {
-      window.clearTimeout(popupDismissSuppressionTimeoutRef.current);
     }
 
     selectionBeforePopupInteractionRef.current = [...editor.selection.ids];
@@ -152,9 +136,6 @@ function SelectPopup({
           editor.selection.set(selectionBeforePopupInteractionRef.current);
         }
       }, 0);
-      popupDismissSuppressionTimeoutRef.current = window.setTimeout(() => {
-        popupDismissSuppressionTimeoutRef.current = null;
-      }, 120);
       expireClickGuard(handleSuppressedClick);
       window.removeEventListener(
         "pointercancel",

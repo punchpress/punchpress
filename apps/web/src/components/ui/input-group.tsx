@@ -2,7 +2,6 @@
 
 import { cn } from "@/lib/utils";
 
-// Sized to the chrome tokens so it lines up with `chrome` buttons.
 export function InputGroup({ className = "", ...props }) {
   return (
     <div

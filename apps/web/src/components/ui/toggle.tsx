@@ -15,7 +15,6 @@ const toggleVariants = cva(
     },
     variants: {
       size: {
-        // `field` sizes follow the field tokens in global.css.
         field:
           "text-(length:--field-text) sm:text-(length:--field-text) h-(--field-height) min-w-(--field-height) rounded-(--field-radius) px-(--field-px) before:rounded-[calc(var(--field-radius)-1px)]",
         "icon-field":
@@ -25,7 +24,6 @@ const toggleVariants = cva(
       },
       variant: {
         default: "",
-        // Tool rails: the pressed tool fills with the editor accent.
         accent:
           "data-pressed:bg-(--canvas-selected) data-pressed:text-white data-pressed:hover:bg-(--canvas-selected) data-pressed:[&_svg]:opacity-100",
       },

@@ -1,5 +1,3 @@
-// How a scrub slider maps values onto its track. `log` gives each doubling
-// the same track distance, so a 1–5000 range stays precise for small values.
 export type ScrubScale = "linear" | "log";
 
 export const getScrubRatio = (

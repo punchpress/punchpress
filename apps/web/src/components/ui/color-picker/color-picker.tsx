@@ -4,12 +4,12 @@ import {
   forwardRef,
   type HTMLAttributes,
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
+import { useExternalValue } from "@/platform/use-external-value";
 import {
   AlphaSlider,
   HueSlider,
@@ -86,18 +86,9 @@ const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     const lastEmittedValueRef = useRef<string | null>(null);
     const oklchHueRef = useRef<number | null>(null);
 
-    useEffect(() => {
-      if (!isValueControlled) {
-        return;
-      }
-
-      if (currentValue === lastEmittedValueRef.current) {
-        lastEmittedValueRef.current = null;
-        return;
-      }
-
-      setHsv(parsedToHsv(currentValue, defaultValue));
-    }, [currentValue, defaultValue, isValueControlled]);
+    useExternalValue(value, lastEmittedValueRef, (nextValue) => {
+      setHsv(parsedToHsv(nextValue, defaultValue));
+    });
 
     const parsed = useMemo(
       () => buildParsed(hsv.h, hsv.s, hsv.v, hsv.a),
