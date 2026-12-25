@@ -1,4 +1,3 @@
-import type { Editor } from "@punchpress/engine";
 import { useCallback, useRef } from "react";
 import { useCanvasSession } from "@/editor-react/use-canvas-session";
 import { subscribeEditorSession } from "../../../editor-react/subscribe-editor-session";
@@ -8,32 +7,13 @@ import {
   getCanvasSurfaceModeController,
   useCanvasSurfaceMode,
 } from "./canvas-surface-mode";
+import { paintArtboardBackground } from "./paint-artboard-background";
 
 const FRAME_RASTER_BUDGET_MS = 10;
 const LABEL_FONT =
   '500 12px "Source Sans 3", system-ui, -apple-system, sans-serif';
 const LABEL_GAP_PX = 10;
 const MIN_LABEL_WIDTH_PX = 42;
-
-const drawPlaceholderArtboard = (
-  ctx: CanvasRenderingContext2D,
-  editor: Editor,
-  artboardId: string,
-  sx: number,
-  sy: number,
-  sw: number,
-  sh: number
-) => {
-  const node = editor.nodes.get(artboardId);
-  const isTransparent =
-    node?.type === "artboard" &&
-    editor.nodes.isTransparentArtboardBackground(node.background);
-  ctx.fillStyle =
-    node?.type === "artboard" && !isTransparent
-      ? (node.background ?? "#ffffff")
-      : "#ffffff";
-  ctx.fillRect(sx, sy, sw, sh);
-};
 
 export const CanvasOverviewSurface = ({
   hostElement,
@@ -66,7 +46,7 @@ export const CanvasOverviewSurface = ({
       let disposed = false;
 
       const syncCanvasSize = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = window.devicePixelRatio || 1;
         const targetWidth = Math.max(1, Math.round(hostWidth * dpr));
         const targetHeight = Math.max(1, Math.round(hostHeight * dpr));
 
@@ -126,7 +106,7 @@ export const CanvasOverviewSurface = ({
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, hostWidth, hostHeight);
         ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = "low";
+        ctx.imageSmoothingQuality = "high";
         ctx.font = LABEL_FONT;
         ctx.textBaseline = "bottom";
 
@@ -154,14 +134,17 @@ export const CanvasOverviewSurface = ({
           const cached = cache.getOrPaint(
             editor,
             artboardId,
+            Math.max(sw, sh) * dpr,
             allowPaint ? undefined : scheduleFrame
           );
 
-          if (cached) {
-            ctx.drawImage(cached.canvas, sx, sy, sw, sh);
-          } else {
-            drawPlaceholderArtboard(ctx, editor, artboardId, sx, sy, sw, sh);
-          }
+          paintArtboardBackground(ctx, editor, artboardId, {
+            height: sh,
+            width: sw,
+            x: sx,
+            y: sy,
+          });
+          if (cached) ctx.drawImage(cached.canvas, sx, sy, sw, sh);
 
           ctx.strokeStyle = "rgba(15, 23, 42, 0.14)";
           ctx.lineWidth = 1;
@@ -203,7 +186,7 @@ export const CanvasOverviewSurface = ({
 
       paint();
       const unsubscribeCache = cache.subscribe(scheduleFrame);
-      const unsubscribeMounts = controller.subscribe(scheduleFrame);
+      const unsubscribeMounts = controller.subscribe(paint);
       const unsubscribeViewport = editor.viewport.subscribePresentation(paint);
       const unsubscribeSession = subscribeEditorSession(editor, scheduleFrame);
       const unsubscribePlacement =

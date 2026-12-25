@@ -45,8 +45,19 @@ export const renderNavigator = (
       const id = map.ids[next++];
       if (editor.nodes.get(id)?.type === "artboard") {
         const bounds = editor.nodes.getWorldBounds(id);
-        const bitmap = cache.getOrPaint(editor, id);
+        const bitmap = cache.getOrPaint(
+          editor,
+          id,
+          bounds ? Math.max(bounds.width, bounds.height) * scale : 0
+        );
         if (bitmap && bounds) {
+          context.fillStyle = "#ffffff";
+          context.fillRect(
+            bounds.minX,
+            bounds.minY,
+            bounds.width,
+            bounds.height
+          );
           context.drawImage(
             bitmap.canvas,
             bounds.minX,

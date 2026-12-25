@@ -71,7 +71,7 @@ export const paintUnit = (
     scene.layers.release(stack);
   }
 
-  composite(target, base, unit.base, scene, baseCarry.node);
+  compositeLayer(target, base, unit.base, scene, baseCarry.node);
   scene.layers.release(base);
 
   for (const node of unit.clipped) {
@@ -91,7 +91,7 @@ const paintNode = (
   const layer = scene.layers.acquire();
 
   paintBody(layer, node, scene, carry);
-  composite(target, layer, node, scene, carry.node);
+  compositeLayer(target, layer, node, scene, carry.node);
   scene.layers.release(layer);
 };
 
@@ -175,11 +175,17 @@ const paintContent = (
   context.restore();
 };
 
-const composite = (
+type LayerNode = Pick<
+  CompositeNode,
+  "blendMode" | "effects" | "matrix" | "opacity" | "showMask"
+>;
+type LayerScene = Pick<CompositeScene, "layers" | "view">;
+
+export const compositeLayer = (
   target: Context2d,
   layer: CompositeLayer,
-  node: CompositeNode,
-  scene: CompositeScene,
+  node: LayerNode,
+  scene: LayerScene,
   carry: DOMMatrix
 ) => {
   target.save();
@@ -188,11 +194,12 @@ const composite = (
   drawLayer(target, layer, node, scene, carry);
   target.restore();
 };
+
 const drawLayer = (
   target: Context2d,
   layer: CompositeLayer,
-  node: CompositeNode,
-  scene: CompositeScene,
+  node: LayerNode,
+  scene: LayerScene,
   carry: DOMMatrix
 ) => {
   target.resetTransform();
@@ -228,7 +235,7 @@ const paintShadows = (
   target: Context2d,
   layer: CompositeLayer,
   effects: readonly DropShadow[],
-  scene: CompositeScene,
+  scene: LayerScene,
   space: DOMMatrix
 ) => {
   const away = scene.layers.width + scene.layers.height;

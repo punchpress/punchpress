@@ -1,6 +1,7 @@
 import type { Editor } from "@punchpress/engine";
 import type { ImageNodeDocument } from "@punchpress/punch-schema";
 import { getCanvas2dRasterDisplay } from "../../../platform/raster/canvas2d-raster-display";
+import type { OverviewContext } from "./paint-svg-elements";
 
 const images = new WeakMap<ImageNodeDocument, HTMLImageElement>();
 
@@ -20,13 +21,14 @@ export const createOverviewRasters = (
 
   const rasters = {
     dirty: false,
+    pending: false,
     dispose() {
       for (const stop of cleanup) {
         stop();
       }
       cleanup.length = 0;
     },
-    draw(ctx: CanvasRenderingContext2D, node: ImageNodeDocument) {
+    draw(ctx: OverviewContext, node: ImageNodeDocument) {
       const resident = runtime?.getPresentation?.(node.id);
       const stopPixels = runtime?.subscribePresentation?.(node.id, invalidate);
       const stopSwap = runtime?.subscribe?.(() => {
@@ -43,8 +45,11 @@ export const createOverviewRasters = (
       }
 
       if (source instanceof HTMLImageElement && !source.complete) {
-        source.addEventListener("load", invalidate);
-        cleanup.push(() => source.removeEventListener("load", invalidate));
+        rasters.pending = true;
+        for (const event of ["load", "error"]) {
+          source.addEventListener(event, invalidate);
+          cleanup.push(() => source.removeEventListener(event, invalidate));
+        }
         return;
       }
       if (source instanceof HTMLImageElement && !source.naturalWidth) {
@@ -63,6 +68,7 @@ export const createOverviewRasters = (
       ctx.beginPath();
       ctx.rect(0, 0, node.width, node.height);
       ctx.clip();
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(
         source,
         display.x,

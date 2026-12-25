@@ -17,6 +17,8 @@ export const selectArtboardIds = (editor: Editor): string[] => {
   return artboardIds;
 };
 
+export const CHECKER_SCREEN_PX = 16;
+
 export const selectArtboard = (editor: Editor, nodeId: string) => {
   const node = editor.nodes.get(nodeId);
   const bounds = editor.nodes.getRenderFrame(nodeId)?.bounds;

@@ -2,237 +2,142 @@ import type { Bounds, Editor } from "@punchpress/engine";
 import { createOverviewRasters } from "./overview-rasters";
 import { paintNodeSubtreeToContext } from "./paint-canvas2d-node";
 
-const MAX_CACHE_EDGE = 320;
-const MIN_CACHE_EDGE = 64;
-const MAX_CACHED_ARTBOARDS = 240;
+const MAX_BITMAP_EDGE = 1280;
+const BITMAP_EDGES = [160, 320, 640, MAX_BITMAP_EDGE];
+const MAX_CACHED_PIXELS = 48_000_000;
 
 export interface CachedArtboardBitmap {
   canvas: HTMLCanvasElement;
-  contentKey: string;
+  content: readonly unknown[];
+  edge: number;
   fontRevision: number;
-  nodesRef: readonly unknown[];
-  pixelHeight: number;
-  pixelWidth: number;
+  nodes: readonly unknown[];
   rasters: ReturnType<typeof createOverviewRasters>;
-  worldBounds: Bounds;
 }
 
 export interface ArtboardBitmapCache {
-  clear(): void;
   subscribe(listener: () => void): () => void;
   getOrPaint(
     editor: Editor,
     artboardId: string,
+    deviceEdge: number,
     defer?: () => void
   ): CachedArtboardBitmap | null;
 }
 
 const cachesByEditor = new WeakMap<Editor, ArtboardBitmapCache>();
 
-const hashCombine = (hash: number, value: number): number => {
-  return Math.imul(hash ^ value, 16_777_619) >>> 0;
+const getBitmapEdge = (deviceEdge: number) =>
+  BITMAP_EDGES.find((edge) => edge >= deviceEdge) ?? MAX_BITMAP_EDGE;
+
+const getContent = (editor: Editor, artboardId: string): readonly unknown[] => {
+  const content: unknown[] = [];
+  const visit = (nodeId: string) => {
+    content.push(editor.nodes.get(nodeId));
+    for (const childId of editor.nodes.getChildIds(nodeId)) visit(childId);
+  };
+  visit(artboardId);
+  return content;
 };
 
-const hashString = (hash: number, text: string): number => {
-  let next = hash;
-  for (let index = 0; index < text.length; index += 1) {
-    next = hashCombine(next, text.charCodeAt(index));
-  }
-  return next;
-};
-
-const computeArtboardContentKey = (
-  editor: Editor,
-  artboardId: string,
-  bounds: Bounds
-): string => {
-  const artboard = editor.nodes.get(artboardId);
-  if (!artboard || artboard.type !== "artboard") {
-    return "";
-  }
-
-  const fontRevision = editor.getState().fontRevision ?? 0;
-  let hash = 2_166_136_261;
-  hash = hashString(hash, String(artboard.background ?? ""));
-  hash = hashCombine(hash, Math.round(bounds.width * 10));
-  hash = hashCombine(hash, Math.round(bounds.height * 10));
-  hash = hashCombine(hash, fontRevision);
-
-  const stack = [...editor.nodes.getChildIds(artboardId)];
-  let count = 0;
-
-  while (stack.length > 0) {
-    const childId = stack.pop();
-    if (!childId) {
-      continue;
-    }
-
-    const child = editor.nodes.get(childId);
-    if (!child || child.visible === false) {
-      continue;
-    }
-
-    count += 1;
-    hash = hashString(hash, childId);
-    hash = hashCombine(hash, editor.nodes.getArtRevision(childId));
-    const transform = "transform" in child ? child.transform : null;
-    if (transform) {
-      hash = hashCombine(hash, Math.round((transform.x - bounds.minX) * 10));
-      hash = hashCombine(hash, Math.round((transform.y - bounds.minY) * 10));
-      hash = hashCombine(hash, Math.round((transform.rotation ?? 0) * 100));
-      hash = hashCombine(hash, Math.round((transform.scaleX ?? 1) * 1000));
-      hash = hashCombine(hash, Math.round((transform.scaleY ?? 1) * 1000));
-    }
-
-    if (child.type === "group") {
-      for (const grandChildId of editor.nodes.getChildIds(childId)) {
-        stack.push(grandChildId);
-      }
-    }
-  }
-
-  return `${count}:${hash}`;
-};
-
-const computeCacheDimensions = (bounds: Bounds) => {
-  const maxDim = Math.max(bounds.width, bounds.height, 1);
-  const scale = Math.min(1, MAX_CACHE_EDGE / maxDim);
-  const pixelWidth = Math.max(
-    MIN_CACHE_EDGE,
-    Math.min(MAX_CACHE_EDGE, Math.ceil(bounds.width * scale))
-  );
-  const pixelHeight = Math.max(
-    MIN_CACHE_EDGE,
-    Math.min(MAX_CACHE_EDGE, Math.ceil(bounds.height * scale))
-  );
-
-  return { pixelHeight, pixelWidth };
-};
+const isSameContent = (left: readonly unknown[], right: readonly unknown[]) =>
+  left.length === right.length &&
+  left.every((value, index) => value === right[index]);
 
 const paintArtboardBitmap = (
   editor: Editor,
   artboardId: string,
   bounds: Bounds,
-  contentKey: string,
-  existing: CachedArtboardBitmap | undefined,
+  edge: number,
+  content: readonly unknown[],
   requestFrame: () => void
 ): CachedArtboardBitmap | null => {
-  if (typeof document === "undefined") {
-    return null;
-  }
-
   const artboard = editor.nodes.get(artboardId);
-  if (!artboard || artboard.type !== "artboard") {
-    return null;
-  }
+  const scale = edge / Math.max(bounds.width, bounds.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.ceil(bounds.width * scale));
+  canvas.height = Math.max(1, Math.ceil(bounds.height * scale));
+  const context = canvas.getContext("2d");
+  if (!(context && artboard?.type === "artboard")) return null;
 
-  const { pixelHeight, pixelWidth } = computeCacheDimensions(bounds);
-  const canvas = existing?.canvas ?? document.createElement("canvas");
-  if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-    canvas.width = pixelWidth;
-    canvas.height = pixelHeight;
-  }
-
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    return null;
-  }
-
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, pixelWidth, pixelHeight);
-
-  const isTransparent = editor.nodes.isTransparentArtboardBackground(
-    artboard.background
-  );
-  ctx.fillStyle = isTransparent
-    ? "#ffffff"
-    : (artboard.background ?? "#ffffff");
-  ctx.fillRect(0, 0, pixelWidth, pixelHeight);
-
-  const scaleX = pixelWidth / Math.max(1, bounds.width);
-  const scaleY = pixelHeight / Math.max(1, bounds.height);
-
-  ctx.save();
-  ctx.scale(scaleX, scaleY);
-  ctx.translate(-bounds.minX, -bounds.minY);
-
+  context.scale(canvas.width / bounds.width, canvas.height / bounds.height);
+  context.translate(-bounds.minX, -bounds.minY);
   const rasters = createOverviewRasters(editor, requestFrame);
   for (const childId of editor.nodes.getChildIds(artboardId)) {
-    paintNodeSubtreeToContext(editor, ctx, childId, rasters.draw);
+    paintNodeSubtreeToContext(editor, context, childId, rasters.draw);
   }
 
-  ctx.restore();
+  if (
+    artboard.background &&
+    !editor.nodes.isTransparentArtboardBackground(artboard.background)
+  ) {
+    context.resetTransform();
+    context.globalCompositeOperation = "destination-over";
+    context.fillStyle = artboard.background;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+  }
 
   return {
     canvas,
-    contentKey,
-    fontRevision: editor.getState().fontRevision ?? 0,
-    nodesRef: editor.nodes.all,
-    pixelHeight,
-    pixelWidth,
+    content,
+    edge,
+    fontRevision: editor.getState().fontRevision,
+    nodes: editor.getState().nodes,
     rasters,
-    worldBounds: bounds,
   };
 };
 
 const createArtboardBitmapCache = (): ArtboardBitmapCache => {
   const entries = new Map<string, CachedArtboardBitmap>();
   const listeners = new Set<() => void>();
+  let cachedPixels = 0;
   const invalidate = () => {
     for (const listener of listeners) listener();
   };
 
-  const touch = (key: string, entry: CachedArtboardBitmap) => {
+  const drop = (key: string) => {
+    const entry = entries.get(key);
+    if (!entry) return;
     entries.delete(key);
-    entries.set(key, entry);
+    entry.rasters.dispose();
+    cachedPixels -= entry.canvas.width * entry.canvas.height;
+  };
 
-    while (entries.size > MAX_CACHED_ARTBOARDS) {
-      const oldestKey = entries.keys().next().value;
-      if (!oldestKey) {
-        break;
-      }
-      entries.get(oldestKey)?.rasters.dispose();
-      entries.delete(oldestKey);
+  const store = (key: string, entry: CachedArtboardBitmap) => {
+    drop(key);
+    entries.set(key, entry);
+    cachedPixels += entry.canvas.width * entry.canvas.height;
+    for (const oldest of entries.keys()) {
+      if (cachedPixels <= MAX_CACHED_PIXELS || oldest === key) break;
+      drop(oldest);
     }
   };
 
   return {
-    clear() {
-      for (const entry of entries.values()) {
-        entry.rasters.dispose();
-      }
-      entries.clear();
-    },
-
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
 
-    getOrPaint(editor, artboardId, defer) {
-      const state = editor.getState();
-      const fontRevision = state.fontRevision ?? 0;
+    getOrPaint(editor, artboardId, deviceEdge, defer) {
+      const { fontRevision, nodes } = editor.getState();
+      const edge = getBitmapEdge(deviceEdge);
       const cached = entries.get(artboardId);
+      const unchanged =
+        cached?.nodes === nodes && cached.fontRevision === fontRevision;
+      const content =
+        cached && unchanged ? cached.content : getContent(editor, artboardId);
 
-      const valid = cached && !cached.rasters.dirty;
       if (
-        valid &&
-        cached.nodesRef === state.nodes &&
-        cached.fontRevision === fontRevision
+        cached &&
+        !cached.rasters.dirty &&
+        cached.edge >= edge &&
+        cached.fontRevision === fontRevision &&
+        isSameContent(cached.content, content)
       ) {
-        return cached;
-      }
-
-      const bounds = editor.nodes.getWorldBounds(artboardId);
-      if (!(bounds && bounds.width > 0 && bounds.height > 0)) {
-        return null;
-      }
-
-      const contentKey = computeArtboardContentKey(editor, artboardId, bounds);
-      if (valid && cached.contentKey === contentKey) {
-        cached.nodesRef = state.nodes;
-        cached.fontRevision = fontRevision;
-        touch(artboardId, cached);
+        cached.nodes = nodes;
+        entries.delete(artboardId);
+        entries.set(artboardId, cached);
         return cached;
       }
 
@@ -241,20 +146,20 @@ const createArtboardBitmapCache = (): ArtboardBitmapCache => {
         return cached ?? null;
       }
 
+      const bounds = editor.nodes.getWorldBounds(artboardId);
+      if (!(bounds && bounds.width > 0 && bounds.height > 0)) return null;
+
       const painted = paintArtboardBitmap(
         editor,
         artboardId,
         bounds,
-        contentKey,
-        cached,
+        edge,
+        content,
         invalidate
       );
-      if (!painted) {
-        return null;
-      }
-
-      cached?.rasters.dispose();
-      touch(artboardId, painted);
+      if (!painted) return null;
+      if (cached && painted.rasters.pending) painted.canvas = cached.canvas;
+      store(artboardId, painted);
       return painted;
     },
   };

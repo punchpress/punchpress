@@ -1,191 +1,122 @@
-import type {
-  AppearanceObject,
-  Bounds,
-  Editor,
-  Paint,
-} from "@punchpress/engine";
+import type { DropShadow, Editor } from "@punchpress/engine";
+import {
+  type CompositeLayers,
+  getCompositeLayers,
+} from "../composite/composite-layers";
+import { compositeLayer } from "../composite/composite-painter";
 import type { createOverviewRasters } from "./overview-rasters";
+import { type OverviewContext, paintSvgElements } from "./paint-svg-elements";
 
-const path2dCache = new WeakMap<object, Map<string, Path2D>>();
+type SceneNode = NonNullable<ReturnType<Editor["nodes"]["get"]>>;
 
-const getCachedPath2d = (owner: object, d: string): Path2D | null => {
-  if (!d) {
-    return null;
-  }
-
-  let map = path2dCache.get(owner);
-  if (!map) {
-    map = new Map();
-    path2dCache.set(owner, map);
-  }
-
-  let path = map.get(d);
-  if (!path) {
-    path = new Path2D(d);
-    map.set(d, path);
-  }
-
-  return path;
-};
-
-const toCanvasPaint = (
-  ctx: CanvasRenderingContext2D,
-  paint: Paint,
-  box: Bounds | null
-): CanvasGradient | string | null => {
-  if (paint.kind === "solid") {
-    return paint.color;
-  }
-
-  if (!box) {
-    return paint.stops[0]?.color ?? null;
-  }
-
-  if (paint.kind === "linear-gradient") {
-    const x0 = box.minX + box.width * paint.start.x;
-    const y0 = box.minY + box.height * paint.start.y;
-    const x1 = box.minX + box.width * paint.end.x;
-    const y1 = box.minY + box.height * paint.end.y;
-    const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
-    for (const stop of paint.stops) {
-      gradient.addColorStop(Math.max(0, Math.min(1, stop.offset)), stop.color);
-    }
-    return gradient;
-  }
-
-  return null;
-};
-
-const paintAppearanceObject = (
-  ctx: CanvasRenderingContext2D,
-  obj: AppearanceObject
-) => {
-  if (obj.opacity <= 0 || obj.paths.length === 0) {
-    return;
-  }
-
-  const prevAlpha = ctx.globalAlpha;
-  ctx.globalAlpha = prevAlpha * obj.opacity;
-
-  for (const draw of obj.draws) {
-    if (draw.opacity <= 0) {
-      continue;
-    }
-
-    const drawAlpha = ctx.globalAlpha;
-    ctx.globalAlpha = drawAlpha * draw.opacity;
-
-    for (const entry of obj.paths) {
-      const path2d = getCachedPath2d(obj, entry.d);
-      if (!path2d) {
-        continue;
-      }
-
-      const paintStyle = toCanvasPaint(
-        ctx,
-        draw.paint,
-        entry.paintBox ?? entry.bounds ?? obj.paintBox
-      );
-      if (!paintStyle) {
-        continue;
-      }
-
-      if (entry.layoutMatrix) {
-        ctx.save();
-        const m = entry.layoutMatrix;
-        ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
-      }
-
-      if (draw.kind === "fill") {
-        ctx.fillStyle = paintStyle;
-        ctx.fill(path2d, entry.fillRule ?? "nonzero");
-      } else if (draw.width > 0) {
-        ctx.strokeStyle = paintStyle;
-        ctx.lineWidth = draw.width;
-        ctx.lineCap = draw.cap;
-        ctx.lineJoin = draw.join;
-        ctx.miterLimit = draw.miterLimit;
-        ctx.stroke(path2d);
-      }
-
-      if (entry.layoutMatrix) {
-        ctx.restore();
-      }
-    }
-
-    ctx.globalAlpha = drawAlpha;
-  }
-
-  ctx.globalAlpha = prevAlpha;
-};
+interface PaintScene {
+  drawRaster: ReturnType<typeof createOverviewRasters>["draw"];
+  editor: Editor;
+  layers: CompositeLayers;
+}
 
 export const paintNodeSubtreeToContext = (
   editor: Editor,
-  ctx: CanvasRenderingContext2D,
+  context: CanvasRenderingContext2D,
   nodeId: string,
-  drawRaster: ReturnType<typeof createOverviewRasters>["draw"]
+  drawRaster: PaintScene["drawRaster"]
 ) => {
+  const layers = getCompositeLayers(editor);
+  layers.resize(context.canvas.width, context.canvas.height);
+  paintNode(context, nodeId, { drawRaster, editor, layers });
+};
+
+const paintNode = (
+  target: OverviewContext,
+  nodeId: string,
+  scene: PaintScene
+) => {
+  const { editor, layers } = scene;
   const node = editor.nodes.get(nodeId);
-  if (!node || node.visible === false || node.type === "empty") {
-    return;
-  }
+  if (!node || node.visible === false || node.type === "empty") return;
 
   const opacity = typeof node.opacity === "number" ? node.opacity : 1;
-  if (opacity <= 0) {
+  if (opacity <= 0) return;
+
+  const effects = getShadows(node);
+  const blendMode = "blendMode" in node ? node.blendMode : undefined;
+  if (opacity >= 1 && !blendMode && effects.length === 0) {
+    paintContent(target, node, scene);
     return;
   }
 
-  ctx.save();
-  ctx.globalAlpha *= opacity;
+  const view = target.getTransform();
+  const layer = layers.acquire();
+  layer.context.setTransform(view);
+  paintContent(layer.context, node, scene);
+  compositeLayer(
+    target,
+    layer,
+    {
+      blendMode,
+      effects,
+      matrix: getContentMatrix(editor, node),
+      opacity,
+      showMask: false,
+    },
+    { layers, view },
+    new DOMMatrix()
+  );
+  layers.release(layer);
+};
 
+const getShadows = (node: SceneNode) =>
+  ("effects" in node ? (node.effects ?? []) : []).filter(
+    (effect): effect is DropShadow =>
+      effect.kind === "drop-shadow" && effect.enabled && effect.opacity > 0
+  );
+
+const getContentMatrix = (editor: Editor, node: SceneNode) =>
+  editor.nodes.getLocalMatrix(
+    node,
+    node.type === "group"
+      ? null
+      : (editor.nodes.getRenderGeometry(node.id)?.bbox ??
+          editor.nodes.getRenderFrame(node.id)?.bounds)
+  );
+
+const paintContent = (
+  target: OverviewContext,
+  node: SceneNode,
+  scene: PaintScene
+) => {
+  const { drawRaster, editor, layers } = scene;
   if (node.type === "group") {
-    const localBounds = editor.nodes.getLocalTransformBounds(node.id);
-    if (localBounds) {
-      const m = editor.nodes.getLocalMatrix(node, localBounds);
-      ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
-    }
-
     for (const childId of editor.nodes.getChildIds(node.id)) {
-      paintNodeSubtreeToContext(editor, ctx, childId, drawRaster);
+      paintNode(target, childId, scene);
     }
-    ctx.restore();
     return;
   }
 
   const geometry = editor.nodes.getRenderGeometry(node.id);
-  const bbox = geometry?.bbox ?? editor.nodes.getRenderFrame(node.id)?.bounds;
+  const m = getContentMatrix(editor, node);
+  target.save();
+  target.transform(m.a, m.b, m.c, m.d, m.e, m.f);
 
-  if (bbox) {
-    const m = editor.nodes.getLocalMatrix(node, bbox);
-    ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
-  }
-
+  const fallback = editor.nodes.fonts.getTextFallbackPreview(node, geometry);
   if (node.type === "image") {
-    drawRaster(ctx, node);
-    ctx.restore();
-    return;
+    drawRaster(target, node);
+  } else if (fallback) {
+    target.fillStyle =
+      editor.appearance.getNodePrimaryPaint(node)?.fill ?? "transparent";
+    target.font = `${fallback.fontSize}px ${fallback.fontFamily || "sans-serif"}`;
+    target.textAlign = "center";
+    target.textBaseline = "middle";
+    target.fillText(fallback.text, 0, fallback.baselineOffset, fallback.width);
+  } else {
+    paintSvgElements(
+      target,
+      editor.appearance.buildElements(
+        editor.appearance.buildObjects(node, geometry),
+        (key) => key
+      ),
+      layers
+    );
   }
-
-  const fallbackText = editor.nodes.fonts.getTextFallbackPreview(
-    node,
-    geometry
-  );
-  if (fallbackText) {
-    const primaryPaint = editor.appearance.getNodePrimaryPaint(node);
-    if (primaryPaint?.fill) {
-      ctx.fillStyle = primaryPaint.fill;
-      ctx.font = `${fallbackText.fontSize}px ${fallbackText.fontFamily || "sans-serif"}`;
-      ctx.textBaseline = "top";
-      ctx.fillText(fallbackText.text, 0, 0);
-    }
-    ctx.restore();
-    return;
-  }
-
-  const objects = editor.appearance.buildObjects(node, geometry);
-  for (const obj of objects) {
-    paintAppearanceObject(ctx, obj);
-  }
-
-  ctx.restore();
+  target.restore();
 };

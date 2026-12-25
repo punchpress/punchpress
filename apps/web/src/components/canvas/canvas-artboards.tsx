@@ -4,20 +4,18 @@ import { useEditor } from "../../editor-react/use-editor";
 import { useEditorSelectionDragSurfaceValue } from "../../editor-react/use-editor-selection-drag-surface-value";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { useEditorViewportValue } from "../../editor-react/use-editor-viewport-value";
-import { selectArtboard, selectArtboardIds } from "./canvas-artboard-selectors";
+import {
+  CHECKER_SCREEN_PX,
+  selectArtboard,
+  selectArtboardIds,
+} from "./canvas-artboard-selectors";
 import {
   SURFACE_ARTBOARD_THRESHOLD,
   useCanvasSurfaceMode,
   useDomArtboards,
 } from "./overview/canvas-surface-mode";
-import {
-  OVERVIEW_LOD_ZOOM_THRESHOLD,
-  setOverviewLod,
-} from "./overview/overview-lod";
 import { startArtboardLabelDrag } from "./start-artboard-label-drag";
 import { useCanvasCullBounds } from "./use-canvas-cull-bounds";
-
-const CHECKER_SCREEN_PX = 16;
 
 const ARTBOARD_LABEL_GAP_PX = 28;
 const MIN_LABEL_ZOOM = 0.01;
@@ -82,10 +80,6 @@ export const CanvasArtboards = ({ workingIds }: { workingIds: string[] }) => {
   useViewportPresentationSync(() => {
     const bodies = bodiesRef.current;
     const zoom = Math.max(editor.viewport.zoom, MIN_LABEL_ZOOM);
-
-    if (bodies) {
-      setOverviewLod(bodies, shouldCull && zoom < OVERVIEW_LOD_ZOOM_THRESHOLD);
-    }
 
     if (zoom === lastAppliedZoomRef.current) {
       return;

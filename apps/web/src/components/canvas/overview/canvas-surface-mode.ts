@@ -4,7 +4,8 @@ import { useEditor } from "../../../editor-react/use-editor";
 import { useEditorValue } from "../../../editor-react/use-editor-value";
 import { selectArtboardIds } from "../canvas-artboard-selectors";
 
-const OVERVIEW_SURFACE_ZOOM = 0.42;
+const OVERVIEW_MAX_ZOOM = 0.42;
+const OVERVIEW_MAX_DEVICE_EDGE = 640;
 const SURFACE_NODE_THRESHOLD = 64;
 export const SURFACE_ARTBOARD_THRESHOLD = 4;
 
@@ -19,9 +20,32 @@ interface SurfaceModeController {
 
 const controllersByEditor = new WeakMap<Editor, SurfaceModeController>();
 
+const largestEdgeByNodes = new WeakMap<object, number>();
+
+const getLargestArtboardEdge = (editor: Editor) => {
+  const { nodes } = editor.getState();
+  let edge = largestEdgeByNodes.get(nodes);
+  if (edge === undefined) {
+    edge = 0;
+    for (const node of nodes) {
+      if (node.type === "artboard") {
+        edge = Math.max(edge, node.width, node.height);
+      }
+    }
+    largestEdgeByNodes.set(nodes, edge);
+  }
+  return edge;
+};
+
 const computeMode = (editor: Editor): CanvasSurfaceMode => {
   const zoom = editor.viewport.zoom;
-  if (zoom > 0 && zoom < OVERVIEW_SURFACE_ZOOM) {
+  const deviceEdge =
+    getLargestArtboardEdge(editor) * zoom * (window.devicePixelRatio || 1);
+  if (
+    zoom > 0 &&
+    zoom < OVERVIEW_MAX_ZOOM &&
+    deviceEdge <= OVERVIEW_MAX_DEVICE_EDGE
+  ) {
     return "overview";
   }
 
@@ -38,6 +62,7 @@ const createSurfaceModeController = (editor: Editor): SurfaceModeController => {
   let domMountedArtboardIds: ReadonlySet<string> = new Set();
   let unsubscribeViewport: (() => void) | null = null;
   let unsubscribeContinuousZoom: (() => void) | null = null;
+  let unsubscribeSession: (() => void) | null = null;
 
   const sync = () => {
     const nextMode = computeMode(editor);
@@ -59,6 +84,7 @@ const createSurfaceModeController = (editor: Editor): SurfaceModeController => {
     mode = computeMode(editor);
     unsubscribeViewport = editor.viewport.subscribePresentation(sync);
     unsubscribeContinuousZoom = editor.viewport.subscribeContinuousZoom(sync);
+    unsubscribeSession = editor.sessionStore.subscribe(sync);
   };
 
   const stop = () => {
@@ -66,6 +92,8 @@ const createSurfaceModeController = (editor: Editor): SurfaceModeController => {
     unsubscribeViewport = null;
     unsubscribeContinuousZoom?.();
     unsubscribeContinuousZoom = null;
+    unsubscribeSession?.();
+    unsubscribeSession = null;
   };
 
   return {
@@ -74,10 +102,7 @@ const createSurfaceModeController = (editor: Editor): SurfaceModeController => {
     },
 
     getMode() {
-      if (!unsubscribeViewport) {
-        mode = computeMode(editor);
-      }
-      return mode;
+      return computeMode(editor);
     },
 
     setDomMountedArtboardIds(ids) {

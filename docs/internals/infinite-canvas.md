@@ -1,5 +1,5 @@
 ---
-summary: Explains the infinite canvas implementation boundary across react-infinite-viewer, viewport state, canvas coordinate conversion, grid rendering, stage bounds, and pointer dispatch.
+summary: Explains the infinite canvas implementation boundary across react-infinite-viewer, viewport state, canvas coordinate conversion, grid rendering, artboard bitmaps, stage bounds, and pointer dispatch.
 read_when:
   - changing canvas pan, zoom, viewport focus, pointer-to-canvas conversion, dot grid, or stage sizing
   - debugging viewport drift, zoom math, canvas placement, or pointer targeting after pan and zoom
@@ -86,6 +86,23 @@ The web canvas integrates `react-infinite-viewer` with engine viewport state.
 - Window blur, a hidden tab, viewer detach, any pointer-down, a drag
   preview, discrete zoom, and document or editing-state store changes
   interrupt reuse immediately.
+
+## Artboard Bitmaps
+
+- Artwork renders live while the largest artboard is over 640 device pixels
+  on its long edge. Below that, documents with many artboards or layers draw
+  unhovered, unselected artboards from cached bitmaps
+  (`components/canvas/overview/`). Hundreds of live artboards drop frames
+  while panning; bitmaps do not.
+- A bitmap must be indistinguishable from the live artboard. Its resolution is
+  never below its size on screen, except past 1280 device pixels during a
+  continuous zoom, which ends in a live redraw.
+- The bitmap painter draws the same `buildElements` tree as the canvas and
+  export, and shares shadow, opacity, and blend compositing with the mask
+  compositor. It throws on an element it cannot draw. Masked and clipped
+  layers stay live.
+- Never hide effects or lower raster quality by zoom level.
+  `overview-fidelity.spec.ts` compares one print alone and among many.
 
 ## Layers
 

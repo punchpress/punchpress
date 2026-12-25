@@ -1,7 +1,6 @@
 import type { Bounds, RenderTree } from "@punchpress/engine";
 import { useCallback, useMemo, useRef } from "react";
 import { useCanvasSession } from "@/editor-react/use-canvas-session";
-import { useViewportPresentationSync } from "@/editor-react/use-viewport-presentation-sync";
 import { useEditor } from "../../editor-react/use-editor";
 import { useEditorValue } from "../../editor-react/use-editor-value";
 import { CanvasRenderItems } from "./canvas-render-layer";
@@ -9,10 +8,6 @@ import {
   getCanvasSurfaceModeController,
   useCanvasSurfaceMode,
 } from "./overview/canvas-surface-mode";
-import {
-  OVERVIEW_LOD_ZOOM_THRESHOLD,
-  setOverviewLod,
-} from "./overview/overview-lod";
 import {
   getOverviewDomRoots,
   pinOverviewRoots,
@@ -33,7 +28,6 @@ const EMPTY_OVERVIEW_BOUNDS: Bounds = {
 
 export const CanvasNodes = () => {
   const editor = useEditor();
-  const layerRef = useRef<HTMLDivElement | null>(null);
   const fullTree = useEditorValue((activeEditor) =>
     activeEditor.nodes.getRenderTree()
   );
@@ -60,17 +54,6 @@ export const CanvasNodes = () => {
     [overviewIndex, fullTree, cullBounds]
   );
   const previousCulledRef = useRef<RenderTree | null>(null);
-
-  useViewportPresentationSync(() => {
-    const element = layerRef.current;
-    if (!element) {
-      return;
-    }
-
-    const isOverview =
-      shouldCull && editor.viewport.zoom < OVERVIEW_LOD_ZOOM_THRESHOLD;
-    setOverviewLod(element, isOverview);
-  });
 
   const tree = useMemo(() => {
     const isOverviewSurface = surfaceMode === "overview";
@@ -145,7 +128,7 @@ export const CanvasNodes = () => {
   useCanvasNodePlacement(tree.placedNodeIds);
 
   return (
-    <div className="canvas-node-layer absolute inset-0" ref={layerRef}>
+    <div className="canvas-node-layer absolute inset-0">
       <CanvasRenderItems items={tree.items} />
     </div>
   );
