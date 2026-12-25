@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.31.1 - 2026-12-25
+
+- Zoom out on a file with lots of artboards and every layer stays visible.
+  Vector shapes used to vanish until you moved the mouse over their artboard.
+- Artwork stays sharp when you zoom out. Text and images looked pixelated on
+  every artboard except the one under your mouse.
+- Drop shadows no longer disappear below 20% zoom.
+
 ## v0.31.0 - 2026-12-25
 
 - Agents you connect, such as Claude, can start their own .design file, open
