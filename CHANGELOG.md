@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.31.0 - 2026-12-25
+
+- Agents you connect, such as Claude, can start their own .design file, open
+  one from your Mac and save it. Before, they could only work in the document
+  you had open.
+- An agent's file opens in its own tab, and the agent stays there when you
+  switch tabs. Creating a file never replaces one you already have.
+- If an agent opens a file you already have open, you share that tab. When the
+  agent saves, your unsaved changes in that file are saved too.
+- Agents can place a PNG or JPEG straight from a folder on your Mac, up to
+  64 MB.
+
 ## v0.30.0 - 2026-12-24
 
 - Select an image and choose Analyze in Properties to see how much of the
