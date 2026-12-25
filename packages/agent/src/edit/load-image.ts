@@ -14,17 +14,21 @@ export type FetchImage = (
   url: string
 ) => Promise<{ bytes: Uint8Array; mimeType?: string }>;
 
+export type ReadImageFile = (path: string) => Promise<Uint8Array>;
+
 const MAX_EDGE = 16_384;
 const MAX_PIXELS = 100_000_000;
 
+interface ImageReaders {
+  fetchImage: FetchImage;
+  readImageFile?: ReadImageFile;
+}
+
 export const loadImage = async (
   source: Exclude<ImageSourceInput, { assetId: string }>,
-  fetchImage: FetchImage
+  { fetchImage, readImageFile }: ImageReaders
 ): Promise<LoadedImage> => {
-  const bytes =
-    "dataUrl" in source
-      ? decodeDataUrl(source.dataUrl)
-      : (await fetchImage(source.url)).bytes;
+  const bytes = await readSource(source, { fetchImage, readImageFile });
   const info = readImageInfo(bytes);
 
   if (!info || info.width === 0 || info.height === 0) {
@@ -47,6 +51,18 @@ export const loadImage = async (
     ...info,
     dataUrl: `data:${info.mimeType};base64,${toBase64(bytes)}`,
   };
+};
+
+const readSource = async (
+  source: Exclude<ImageSourceInput, { assetId: string }>,
+  { fetchImage, readImageFile }: ImageReaders
+) => {
+  if ("dataUrl" in source) return decodeDataUrl(source.dataUrl);
+  if ("url" in source) return (await fetchImage(source.url)).bytes;
+  if (readImageFile) return readImageFile(source.path);
+  throw new AgentOpError(
+    "Only the desktop app can read a local path; use url or dataUrl."
+  );
 };
 
 export const createImageAsset = (image: LoadedImage, name: string) =>

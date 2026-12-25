@@ -65,6 +65,8 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
       return nextTabs;
     }, []);
 
+  const getTabs = useCallback(() => tabsRef.current, []);
+
   const [scratchpadReady, setScratchpadReady] = useState(Boolean(roomLink));
   const lastEditorTabIdRef = useRef<string>(SCRATCHPAD_TAB_ID);
   if (
@@ -253,6 +255,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
       closeTab,
       createNewFileTab,
       focusTab,
+      getTabs,
       openDocumentTab,
       openFolderTab,
       openImageTab,
@@ -270,6 +273,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
       closeTab,
       createNewFileTab,
       focusTab,
+      getTabs,
       openDocumentTab,
       openFolderTab,
       openImageTab,

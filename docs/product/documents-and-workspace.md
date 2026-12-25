@@ -123,6 +123,15 @@ document semantics:
   (up to 4 shadows/extrusions + outline), place inline SVG groups (strict
   rejection of import issues/text/images), and preview alternate screenshot
   backgrounds without mutating document state or history.
+- **Agent documents (MCP):** An agent can create a `.design` file at a path or
+  open an existing one, and save it. Its document gets its own tab, and it
+  keeps working there when you switch tabs. The tab opens behind the document
+  you are in, or in front if you are on Home. Creating never replaces a file.
+  A file you already have open is shared, and an agent's save writes your
+  unsaved changes in it too. If you close the tab, the agent stops with an error
+  instead of moving to another document. An agent that opened nothing works in
+  the document you are looking at. Agents can also place a PNG or JPEG from a
+  local path, up to 64 MB.
 - **Design variations (MCP):** Desktop agents can use `preview_fonts` to see
   one line of text in up to 24 installed faces on a labeled PNG. Missing glyphs
   and unavailable fonts are flagged. No preview layers appear in the document.

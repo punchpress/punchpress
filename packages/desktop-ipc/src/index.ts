@@ -9,7 +9,6 @@ export type {
   DesktopAgentSetupSnapshot,
   DesktopAgentStatus,
   DesktopAgentToolReply,
-  DesktopAgentWriteExportPayload,
   DesktopExportTarget,
   DesktopExportTargetInput,
   DesktopExportTargetRunPayload,
@@ -84,3 +83,9 @@ export type {
   DesktopVectorizeOptions,
 } from "./image-tools";
 export { IMAGE_UPLOAD_LIMIT_BYTES } from "./image-tools";
+export type {
+  DesktopAgentFilesBridge,
+  DesktopAgentOpenDocumentPayload,
+  DesktopAgentOpenDocumentResult,
+  DesktopAgentWriteExportPayload,
+} from "./agent-files";

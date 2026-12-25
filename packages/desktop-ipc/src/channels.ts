@@ -3,6 +3,8 @@ export const DESKTOP_INVOKE_CHANNELS = {
   imageToolsSave: "image-tools:save",
   imageToolsRun: "image-tools:run",
   imageToolsCancel: "image-tools:cancel",
+  agentOpenDocument: "agent:open-document",
+  agentReadImage: "agent:read-image",
   agentWriteExport: "agent:write-export",
   agentsAdd: "agents:add",
   agentsGetStatus: "agents:get-status",

@@ -148,7 +148,7 @@ test("a result that arrives after a delete, a cancel, or a closed document is dr
 
 test("hosts list only the image tools they can run", () => {
   const names = (tools?: AgentImageTools) =>
-    listAgentTools(tools).map(({ name }) => name);
+    listAgentTools({ imageTools: tools }).map(({ name }) => name);
   expect(names()).not.toContain("remove_background");
   expect(names()).not.toContain("vectorize_image");
   expect(names({ removeBackground })).toContain("remove_background");

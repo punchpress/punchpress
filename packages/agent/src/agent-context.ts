@@ -1,4 +1,4 @@
-import type { FetchImage } from "./edit/load-image";
+import type { FetchImage, ReadImageFile } from "./edit/load-image";
 import type { AgentFont } from "./edit/resolve-font";
 import type { AgentSession } from "./session/agent-session";
 
@@ -11,6 +11,7 @@ export interface AgentIdentity {
 export interface AgentContext {
   session: AgentSession;
   fetchImage: FetchImage;
+  readImageFile?: ReadImageFile;
   fonts: readonly AgentFont[];
   isOpen: () => boolean;
 }

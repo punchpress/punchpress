@@ -3,9 +3,10 @@ import { applyAgentEdit } from "../edit/apply-agent-edit";
 import { fetchImageWithGlobalFetch } from "../edit/load-image";
 import { duplicateFrameInput } from "../edit/op-schema";
 import { finishWorking, markWorking } from "../presence/agent-presence";
-import { readDocument, readNodes, readSelection } from "../read/read-document";
+import { readNodes, readSelection } from "../read/read-document";
 import { AGENT_GUIDES, getOptionsGuide } from "./agent-guides";
 import { commentTools } from "./comment-tools";
+import { describeDocument, documentTools } from "./document-tools";
 import { agentImageTools } from "./image-tools";
 import { previewFonts } from "./preview-fonts";
 import { renderTools } from "./render-tools";
@@ -24,10 +25,11 @@ export type { ToolCall, ToolContent } from "./tool-helpers";
 export const agentTools = {
   read_document: {
     description:
-      "Orient: the open document's frames, selection, fonts, missing fonts, and which agents are working where. Call this first.",
+      "Orient: the document you are in, its frames, selection, fonts, missing fonts, and which agents are working where. Call this first.",
     input: z.object({}),
-    run: ({ session }: ToolCall) => json(readDocument(session)),
+    run: (call: ToolCall) => json(describeDocument(call, call.session)),
   },
+  ...documentTools,
   read_nodes: {
     description:
       "A frame's or node's layers as a tree of focused nodes: record fields plus frame-local x/y (see `origin`) and drawn `bounds`.",
@@ -154,6 +156,7 @@ const runEdit = async (
     {
       fetchImage: host.fetchImage ?? fetchImageWithGlobalFetch,
       fonts: listAgentFonts(host, editor),
+      readImageFile: host.readImageFile,
       isOpen: () => host.isOpen?.(editor) ?? true,
       session,
     },

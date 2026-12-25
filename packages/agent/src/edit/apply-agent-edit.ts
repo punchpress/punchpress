@@ -37,7 +37,7 @@ export const applyAgentEdit = async (
     }
     if (op.op === "place_image" && !("assetId" in op.source)) {
       try {
-        const image = await loadImage(op.source, context.fetchImage);
+        const image = await loadImage(op.source, context);
         const asset = createImageAsset(image, op.name ?? "Image");
         images.set(opIndex, await editor.assets.uploadPixels(asset));
       } catch (error) {

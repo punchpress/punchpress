@@ -50,7 +50,7 @@ export interface WorkspaceActiveTabSummary {
 }
 
 export interface WorkspaceFileIdentityUpdate {
-  baseName?: string;
+  baseName?: string | null;
   fileHandle?: PunchDocumentHandle;
   storageKind?: WorkspaceStorageKind;
 }
@@ -62,9 +62,11 @@ export interface WorkspaceContextValue {
   closeTab: (tabId: string) => void;
   createNewFileTab: (request?: NewFileTabRequest) => void;
   focusTab: (tabId: string) => void;
+  getTabs: () => readonly WorkspaceTab[];
   openDocumentTab: (
-    openedDocument: PunchOpenedDocumentFile
-  ) => Promise<Record<string, unknown>>;
+    openedDocument: PunchOpenedDocumentFile,
+    options?: { background?: boolean }
+  ) => Promise<Record<string, unknown> & { tabId: string }>;
   openFolderTab: (
     openedFolder: DesktopOpenedFolderResult | OpenedFolderWorkspace
   ) => Promise<Record<string, unknown>>;

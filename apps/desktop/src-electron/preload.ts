@@ -59,6 +59,10 @@ const desktopBridge: PunchPressDesktopBridge = {
       onDesktopEvent(DESKTOP_EVENT_CHANNELS.agentToolCancel, callback),
     onRequest: (callback) =>
       onDesktopEvent(DESKTOP_EVENT_CHANNELS.agentToolCall, callback),
+    openDocument: (payload) =>
+      invokeDesktop(DESKTOP_INVOKE_CHANNELS.agentOpenDocument, payload),
+    readImage: (filePath) =>
+      invokeDesktop(DESKTOP_INVOKE_CHANNELS.agentReadImage, filePath),
     reply: (requestId, reply) => {
       sendDesktop(DESKTOP_SEND_CHANNELS.agentToolResult, requestId, reply);
     },

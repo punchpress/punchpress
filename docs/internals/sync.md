@@ -56,6 +56,12 @@ a room (Factory, the dev server) uses a room agent peer instead: the room
 orders the agent's pushes against people's edits, so the direct path and its
 idle wait are not needed there.
 
+In the desktop app, `desktop-agent-documents.ts` maps each MCP session to the
+tab it opened with `open_document`. `getSession` returns that tab's editor, or
+the active one for a session that opened nothing. `handleToolCall` resolves the
+session once per call, so switching tabs never moves a running call. Hosts
+without `AgentHost.documents` don't list the document tools.
+
 ## Run it by hand
 
 ```bash

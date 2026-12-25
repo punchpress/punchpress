@@ -16,6 +16,8 @@ import {
 } from "./helpers/app-updater.js";
 import { registerLocalFontHandlers } from "./local-fonts.js";
 import type { createMainWindowController } from "./main-window-controller.js";
+import { registerAgentFileHandlers } from "./mcp/agent-files.js";
+import { openDocumentAtPath } from "./recent-documents.js";
 import { handleDesktopInvoke, onDesktopSend } from "./typed-ipc.js";
 
 interface RegisterMainIpcHandlersOptions {
@@ -90,13 +92,16 @@ export const registerMainIpcHandlers = ({
     requestQuitAndInstallUpdate();
   });
 
-  registerDocumentFileHandlers({
-    onRecentDocumentsChanged: () => {
-      syncApplicationMenu().catch((error) => {
-        console.error(error);
-      });
-      documentOpeningController.notifyRecentDocumentsChanged();
-    },
+  const onRecentDocumentsChanged = () => {
+    syncApplicationMenu().catch((error) => {
+      console.error(error);
+    });
+    documentOpeningController.notifyRecentDocumentsChanged();
+  };
+  registerDocumentFileHandlers({ onRecentDocumentsChanged });
+  registerAgentFileHandlers({
+    onRecentDocumentsChanged,
+    openDocument: openDocumentAtPath,
   });
   registerExportTargetHandlers({
     onExportTargetsChanged: () => {

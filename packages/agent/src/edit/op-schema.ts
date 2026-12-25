@@ -143,6 +143,7 @@ const imageSource = z.union([
       .url()
       .regex(/^https?:\/\//i, "url must be http or https"),
   }),
+  z.object({ path: z.string().min(1) }),
   z.object({ dataUrl: z.string().startsWith("data:image/") }),
   z.object({ assetId: z.string().startsWith("asset:") }),
 ]);

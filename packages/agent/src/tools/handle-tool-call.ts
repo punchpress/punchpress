@@ -1,5 +1,6 @@
 import type { AgentIdentity } from "../agent-context";
 import type { AgentHost } from "../agent-host";
+import type { AgentSession } from "../session/agent-session";
 import {
   type AgentToolName,
   agentTools,
@@ -38,7 +39,7 @@ export const handleToolCall = async (
   }
 
   try {
-    const session = host.getSession(agent, call.documentId);
+    let session: AgentSession | undefined;
     const run = tool.run as (
       call: unknown,
       args: unknown
@@ -48,7 +49,9 @@ export const handleToolCall = async (
         {
           agent,
           host,
-          session,
+          get session() {
+            return (session ??= host.getSession(agent, call.documentId));
+          },
           signal: call.signal ?? new AbortController().signal,
         },
         args.data
@@ -69,12 +72,15 @@ export interface AgentToolDefinition {
   timeoutMs?: number;
 }
 
-export const listAgentTools = (
-  imageTools: AgentHost["imageTools"] = {}
-): AgentToolDefinition[] =>
-  Object.entries(agentTools)
+export const listAgentTools = ({
+  documents,
+  imageTools,
+}: Pick<AgentHost, "documents" | "imageTools"> = {}): AgentToolDefinition[] => {
+  const supported = { documents, ...imageTools };
+
+  return Object.entries(agentTools)
     .filter(
-      ([, tool]) => !("requires" in tool) || Boolean(imageTools[tool.requires])
+      ([, tool]) => !("requires" in tool) || Boolean(supported[tool.requires])
     )
     .map(([name, tool]) => ({
       description: tool.description,
@@ -82,6 +88,7 @@ export const listAgentTools = (
       name,
       ...("timeoutMs" in tool ? { timeoutMs: tool.timeoutMs } : {}),
     }));
+};
 
 const failure = (message: string): ToolResult => ({
   content: [{ text: message, type: "text" }],

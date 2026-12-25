@@ -4,7 +4,6 @@ import type {
   DesktopAgentId,
   DesktopAgentSetupSnapshot,
   DesktopAgentToolReply,
-  DesktopAgentWriteExportPayload,
   DesktopExportTargetsBridge,
   DesktopExportTarget,
   DesktopExportTargetInput,
@@ -13,6 +12,10 @@ import type {
   DesktopRuntimeVersions,
   DesktopUpdateStatus,
 } from "./agent-and-export-types";
+import type {
+  AgentFilesContract,
+  DesktopAgentFilesBridge,
+} from "./agent-files";
 import type {
   DESKTOP_EVENT_CHANNELS,
   DESKTOP_INVOKE_CHANNELS,
@@ -41,11 +44,8 @@ import type {
   DesktopEditorCommand,
 } from "./menu-types";
 
-export interface DesktopInvokeContract extends ImageToolsContract {
-  [DESKTOP_INVOKE_CHANNELS.agentWriteExport]: {
-    args: [payload: DesktopAgentWriteExportPayload];
-    result: string;
-  };
+export interface DesktopInvokeContract
+  extends AgentFilesContract, ImageToolsContract {
   [DESKTOP_INVOKE_CHANNELS.agentsAdd]: {
     args: [agentId: DesktopAgentId];
     result: DesktopAgentEditResult;
@@ -209,13 +209,12 @@ export type DesktopEventArgs<Channel extends DesktopEventChannel> =
 export type DesktopUnsubscribe = () => void;
 
 export interface PunchPressDesktopBridge extends ImageToolsBridge {
-  agentTools: {
+  agentTools: DesktopAgentFilesBridge & {
     onRequest: (
       callback: (requestId: string, request: DesktopAgentBridgeRequest) => void
     ) => DesktopUnsubscribe;
     onCancel: (callback: (requestId: string) => void) => DesktopUnsubscribe;
     reply: (requestId: string, reply: DesktopAgentToolReply) => void;
-    writeExport: (payload: DesktopAgentWriteExportPayload) => Promise<string>;
   };
   agents: {
     add: (agentId: DesktopAgentId) => Promise<DesktopAgentEditResult>;

@@ -2,47 +2,48 @@ import {
   AGENT_INSTRUCTIONS,
   type AgentHost,
   createLocalAgentSession,
-  finishWorking,
   handleToolCall,
   listAgentTools,
 } from "@punchpress/agent";
 import type { DesktopAgentBridgeRequest } from "@punchpress/desktop-ipc";
-import type { Editor } from "@punchpress/engine";
+import {
+  type AgentWorkspace,
+  createDesktopAgentDocuments,
+  getAgentEditor,
+  isAgentEditorOpen,
+  leaveDocuments,
+} from "./desktop-agent-documents";
+import { desktopAgentFiles } from "./desktop-agent-files";
 import { desktopImageTools } from "./desktop-image-tools";
 import { renderFontPreview } from "./render-font-preview";
 import { renderFramePng } from "./render-frame-png";
 
 export const handleDesktopAgentRequest = async ({
-  editor,
-  getActiveEditor,
-  isHome,
+  getWorkspace,
   request,
   signal,
 }: {
-  editor: Editor;
-  getActiveEditor: () => Editor;
-  isHome: boolean;
+  getWorkspace: () => AgentWorkspace;
   request: DesktopAgentBridgeRequest;
   signal: AbortSignal;
 }) => {
-  if (request.kind === "config") {
-    return {
-      instructions: AGENT_INSTRUCTIONS,
-      tools: listAgentTools(desktopImageTools()),
-    };
-  }
-
   if (request.kind === "session-closed") {
-    finishWorking(createLocalAgentSession(editor, request.agent));
+    leaveDocuments(getWorkspace(), request.agent);
     return undefined;
   }
 
-  if (isHome) {
-    throw new Error("Open a document or Scratchpad before using design tools.");
+  if (request.kind === "config") {
+    return {
+      instructions: AGENT_INSTRUCTIONS,
+      tools: listAgentTools({
+        documents: createDesktopAgentDocuments(getWorkspace),
+        imageTools: desktopImageTools(),
+      }),
+    };
   }
 
   return await handleToolCall(
-    createDesktopAgentHost(editor, getActiveEditor),
+    createDesktopAgentHost(getWorkspace, request.agent.id),
     request.agent,
     {
       args: request.args,
@@ -53,14 +54,11 @@ export const handleDesktopAgentRequest = async ({
 };
 
 const createDesktopAgentHost = (
-  editor: Editor,
-  getActiveEditor: () => Editor
+  getWorkspace: () => AgentWorkspace,
+  agentId: string
 ): AgentHost => ({
+  documents: createDesktopAgentDocuments(getWorkspace),
   exportFrame: async (targetEditor, { format, frameId, scale, to }) => {
-    const agentTools = window.electron?.agentTools;
-    if (!agentTools) {
-      throw new Error("Desktop agent tools are unavailable.");
-    }
     const frame = targetEditor.nodes.get(frameId);
     let bytes: Uint8Array;
     if (format === "svg") {
@@ -74,16 +72,18 @@ const createDesktopAgentHost = (
       bytes = (await renderFramePng(targetEditor, { frameId, scale })).png;
     }
     const frameName = frame && "name" in frame ? frame.name : undefined;
-    const location = await agentTools.writeExport({
+    const location = await desktopAgentFiles.writeExport({
       bytes,
       fileName: `${(frameName || "frame").replace(/[/\\:]/g, "-")}.${format}`,
       folder: to,
     });
     return { location };
   },
-  getSession: (agent) => createLocalAgentSession(editor, agent),
+  getSession: (agent) =>
+    createLocalAgentSession(getAgentEditor(getWorkspace(), agent.id), agent),
   imageTools: desktopImageTools(),
-  isOpen: (target) => target === getActiveEditor(),
+  isOpen: (editor) => isAgentEditorOpen(getWorkspace(), agentId, editor),
+  readImageFile: desktopAgentFiles.readImage,
   renderFontPreview,
   renderFrame: renderFramePng,
 });

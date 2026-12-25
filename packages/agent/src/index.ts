@@ -1,5 +1,6 @@
 export type { AgentIdentity } from "./agent-context";
 export type {
+  AgentDocuments,
   AgentHost,
   FontPreviewRequest,
   FrameImageRequest,

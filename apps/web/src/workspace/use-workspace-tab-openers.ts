@@ -50,7 +50,10 @@ export const useWorkspaceTabOpeners = ({
   updateTabs,
 }: UseWorkspaceTabOpenersOptions) => {
   const openDocumentTab = useCallback(
-    (openedDocument: PunchOpenedDocumentFile) => {
+    (
+      openedDocument: PunchOpenedDocumentFile,
+      { background = false }: { background?: boolean } = {}
+    ) => {
       return enqueueFileOpen(async () => {
         const existingTab = await findLiveMatchingFileTab(
           () => tabsRef.current,
@@ -58,14 +61,18 @@ export const useWorkspaceTabOpeners = ({
         );
 
         if (existingTab) {
-          await focusTab(existingTab.id);
+          if (!background) await focusTab(existingTab.id);
           const stillOpen = await findLiveMatchingFileTab(
             () => tabsRef.current,
             openedDocument.fileHandle
           );
 
           if (stillOpen) {
-            return { missingFonts: [], replacementFont: null };
+            return {
+              missingFonts: [],
+              replacementFont: null,
+              tabId: stillOpen.id,
+            };
           }
         }
 
@@ -92,9 +99,9 @@ export const useWorkspaceTabOpeners = ({
         };
 
         updateTabs([...tabsRef.current, nextTab]);
-        await focusTab(nextTab.id);
+        if (!background) await focusTab(nextTab.id);
 
-        return { ...resolution, editor };
+        return { ...resolution, editor, tabId: nextTab.id };
       });
     },
     [enqueueFileOpen, focusTab, tabsRef, updateTabs]

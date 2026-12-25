@@ -1,12 +1,12 @@
 import { useRef } from "react";
 import { useElectronIpcEvent } from "@/hooks/use-electron-ipc-event";
-import { useEditor } from "../../editor-react/use-editor";
+import { useWorkspace } from "@/workspace/use-workspace";
 import { loadDesktopAgentHandler } from "../idle-prefetch";
 
-export const DesktopAgentBridge = ({ isHome }: { isHome: boolean }) => {
-  const editor = useEditor();
-  const activeEditor = useRef(editor);
-  activeEditor.current = editor;
+export const DesktopAgentBridge = () => {
+  const workspace = useWorkspace();
+  const latestWorkspace = useRef(workspace);
+  latestWorkspace.current = workspace;
   const calls = useRef(new Map<string, AbortController>());
 
   useElectronIpcEvent(window.electron?.agentTools?.onCancel, (requestId) => {
@@ -23,9 +23,7 @@ export const DesktopAgentBridge = ({ isHome }: { isHome: boolean }) => {
       try {
         const { handleDesktopAgentRequest } = await loadDesktopAgentHandler();
         const value = await handleDesktopAgentRequest({
-          editor,
-          getActiveEditor: () => activeEditor.current,
-          isHome,
+          getWorkspace: () => latestWorkspace.current,
           request,
           signal: controller.signal,
         });

@@ -70,12 +70,6 @@ export interface DesktopAgentToolReply {
   value?: unknown;
 }
 
-export interface DesktopAgentWriteExportPayload {
-  bytes: Uint8Array;
-  fileName: string;
-  folder?: string;
-}
-
 interface SendOptions {
   folder?: string;
   output?: "design" | "proof" | "print" | "vector";

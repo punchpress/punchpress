@@ -81,6 +81,8 @@ export const commitAgentEdit = async (
   const created = diff.puts
     .filter((r) => r.typeName === "node" && !before[r.id])
     .map((r) => r.id);
+  const wasEmpty = Object.values(before).every((r) => r.typeName !== "node");
+  if (wasEmpty && created.length > 0) editor.viewport.fitDocument();
 
   try {
     await session.settle?.();
