@@ -32,6 +32,7 @@ const findSampleSystemFonts = async (limit = 10) => {
       const files = entries
         .filter((entry) => entry.isFile() && /\.(?:otf|ttf)$/i.test(entry.name))
         .map((entry) => path.join(entry.parentPath, entry.name))
+        .sort()
         .slice(0, limit);
 
       if (files.length > 0) {
@@ -43,6 +44,20 @@ const findSampleSystemFonts = async (limit = 10) => {
   }
 
   return [];
+};
+
+const findReadableSystemFonts = async (count: number) => {
+  const readable: string[] = [];
+
+  for (const fontPath of await findSampleSystemFonts(
+    Number.POSITIVE_INFINITY
+  )) {
+    if (readable.length === count) break;
+    const metadata = await readWithOpentype(fontPath).catch(() => null);
+    if (metadata?.postscriptName) readable.push(fontPath);
+  }
+
+  return readable;
 };
 
 const readWithOpentype = async (filePath: string) => {
@@ -122,8 +137,8 @@ describe("desktop local font indexing", () => {
   });
 
   test("indexes directories concurrently and reuses persisted disk cache across runs", async () => {
-    const sampleFonts = await findSampleSystemFonts(3);
-    expect(sampleFonts.length).toBeGreaterThanOrEqual(2);
+    const sampleFonts = await findReadableSystemFonts(2);
+    expect(sampleFonts).toHaveLength(2);
 
     tempDir = await mkdtemp(path.join(os.tmpdir(), "punchpress-font-cache-"));
     const fontDir = path.join(tempDir, "fonts");
