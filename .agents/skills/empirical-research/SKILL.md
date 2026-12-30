@@ -1,14 +1,22 @@
 ---
 name: empirical-research
-description: "Use to test a PunchPress assumption or diagnose a regression in gestures, document round trips, canvas and print fidelity, desktop routing or embed isolation."
+description: "Use to decide whether a PunchPress idea is worth pursuing, test an assumption or diagnose a regression in editing, files, rendering, desktop or embeds."
 ---
 
 # Find the first observable difference
 
-Write down two plausible causes and one observation that would separate
-them. Use synthetic artwork, in-memory files and local doubles for host
-services. Hold everything else fixed. Include a control where the symptom
-should disappear. Confirm the suspect path actually ran.
+For a new idea, name who benefits on which task. Identify the
+[design principle](../design-principles/SKILL.md) to protect and the
+[project goal](../project-goals/SKILL.md) whose measure should improve.
+Before building, specify the cheapest comparison with today's behavior
+using the same task, artwork and host. State what result would justify
+pursuing the idea and what would make you drop it. Synthetic tests can
+show a technical gain but cannot establish user preference.
+
+For a regression, name two plausible causes and an observation that would
+separate them. In either case, use synthetic artwork, in-memory files and
+local doubles for host services. Change one thing, include a control where
+you expect no effect and confirm the path under test actually ran.
 
 Use a [focused Editor contract](../../../apps/web/tests/editor-contract/) for durable behavior.
 Pick one comparison and follow it to the next action.
