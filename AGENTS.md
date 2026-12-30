@@ -9,6 +9,16 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) for the package DAG and the rules lint
 enforces. Run `bun run docs:list` before non-trivial changes to route yourself
 to the owning product, internals, reference, or decision doc.
 
+Choose guidance by the decision in front of you. Read all three for a
+substantial new feature. Skip them for mechanical edits like typo fixes.
+
+- Read [design-principles](.agents/skills/design-principles/SKILL.md) before
+  choosing product behavior or an architecture boundary.
+- Read [project-goals](.agents/skills/project-goals/SKILL.md) before planning
+  scope, setting success criteria or judging readiness.
+- Read [empirical-research](.agents/skills/empirical-research/SKILL.md) before
+  testing an assumption or diagnosing a regression.
+
 ## Fast Refactoring Loop & Verification Commands
 
 Default to [focused tests](docs/operations/testing.md). For stateful changes,
